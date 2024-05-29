@@ -108,6 +108,8 @@ extern "C" uint64 handleSupervisorTrap(uint64 s_id, void* a1, void* a2, void* a3
             ret_value = (uint64) IO::_getc();
         } else if (s_id == TIME_SLEEP) {
             ret_value = (uint64) SleepQueue::getInstance().insert((time_t) a1);
+        } else if (s_id == SEM_TIMEDWAIT) {
+            ret_value = (uint64) ((sem_t)a1)->timedwait_sem((time_t)a2);
         }
         Riscv::w_sstatus(sstatus);
         Riscv::w_sepc(sepc);

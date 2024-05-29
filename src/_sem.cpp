@@ -39,6 +39,10 @@ void _sem::unblock() {
 int _sem::wait_sem() {
     if (val == 0) block();
     else --val;
+    if(_thread::running->wait_returns_error) {
+        _thread::running->wait_returns_error = false;
+        return -1;
+    }
     return 0;
 }
 
@@ -48,7 +52,18 @@ int _sem::signal_sem() {
     return 0;
 }
 
-int _sem::timedwait_sem(time_t) {
+int _sem::timedwait_sem(time_t time) {
+    if(val>0) {
+        val--;
+        return 0;
+    }
+    block();
+    time_sleep(time);
+    if(blocked.contains(_thread::running)) return -2;
+    if(_thread::running->wait_returns_error) {
+        _thread::running->wait_returns_error = false;
+        return -1;
+    }
     return 0;
 }
 

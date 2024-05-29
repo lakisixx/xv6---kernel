@@ -57,6 +57,8 @@ public:
 
     T* front() const;
 
+    bool contains(T*) const;
+
     void *operator new(size_t n)
     {
         return MemoryAllocator::getInstance().mem_alloc(n);
@@ -112,6 +114,16 @@ T* Dequeue<T>::front() const
         return nullptr;
     else
         return this->head->data;
+}
+
+template<typename T>
+bool Dequeue<T>::contains(T* t) const {
+    Node* p = head;
+    while(p){
+        if(p->data==t) return true;
+        p = p->next;
+    }
+    return false;
 }
 
 #endif //OS1_VEZBE07_RISCV_CONTEXT_SWITCH_2_INTERRUPT_LIST_HPP

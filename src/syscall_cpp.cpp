@@ -77,3 +77,11 @@ void Console::putc(char c)
 {
     ::putc(c);
 }
+
+void PeriodicThread::terminate() {
+    thread_exit();
+}
+
+PeriodicThread::PeriodicThread(time_t period) {
+    this->period = period;
+}
