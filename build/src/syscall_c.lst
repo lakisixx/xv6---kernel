@@ -1,0 +1,1430 @@
+GAS LISTING /tmp/ccERFECt.s 			page 1
+
+
+   1              		.file	"syscall_c.cpp"
+   2              		.option pic
+   3              		.option norelax
+   4              		.text
+   5              	.Ltext0:
+   6              		.align	2
+   7              		.globl	_Z20system_call_functionmPvS_S_S_
+   9              	_Z20system_call_functionmPvS_S_S_:
+  10              	.LFB20:
+  11              		.file 1 "src/syscall_c.cpp"
+   1:src/syscall_c.cpp **** //
+   2:src/syscall_c.cpp **** // Created by os on 4/23/24.
+   3:src/syscall_c.cpp **** //
+   4:src/syscall_c.cpp **** 
+   5:src/syscall_c.cpp **** #include "../h/syscall_c.hpp"
+   6:src/syscall_c.cpp **** #include "../h/syscall_id.hpp"
+   7:src/syscall_c.cpp **** #include "../h/riscv.hpp"
+   8:src/syscall_c.cpp **** 
+   9:src/syscall_c.cpp **** uint64 system_call_function(uint64 call_id, void* a1 = nullptr, void* a2 = nullptr, void* a3 = null
+  12              		.loc 1 9 124
+  13              		.cfi_startproc
+  14              	.LVL0:
+  15 0000 130101FE 		addi	sp,sp,-32
+  16              		.cfi_def_cfa_offset 32
+  17 0004 233C8100 		sd	s0,24(sp)
+  18              		.cfi_offset 8, -8
+  19 0008 13040102 		addi	s0,sp,32
+  20              		.cfi_def_cfa 8, 0
+  10:src/syscall_c.cpp **** 
+  11:src/syscall_c.cpp **** 
+  12:src/syscall_c.cpp ****     uint64 ret_value;
+  21              		.loc 1 12 5
+  13:src/syscall_c.cpp ****     Riscv::ecall();
+  22              		.loc 1 13 5
+  23              	.LBB6:
+  24              	.LBB7:
+  25              		.file 2 "src/../h/riscv.hpp"
+   1:src/../h/riscv.hpp **** //
+   2:src/../h/riscv.hpp **** // Created by marko on 20.4.22..
+   3:src/../h/riscv.hpp **** //
+   4:src/../h/riscv.hpp **** 
+   5:src/../h/riscv.hpp **** #ifndef OS1_VEZBE07_RISCV_CONTEXT_SWITCH_2_INTERRUPT_RISCV_HPP
+   6:src/../h/riscv.hpp **** #define OS1_VEZBE07_RISCV_CONTEXT_SWITCH_2_INTERRUPT_RISCV_HPP
+   7:src/../h/riscv.hpp **** 
+   8:src/../h/riscv.hpp **** #include "../lib/hw.h"
+   9:src/../h/riscv.hpp **** 
+  10:src/../h/riscv.hpp **** class Riscv
+  11:src/../h/riscv.hpp **** {
+  12:src/../h/riscv.hpp **** public:
+  13:src/../h/riscv.hpp ****     static void pushRegisters();
+  14:src/../h/riscv.hpp ****     static void popRegisters();
+  15:src/../h/riscv.hpp ****     static void popSppSpie();
+  16:src/../h/riscv.hpp ****     static uint64 r_scause();
+  17:src/../h/riscv.hpp ****     static void w_scause(uint64 scause);
+  18:src/../h/riscv.hpp ****     static uint64 r_sepc();
+  19:src/../h/riscv.hpp ****     static void w_sepc(uint64 sepc);
+  20:src/../h/riscv.hpp ****     static uint64 r_stvec();
+GAS LISTING /tmp/ccERFECt.s 			page 2
+
+
+  21:src/../h/riscv.hpp ****     static void w_stvec(uint64 stvec);
+  22:src/../h/riscv.hpp ****     static uint64 r_stval();
+  23:src/../h/riscv.hpp ****     static void w_stval(uint64 stval);
+  24:src/../h/riscv.hpp ****     enum BitMaskSip
+  25:src/../h/riscv.hpp ****     {
+  26:src/../h/riscv.hpp ****         SIP_SSIP = (1 << 1),
+  27:src/../h/riscv.hpp ****         SIP_STIP = (1 << 5),
+  28:src/../h/riscv.hpp ****         SIP_SEIP = (1 << 9),
+  29:src/../h/riscv.hpp ****     };
+  30:src/../h/riscv.hpp ****     static void ms_sip(uint64 mask);
+  31:src/../h/riscv.hpp ****     static void mc_sip(uint64 mask);
+  32:src/../h/riscv.hpp ****     static uint64 r_sip();
+  33:src/../h/riscv.hpp ****     static void w_sip(uint64 sip);
+  34:src/../h/riscv.hpp ****     enum BitMaskSstatus
+  35:src/../h/riscv.hpp ****     {
+  36:src/../h/riscv.hpp ****         SSTATUS_SIE = (1 << 1),
+  37:src/../h/riscv.hpp ****         SSTATUS_SPIE = (1 << 5),
+  38:src/../h/riscv.hpp ****         SSTATUS_SPP = (1 << 8),
+  39:src/../h/riscv.hpp ****     };
+  40:src/../h/riscv.hpp ****     static void ms_sstatus(uint64 mask);
+  41:src/../h/riscv.hpp ****     static void mc_sstatus(uint64 mask);
+  42:src/../h/riscv.hpp ****     static uint64 r_sstatus();
+  43:src/../h/riscv.hpp ****     static void w_sstatus(uint64 sstatus);
+  44:src/../h/riscv.hpp ****     static void supervisorTrap();
+  45:src/../h/riscv.hpp ****     static void ecall();
+  46:src/../h/riscv.hpp ****     static uint64 r_a0();
+  47:src/../h/riscv.hpp ****     static void w_a0(uint64);
+  48:src/../h/riscv.hpp ****     static long r_s0();
+  49:src/../h/riscv.hpp **** 
+  50:src/../h/riscv.hpp **** private:
+  51:src/../h/riscv.hpp ****     static void handleSupervisorTrap();
+  52:src/../h/riscv.hpp **** };
+  53:src/../h/riscv.hpp **** 
+  54:src/../h/riscv.hpp **** inline uint64 Riscv::r_scause()
+  55:src/../h/riscv.hpp **** {
+  56:src/../h/riscv.hpp ****     uint64 volatile scause;
+  57:src/../h/riscv.hpp ****     __asm__ volatile ("csrr %[scause], scause" : [scause] "=r"(scause));
+  58:src/../h/riscv.hpp ****     return scause;
+  59:src/../h/riscv.hpp **** }
+  60:src/../h/riscv.hpp **** 
+  61:src/../h/riscv.hpp **** inline void Riscv::w_scause(uint64 scause)
+  62:src/../h/riscv.hpp **** {
+  63:src/../h/riscv.hpp ****     __asm__ volatile ("csrw scause, %[scause]" : : [scause] "r"(scause));
+  64:src/../h/riscv.hpp **** }
+  65:src/../h/riscv.hpp **** 
+  66:src/../h/riscv.hpp **** inline uint64 Riscv::r_sepc()
+  67:src/../h/riscv.hpp **** {
+  68:src/../h/riscv.hpp ****     uint64 volatile sepc;
+  69:src/../h/riscv.hpp ****     __asm__ volatile ("csrr %[sepc], sepc" : [sepc] "=r"(sepc));
+  70:src/../h/riscv.hpp ****     return sepc;
+  71:src/../h/riscv.hpp **** }
+  72:src/../h/riscv.hpp **** 
+  73:src/../h/riscv.hpp **** inline void Riscv::w_sepc(uint64 sepc)
+  74:src/../h/riscv.hpp **** {
+  75:src/../h/riscv.hpp ****     __asm__ volatile ("csrw sepc, %[sepc]" : : [sepc] "r"(sepc));
+  76:src/../h/riscv.hpp **** }
+  77:src/../h/riscv.hpp **** 
+GAS LISTING /tmp/ccERFECt.s 			page 3
+
+
+  78:src/../h/riscv.hpp **** inline uint64 Riscv::r_stvec()
+  79:src/../h/riscv.hpp **** {
+  80:src/../h/riscv.hpp ****     uint64 volatile stvec;
+  81:src/../h/riscv.hpp ****     __asm__ volatile ("csrr %[stvec], stvec" : [stvec] "=r"(stvec));
+  82:src/../h/riscv.hpp ****     return stvec;
+  83:src/../h/riscv.hpp **** }
+  84:src/../h/riscv.hpp **** 
+  85:src/../h/riscv.hpp **** inline void Riscv::w_stvec(uint64 stvec)
+  86:src/../h/riscv.hpp **** {
+  87:src/../h/riscv.hpp ****     __asm__ volatile ("csrw stvec, %[stvec]" : : [stvec] "r"(stvec));
+  88:src/../h/riscv.hpp **** }
+  89:src/../h/riscv.hpp **** 
+  90:src/../h/riscv.hpp **** inline uint64 Riscv::r_stval()
+  91:src/../h/riscv.hpp **** {
+  92:src/../h/riscv.hpp ****     uint64 volatile stval;
+  93:src/../h/riscv.hpp ****     __asm__ volatile ("csrr %[stval], stval" : [stval] "=r"(stval));
+  94:src/../h/riscv.hpp ****     return stval;
+  95:src/../h/riscv.hpp **** }
+  96:src/../h/riscv.hpp **** 
+  97:src/../h/riscv.hpp **** inline void Riscv::w_stval(uint64 stval)
+  98:src/../h/riscv.hpp **** {
+  99:src/../h/riscv.hpp ****     __asm__ volatile ("csrw stval, %[stval]" : : [stval] "r"(stval));
+ 100:src/../h/riscv.hpp **** }
+ 101:src/../h/riscv.hpp **** 
+ 102:src/../h/riscv.hpp **** inline void Riscv::ms_sip(uint64 mask)
+ 103:src/../h/riscv.hpp **** {
+ 104:src/../h/riscv.hpp ****     __asm__ volatile ("csrs sip, %[mask]" : : [mask] "r"(mask));
+ 105:src/../h/riscv.hpp **** }
+ 106:src/../h/riscv.hpp **** 
+ 107:src/../h/riscv.hpp **** inline void Riscv::mc_sip(uint64 mask)
+ 108:src/../h/riscv.hpp **** {
+ 109:src/../h/riscv.hpp ****     __asm__ volatile ("csrc sip, %[mask]" : : [mask] "r"(mask));
+ 110:src/../h/riscv.hpp **** }
+ 111:src/../h/riscv.hpp **** 
+ 112:src/../h/riscv.hpp **** inline uint64 Riscv::r_sip()
+ 113:src/../h/riscv.hpp **** {
+ 114:src/../h/riscv.hpp ****     uint64 volatile sip;
+ 115:src/../h/riscv.hpp ****     __asm__ volatile ("csrr %[sip], sip" : [sip] "=r"(sip));
+ 116:src/../h/riscv.hpp ****     return sip;
+ 117:src/../h/riscv.hpp **** }
+ 118:src/../h/riscv.hpp **** 
+ 119:src/../h/riscv.hpp **** inline void Riscv::w_sip(uint64 sip)
+ 120:src/../h/riscv.hpp **** {
+ 121:src/../h/riscv.hpp ****     __asm__ volatile ("csrw sip, %[sip]" : : [sip] "r"(sip));
+ 122:src/../h/riscv.hpp **** }
+ 123:src/../h/riscv.hpp **** 
+ 124:src/../h/riscv.hpp **** inline void Riscv::ms_sstatus(uint64 mask)
+ 125:src/../h/riscv.hpp **** {
+ 126:src/../h/riscv.hpp ****     __asm__ volatile ("csrs sstatus, %[mask]" : : [mask] "r"(mask));
+ 127:src/../h/riscv.hpp **** }
+ 128:src/../h/riscv.hpp **** 
+ 129:src/../h/riscv.hpp **** inline void Riscv::mc_sstatus(uint64 mask)
+ 130:src/../h/riscv.hpp **** {
+ 131:src/../h/riscv.hpp ****     __asm__ volatile ("csrc sstatus, %[mask]" : : [mask] "r"(mask));
+ 132:src/../h/riscv.hpp **** }
+ 133:src/../h/riscv.hpp **** 
+ 134:src/../h/riscv.hpp **** inline uint64 Riscv::r_sstatus()
+GAS LISTING /tmp/ccERFECt.s 			page 4
+
+
+ 135:src/../h/riscv.hpp **** {
+ 136:src/../h/riscv.hpp ****     uint64 volatile sstatus;
+ 137:src/../h/riscv.hpp ****     __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
+ 138:src/../h/riscv.hpp ****     return sstatus;
+ 139:src/../h/riscv.hpp **** }
+ 140:src/../h/riscv.hpp **** 
+ 141:src/../h/riscv.hpp **** inline void Riscv::w_sstatus(uint64 sstatus)
+ 142:src/../h/riscv.hpp **** {
+ 143:src/../h/riscv.hpp ****     __asm__ volatile ("csrw sstatus, %[sstatus]" : : [sstatus] "r"(sstatus));
+ 144:src/../h/riscv.hpp **** }
+ 145:src/../h/riscv.hpp **** 
+ 146:src/../h/riscv.hpp **** inline void Riscv::ecall()
+ 147:src/../h/riscv.hpp **** {
+ 148:src/../h/riscv.hpp ****     __asm__ volatile ("ecall");
+  26              		.loc 2 148 5
+  27              		.loc 2 148 31 is_stmt 0
+  28              	#APP
+  29              	# 148 "src/../h/riscv.hpp" 1
+ 149              	}
+  30              		ecall
+  31              	# 0 "" 2
+  32              	#NO_APP
+  33              	.LBE7:
+  34              	.LBE6:
+  14:src/syscall_c.cpp ****     ret_value = Riscv::r_a0();
+  35              		.loc 1 14 5 is_stmt 1
+  36              	.LBB8:
+  37              	.LBB9:
+ 150:src/../h/riscv.hpp **** 
+ 151:src/../h/riscv.hpp **** inline uint64 Riscv::r_a0() {
+ 152:src/../h/riscv.hpp ****     uint64 volatile val;
+  38              		.loc 2 152 5
+ 153:src/../h/riscv.hpp ****     __asm__ volatile ("mv %[dst], a0":[dst]"=r"(val));
+  39              		.loc 2 153 5
+  40              		.loc 2 153 54 is_stmt 0
+  41              	#APP
+  42              	# 153 "src/../h/riscv.hpp" 1
+ 154              	    return val;
+  43              		mv a5, a0
+  44              	# 0 "" 2
+  45              	#NO_APP
+  46 0014 2334F4FE 		sd	a5,-24(s0)
+  47              		.loc 2 154 5 is_stmt 1
+  48              		.loc 2 154 12 is_stmt 0
+  49 0018 033584FE 		ld	a0,-24(s0)
+  50              	.LVL1:
+  51              	.LBE9:
+  52              	.LBE8:
+  15:src/syscall_c.cpp ****     return ret_value;
+  53              		.loc 1 15 5 is_stmt 1
+  16:src/syscall_c.cpp **** }
+  54              		.loc 1 16 1 is_stmt 0
+  55 001c 03348101 		ld	s0,24(sp)
+  56              		.cfi_restore 8
+  57              		.cfi_def_cfa 2, 32
+  58 0020 13010102 		addi	sp,sp,32
+  59              		.cfi_def_cfa_offset 0
+GAS LISTING /tmp/ccERFECt.s 			page 5
+
+
+  60 0024 67800000 		jr	ra
+  61              		.cfi_endproc
+  62              	.LFE20:
+  64              		.align	2
+  65              		.globl	mem_alloc
+  67              	mem_alloc:
+  68              	.LFB21:
+  17:src/syscall_c.cpp **** 
+  18:src/syscall_c.cpp **** void *mem_alloc(size_t size) {
+  69              		.loc 1 18 30 is_stmt 1
+  70              		.cfi_startproc
+  71              	.LVL2:
+  72 0028 130101FF 		addi	sp,sp,-16
+  73              		.cfi_def_cfa_offset 16
+  74 002c 23341100 		sd	ra,8(sp)
+  75 0030 23308100 		sd	s0,0(sp)
+  76              		.cfi_offset 1, -8
+  77              		.cfi_offset 8, -16
+  78 0034 13040101 		addi	s0,sp,16
+  79              		.cfi_def_cfa 8, 0
+  80 0038 93050500 		mv	a1,a0
+  19:src/syscall_c.cpp ****     return (void*) system_call_function(SyscallID::MEM_ALLOC, (void*) size);
+  81              		.loc 1 19 5
+  82              		.loc 1 19 40 is_stmt 0
+  83 003c 13070000 		li	a4,0
+  84 0040 93060000 		li	a3,0
+  85 0044 13060000 		li	a2,0
+  86 0048 13051000 		li	a0,1
+  87              	.LVL3:
+  88 004c 97000000 		call	_Z20system_call_functionmPvS_S_S_
+  88      E7800000 
+  89              	.LVL4:
+  20:src/syscall_c.cpp **** }
+  90              		.loc 1 20 1
+  91 0054 83308100 		ld	ra,8(sp)
+  92              		.cfi_restore 1
+  93 0058 03340100 		ld	s0,0(sp)
+  94              		.cfi_restore 8
+  95              		.cfi_def_cfa 2, 16
+  96 005c 13010101 		addi	sp,sp,16
+  97              		.cfi_def_cfa_offset 0
+  98 0060 67800000 		jr	ra
+  99              		.cfi_endproc
+ 100              	.LFE21:
+ 102              		.align	2
+ 103              		.globl	mem_free
+ 105              	mem_free:
+ 106              	.LFB22:
+  21:src/syscall_c.cpp **** 
+  22:src/syscall_c.cpp **** int mem_free(void * ptr) {
+ 107              		.loc 1 22 26 is_stmt 1
+ 108              		.cfi_startproc
+ 109              	.LVL5:
+ 110 0064 130101FF 		addi	sp,sp,-16
+ 111              		.cfi_def_cfa_offset 16
+ 112 0068 23341100 		sd	ra,8(sp)
+ 113 006c 23308100 		sd	s0,0(sp)
+GAS LISTING /tmp/ccERFECt.s 			page 6
+
+
+ 114              		.cfi_offset 1, -8
+ 115              		.cfi_offset 8, -16
+ 116 0070 13040101 		addi	s0,sp,16
+ 117              		.cfi_def_cfa 8, 0
+ 118 0074 93050500 		mv	a1,a0
+  23:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::MEM_FREE, ptr);
+ 119              		.loc 1 23 5
+ 120              		.loc 1 23 38 is_stmt 0
+ 121 0078 13070000 		li	a4,0
+ 122 007c 93060000 		li	a3,0
+ 123 0080 13060000 		li	a2,0
+ 124 0084 13052000 		li	a0,2
+ 125              	.LVL6:
+ 126 0088 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 126      E7800000 
+ 127              	.LVL7:
+  24:src/syscall_c.cpp **** }
+ 128              		.loc 1 24 1
+ 129 0090 1B050500 		sext.w	a0,a0
+ 130 0094 83308100 		ld	ra,8(sp)
+ 131              		.cfi_restore 1
+ 132 0098 03340100 		ld	s0,0(sp)
+ 133              		.cfi_restore 8
+ 134              		.cfi_def_cfa 2, 16
+ 135 009c 13010101 		addi	sp,sp,16
+ 136              		.cfi_def_cfa_offset 0
+ 137 00a0 67800000 		jr	ra
+ 138              		.cfi_endproc
+ 139              	.LFE22:
+ 141              		.align	2
+ 142              		.globl	thread_create
+ 144              	thread_create:
+ 145              	.LFB23:
+  25:src/syscall_c.cpp **** 
+  26:src/syscall_c.cpp **** int thread_create(thread_t *handle, void (*start_routine)(void *), void *arg) {
+ 146              		.loc 1 26 79 is_stmt 1
+ 147              		.cfi_startproc
+ 148              	.LVL8:
+ 149 00a4 130101FD 		addi	sp,sp,-48
+ 150              		.cfi_def_cfa_offset 48
+ 151 00a8 23341102 		sd	ra,40(sp)
+ 152 00ac 23308102 		sd	s0,32(sp)
+ 153 00b0 233C9100 		sd	s1,24(sp)
+ 154 00b4 23382101 		sd	s2,16(sp)
+ 155 00b8 23343101 		sd	s3,8(sp)
+ 156              		.cfi_offset 1, -8
+ 157              		.cfi_offset 8, -16
+ 158              		.cfi_offset 9, -24
+ 159              		.cfi_offset 18, -32
+ 160              		.cfi_offset 19, -40
+ 161 00bc 13040103 		addi	s0,sp,48
+ 162              		.cfi_def_cfa 8, 0
+ 163 00c0 13090500 		mv	s2,a0
+ 164 00c4 93840500 		mv	s1,a1
+ 165 00c8 93090600 		mv	s3,a2
+  27:src/syscall_c.cpp ****     uint64 *stack = nullptr;
+ 166              		.loc 1 27 5
+GAS LISTING /tmp/ccERFECt.s 			page 7
+
+
+ 167              	.LVL9:
+  28:src/syscall_c.cpp ****     if (start_routine != nullptr) {
+ 168              		.loc 1 28 5
+ 169 00cc 63880504 		beqz	a1,.L10
+  29:src/syscall_c.cpp ****         stack = (uint64 *) mem_alloc(sizeof(uint64) * DEFAULT_STACK_SIZE);
+ 170              		.loc 1 29 9
+ 171              		.loc 1 29 37 is_stmt 0
+ 172 00d0 37850000 		li	a0,32768
+ 173              	.LVL10:
+ 174 00d4 97000000 		call	mem_alloc
+ 174      E7800000 
+ 175              	.LVL11:
+ 176 00dc 13070500 		mv	a4,a0
+ 177              	.LVL12:
+  30:src/syscall_c.cpp ****         if (stack == nullptr) return -1;
+ 178              		.loc 1 30 9 is_stmt 1
+ 179 00e0 63020504 		beqz	a0,.L13
+ 180              	.LVL13:
+ 181              	.L8:
+  31:src/syscall_c.cpp ****     }
+  32:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::THREAD_CREATE, (void*) handle, (void*) start_routi
+ 182              		.loc 1 32 5
+ 183              		.loc 1 32 38 is_stmt 0
+ 184 00e4 93860900 		mv	a3,s3
+ 185 00e8 13860400 		mv	a2,s1
+ 186 00ec 93050900 		mv	a1,s2
+ 187 00f0 13051001 		li	a0,17
+ 188 00f4 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 188      E7800000 
+ 189              	.LVL14:
+ 190              		.loc 1 32 129
+ 191 00fc 1B050500 		sext.w	a0,a0
+ 192              	.L9:
+  33:src/syscall_c.cpp **** }
+ 193              		.loc 1 33 1
+ 194 0100 83308102 		ld	ra,40(sp)
+ 195              		.cfi_remember_state
+ 196              		.cfi_restore 1
+ 197 0104 03340102 		ld	s0,32(sp)
+ 198              		.cfi_restore 8
+ 199              		.cfi_def_cfa 2, 48
+ 200 0108 83348101 		ld	s1,24(sp)
+ 201              		.cfi_restore 9
+ 202              	.LVL15:
+ 203 010c 03390101 		ld	s2,16(sp)
+ 204              		.cfi_restore 18
+ 205              	.LVL16:
+ 206 0110 83398100 		ld	s3,8(sp)
+ 207              		.cfi_restore 19
+ 208              	.LVL17:
+ 209 0114 13010103 		addi	sp,sp,48
+ 210              		.cfi_def_cfa_offset 0
+ 211 0118 67800000 		jr	ra
+ 212              	.LVL18:
+ 213              	.L10:
+ 214              		.cfi_restore_state
+  27:src/syscall_c.cpp ****     if (start_routine != nullptr) {
+GAS LISTING /tmp/ccERFECt.s 			page 8
+
+
+ 215              		.loc 1 27 13
+ 216 011c 13070000 		li	a4,0
+ 217 0120 6FF05FFC 		j	.L8
+ 218              	.LVL19:
+ 219              	.L13:
+  30:src/syscall_c.cpp ****     }
+ 220              		.loc 1 30 39
+ 221 0124 1305F0FF 		li	a0,-1
+ 222              	.LVL20:
+ 223 0128 6FF09FFD 		j	.L9
+ 224              		.cfi_endproc
+ 225              	.LFE23:
+ 227              		.align	2
+ 228              		.globl	thread_exit
+ 230              	thread_exit:
+ 231              	.LFB24:
+  34:src/syscall_c.cpp **** 
+  35:src/syscall_c.cpp **** int thread_exit() {
+ 232              		.loc 1 35 19 is_stmt 1
+ 233              		.cfi_startproc
+ 234 012c 130101FF 		addi	sp,sp,-16
+ 235              		.cfi_def_cfa_offset 16
+ 236 0130 23341100 		sd	ra,8(sp)
+ 237 0134 23308100 		sd	s0,0(sp)
+ 238              		.cfi_offset 1, -8
+ 239              		.cfi_offset 8, -16
+ 240 0138 13040101 		addi	s0,sp,16
+ 241              		.cfi_def_cfa 8, 0
+  36:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::THREAD_EXIT);
+ 242              		.loc 1 36 5
+ 243              		.loc 1 36 38 is_stmt 0
+ 244 013c 13070000 		li	a4,0
+ 245 0140 93060000 		li	a3,0
+ 246 0144 13060000 		li	a2,0
+ 247 0148 93050000 		li	a1,0
+ 248 014c 13052001 		li	a0,18
+ 249 0150 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 249      E7800000 
+ 250              	.LVL21:
+  37:src/syscall_c.cpp **** }
+ 251              		.loc 1 37 1
+ 252 0158 1B050500 		sext.w	a0,a0
+ 253 015c 83308100 		ld	ra,8(sp)
+ 254              		.cfi_restore 1
+ 255 0160 03340100 		ld	s0,0(sp)
+ 256              		.cfi_restore 8
+ 257              		.cfi_def_cfa 2, 16
+ 258 0164 13010101 		addi	sp,sp,16
+ 259              		.cfi_def_cfa_offset 0
+ 260 0168 67800000 		jr	ra
+ 261              		.cfi_endproc
+ 262              	.LFE24:
+ 264              		.align	2
+ 265              		.globl	thread_dispatch
+ 267              	thread_dispatch:
+ 268              	.LFB25:
+  38:src/syscall_c.cpp **** 
+GAS LISTING /tmp/ccERFECt.s 			page 9
+
+
+  39:src/syscall_c.cpp **** void thread_dispatch() {
+ 269              		.loc 1 39 24 is_stmt 1
+ 270              		.cfi_startproc
+ 271 016c 130101FF 		addi	sp,sp,-16
+ 272              		.cfi_def_cfa_offset 16
+ 273 0170 23341100 		sd	ra,8(sp)
+ 274 0174 23308100 		sd	s0,0(sp)
+ 275              		.cfi_offset 1, -8
+ 276              		.cfi_offset 8, -16
+ 277 0178 13040101 		addi	s0,sp,16
+ 278              		.cfi_def_cfa 8, 0
+  40:src/syscall_c.cpp ****     system_call_function(SyscallID::THREAD_DISPATCH);
+ 279              		.loc 1 40 5
+ 280              		.loc 1 40 25 is_stmt 0
+ 281 017c 13070000 		li	a4,0
+ 282 0180 93060000 		li	a3,0
+ 283 0184 13060000 		li	a2,0
+ 284 0188 93050000 		li	a1,0
+ 285 018c 13053001 		li	a0,19
+ 286 0190 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 286      E7800000 
+ 287              	.LVL22:
+  41:src/syscall_c.cpp **** }
+ 288              		.loc 1 41 1
+ 289 0198 83308100 		ld	ra,8(sp)
+ 290              		.cfi_restore 1
+ 291 019c 03340100 		ld	s0,0(sp)
+ 292              		.cfi_restore 8
+ 293              		.cfi_def_cfa 2, 16
+ 294 01a0 13010101 		addi	sp,sp,16
+ 295              		.cfi_def_cfa_offset 0
+ 296 01a4 67800000 		jr	ra
+ 297              		.cfi_endproc
+ 298              	.LFE25:
+ 300              		.align	2
+ 301              		.globl	sem_open
+ 303              	sem_open:
+ 304              	.LFB26:
+  42:src/syscall_c.cpp **** 
+  43:src/syscall_c.cpp **** int sem_open(sem_t *handle, uint32 init) {
+ 305              		.loc 1 43 42 is_stmt 1
+ 306              		.cfi_startproc
+ 307              	.LVL23:
+ 308 01a8 130101FF 		addi	sp,sp,-16
+ 309              		.cfi_def_cfa_offset 16
+ 310 01ac 23341100 		sd	ra,8(sp)
+ 311 01b0 23308100 		sd	s0,0(sp)
+ 312              		.cfi_offset 1, -8
+ 313              		.cfi_offset 8, -16
+ 314 01b4 13040101 		addi	s0,sp,16
+ 315              		.cfi_def_cfa 8, 0
+  44:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::SEM_OPEN, (void*) handle, (void*) ((uint64)init));
+ 316              		.loc 1 44 5
+ 317              		.loc 1 44 38 is_stmt 0
+ 318 01b8 13070000 		li	a4,0
+ 319 01bc 93060000 		li	a3,0
+ 320 01c0 13960502 		slli	a2,a1,32
+GAS LISTING /tmp/ccERFECt.s 			page 10
+
+
+ 321 01c4 13560602 		srli	a2,a2,32
+ 322 01c8 93050500 		mv	a1,a0
+ 323              	.LVL24:
+ 324 01cc 13051002 		li	a0,33
+ 325              	.LVL25:
+ 326 01d0 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 326      E7800000 
+ 327              	.LVL26:
+  45:src/syscall_c.cpp **** }
+ 328              		.loc 1 45 1
+ 329 01d8 1B050500 		sext.w	a0,a0
+ 330 01dc 83308100 		ld	ra,8(sp)
+ 331              		.cfi_restore 1
+ 332 01e0 03340100 		ld	s0,0(sp)
+ 333              		.cfi_restore 8
+ 334              		.cfi_def_cfa 2, 16
+ 335 01e4 13010101 		addi	sp,sp,16
+ 336              		.cfi_def_cfa_offset 0
+ 337 01e8 67800000 		jr	ra
+ 338              		.cfi_endproc
+ 339              	.LFE26:
+ 341              		.align	2
+ 342              		.globl	sem_close
+ 344              	sem_close:
+ 345              	.LFB27:
+  46:src/syscall_c.cpp **** 
+  47:src/syscall_c.cpp **** int sem_close(sem_t handle) {
+ 346              		.loc 1 47 29 is_stmt 1
+ 347              		.cfi_startproc
+ 348              	.LVL27:
+ 349 01ec 130101FF 		addi	sp,sp,-16
+ 350              		.cfi_def_cfa_offset 16
+ 351 01f0 23341100 		sd	ra,8(sp)
+ 352 01f4 23308100 		sd	s0,0(sp)
+ 353              		.cfi_offset 1, -8
+ 354              		.cfi_offset 8, -16
+ 355 01f8 13040101 		addi	s0,sp,16
+ 356              		.cfi_def_cfa 8, 0
+ 357 01fc 93050500 		mv	a1,a0
+  48:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::SEM_CLOSE, (void*) handle);
+ 358              		.loc 1 48 5
+ 359              		.loc 1 48 38 is_stmt 0
+ 360 0200 13070000 		li	a4,0
+ 361 0204 93060000 		li	a3,0
+ 362 0208 13060000 		li	a2,0
+ 363 020c 13052002 		li	a0,34
+ 364              	.LVL28:
+ 365 0210 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 365      E7800000 
+ 366              	.LVL29:
+  49:src/syscall_c.cpp **** }
+ 367              		.loc 1 49 1
+ 368 0218 1B050500 		sext.w	a0,a0
+ 369 021c 83308100 		ld	ra,8(sp)
+ 370              		.cfi_restore 1
+ 371 0220 03340100 		ld	s0,0(sp)
+ 372              		.cfi_restore 8
+GAS LISTING /tmp/ccERFECt.s 			page 11
+
+
+ 373              		.cfi_def_cfa 2, 16
+ 374 0224 13010101 		addi	sp,sp,16
+ 375              		.cfi_def_cfa_offset 0
+ 376 0228 67800000 		jr	ra
+ 377              		.cfi_endproc
+ 378              	.LFE27:
+ 380              		.align	2
+ 381              		.globl	sem_wait
+ 383              	sem_wait:
+ 384              	.LFB28:
+  50:src/syscall_c.cpp **** 
+  51:src/syscall_c.cpp **** int sem_wait(sem_t id) {
+ 385              		.loc 1 51 24 is_stmt 1
+ 386              		.cfi_startproc
+ 387              	.LVL30:
+ 388 022c 130101FF 		addi	sp,sp,-16
+ 389              		.cfi_def_cfa_offset 16
+ 390 0230 23341100 		sd	ra,8(sp)
+ 391 0234 23308100 		sd	s0,0(sp)
+ 392              		.cfi_offset 1, -8
+ 393              		.cfi_offset 8, -16
+ 394 0238 13040101 		addi	s0,sp,16
+ 395              		.cfi_def_cfa 8, 0
+ 396 023c 93050500 		mv	a1,a0
+  52:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::SEM_WAIT, (void*) id);
+ 397              		.loc 1 52 5
+ 398              		.loc 1 52 38 is_stmt 0
+ 399 0240 13070000 		li	a4,0
+ 400 0244 93060000 		li	a3,0
+ 401 0248 13060000 		li	a2,0
+ 402 024c 13053002 		li	a0,35
+ 403              	.LVL31:
+ 404 0250 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 404      E7800000 
+ 405              	.LVL32:
+  53:src/syscall_c.cpp **** }
+ 406              		.loc 1 53 1
+ 407 0258 1B050500 		sext.w	a0,a0
+ 408 025c 83308100 		ld	ra,8(sp)
+ 409              		.cfi_restore 1
+ 410 0260 03340100 		ld	s0,0(sp)
+ 411              		.cfi_restore 8
+ 412              		.cfi_def_cfa 2, 16
+ 413 0264 13010101 		addi	sp,sp,16
+ 414              		.cfi_def_cfa_offset 0
+ 415 0268 67800000 		jr	ra
+ 416              		.cfi_endproc
+ 417              	.LFE28:
+ 419              		.align	2
+ 420              		.globl	sem_signal
+ 422              	sem_signal:
+ 423              	.LFB29:
+  54:src/syscall_c.cpp **** 
+  55:src/syscall_c.cpp **** int sem_signal(sem_t id) {
+ 424              		.loc 1 55 26 is_stmt 1
+ 425              		.cfi_startproc
+ 426              	.LVL33:
+GAS LISTING /tmp/ccERFECt.s 			page 12
+
+
+ 427 026c 130101FF 		addi	sp,sp,-16
+ 428              		.cfi_def_cfa_offset 16
+ 429 0270 23341100 		sd	ra,8(sp)
+ 430 0274 23308100 		sd	s0,0(sp)
+ 431              		.cfi_offset 1, -8
+ 432              		.cfi_offset 8, -16
+ 433 0278 13040101 		addi	s0,sp,16
+ 434              		.cfi_def_cfa 8, 0
+ 435 027c 93050500 		mv	a1,a0
+  56:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::SEM_SIGNAL, (void*) id);
+ 436              		.loc 1 56 5
+ 437              		.loc 1 56 38 is_stmt 0
+ 438 0280 13070000 		li	a4,0
+ 439 0284 93060000 		li	a3,0
+ 440 0288 13060000 		li	a2,0
+ 441 028c 13054002 		li	a0,36
+ 442              	.LVL34:
+ 443 0290 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 443      E7800000 
+ 444              	.LVL35:
+  57:src/syscall_c.cpp **** }
+ 445              		.loc 1 57 1
+ 446 0298 1B050500 		sext.w	a0,a0
+ 447 029c 83308100 		ld	ra,8(sp)
+ 448              		.cfi_restore 1
+ 449 02a0 03340100 		ld	s0,0(sp)
+ 450              		.cfi_restore 8
+ 451              		.cfi_def_cfa 2, 16
+ 452 02a4 13010101 		addi	sp,sp,16
+ 453              		.cfi_def_cfa_offset 0
+ 454 02a8 67800000 		jr	ra
+ 455              		.cfi_endproc
+ 456              	.LFE29:
+ 458              		.align	2
+ 459              		.globl	sem_timedwait
+ 461              	sem_timedwait:
+ 462              	.LFB30:
+  58:src/syscall_c.cpp **** 
+  59:src/syscall_c.cpp **** int sem_timedwait(sem_t id, time_t timeout) {
+ 463              		.loc 1 59 45 is_stmt 1
+ 464              		.cfi_startproc
+ 465              	.LVL36:
+ 466 02ac 130101FF 		addi	sp,sp,-16
+ 467              		.cfi_def_cfa_offset 16
+ 468 02b0 23341100 		sd	ra,8(sp)
+ 469 02b4 23308100 		sd	s0,0(sp)
+ 470              		.cfi_offset 1, -8
+ 471              		.cfi_offset 8, -16
+ 472 02b8 13040101 		addi	s0,sp,16
+ 473              		.cfi_def_cfa 8, 0
+ 474 02bc 13860500 		mv	a2,a1
+  60:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::SEM_TIMEDWAIT, (void*) id, (void*) timeout);
+ 475              		.loc 1 60 5
+ 476              		.loc 1 60 38 is_stmt 0
+ 477 02c0 13070000 		li	a4,0
+ 478 02c4 93060000 		li	a3,0
+ 479 02c8 93050500 		mv	a1,a0
+GAS LISTING /tmp/ccERFECt.s 			page 13
+
+
+ 480              	.LVL37:
+ 481 02cc 13055002 		li	a0,37
+ 482              	.LVL38:
+ 483 02d0 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 483      E7800000 
+ 484              	.LVL39:
+  61:src/syscall_c.cpp **** }
+ 485              		.loc 1 61 1
+ 486 02d8 1B050500 		sext.w	a0,a0
+ 487 02dc 83308100 		ld	ra,8(sp)
+ 488              		.cfi_restore 1
+ 489 02e0 03340100 		ld	s0,0(sp)
+ 490              		.cfi_restore 8
+ 491              		.cfi_def_cfa 2, 16
+ 492 02e4 13010101 		addi	sp,sp,16
+ 493              		.cfi_def_cfa_offset 0
+ 494 02e8 67800000 		jr	ra
+ 495              		.cfi_endproc
+ 496              	.LFE30:
+ 498              		.align	2
+ 499              		.globl	sem_trywait
+ 501              	sem_trywait:
+ 502              	.LFB31:
+  62:src/syscall_c.cpp **** 
+  63:src/syscall_c.cpp **** int sem_trywait(sem_t id) {
+ 503              		.loc 1 63 27 is_stmt 1
+ 504              		.cfi_startproc
+ 505              	.LVL40:
+ 506 02ec 130101FF 		addi	sp,sp,-16
+ 507              		.cfi_def_cfa_offset 16
+ 508 02f0 23341100 		sd	ra,8(sp)
+ 509 02f4 23308100 		sd	s0,0(sp)
+ 510              		.cfi_offset 1, -8
+ 511              		.cfi_offset 8, -16
+ 512 02f8 13040101 		addi	s0,sp,16
+ 513              		.cfi_def_cfa 8, 0
+ 514 02fc 93050500 		mv	a1,a0
+  64:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::SEM_TRYWAIT, (void*) id);
+ 515              		.loc 1 64 5
+ 516              		.loc 1 64 38 is_stmt 0
+ 517 0300 13070000 		li	a4,0
+ 518 0304 93060000 		li	a3,0
+ 519 0308 13060000 		li	a2,0
+ 520 030c 13056002 		li	a0,38
+ 521              	.LVL41:
+ 522 0310 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 522      E7800000 
+ 523              	.LVL42:
+  65:src/syscall_c.cpp **** }
+ 524              		.loc 1 65 1
+ 525 0318 1B050500 		sext.w	a0,a0
+ 526 031c 83308100 		ld	ra,8(sp)
+ 527              		.cfi_restore 1
+ 528 0320 03340100 		ld	s0,0(sp)
+ 529              		.cfi_restore 8
+ 530              		.cfi_def_cfa 2, 16
+ 531 0324 13010101 		addi	sp,sp,16
+GAS LISTING /tmp/ccERFECt.s 			page 14
+
+
+ 532              		.cfi_def_cfa_offset 0
+ 533 0328 67800000 		jr	ra
+ 534              		.cfi_endproc
+ 535              	.LFE31:
+ 537              		.align	2
+ 538              		.globl	time_sleep
+ 540              	time_sleep:
+ 541              	.LFB32:
+  66:src/syscall_c.cpp **** 
+  67:src/syscall_c.cpp **** int time_sleep(time_t time) {
+ 542              		.loc 1 67 29 is_stmt 1
+ 543              		.cfi_startproc
+ 544              	.LVL43:
+ 545 032c 130101FF 		addi	sp,sp,-16
+ 546              		.cfi_def_cfa_offset 16
+ 547 0330 23341100 		sd	ra,8(sp)
+ 548 0334 23308100 		sd	s0,0(sp)
+ 549              		.cfi_offset 1, -8
+ 550              		.cfi_offset 8, -16
+ 551 0338 13040101 		addi	s0,sp,16
+ 552              		.cfi_def_cfa 8, 0
+ 553 033c 93050500 		mv	a1,a0
+  68:src/syscall_c.cpp ****     return (int) system_call_function(SyscallID::TIME_SLEEP, (void*) time);
+ 554              		.loc 1 68 5
+ 555              		.loc 1 68 38 is_stmt 0
+ 556 0340 13070000 		li	a4,0
+ 557 0344 93060000 		li	a3,0
+ 558 0348 13060000 		li	a2,0
+ 559 034c 13051003 		li	a0,49
+ 560              	.LVL44:
+ 561 0350 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 561      E7800000 
+ 562              	.LVL45:
+  69:src/syscall_c.cpp **** }
+ 563              		.loc 1 69 1
+ 564 0358 1B050500 		sext.w	a0,a0
+ 565 035c 83308100 		ld	ra,8(sp)
+ 566              		.cfi_restore 1
+ 567 0360 03340100 		ld	s0,0(sp)
+ 568              		.cfi_restore 8
+ 569              		.cfi_def_cfa 2, 16
+ 570 0364 13010101 		addi	sp,sp,16
+ 571              		.cfi_def_cfa_offset 0
+ 572 0368 67800000 		jr	ra
+ 573              		.cfi_endproc
+ 574              	.LFE32:
+ 576              		.align	2
+ 577              		.globl	getc
+ 579              	getc:
+ 580              	.LFB33:
+  70:src/syscall_c.cpp **** 
+  71:src/syscall_c.cpp **** char getc() {
+ 581              		.loc 1 71 13 is_stmt 1
+ 582              		.cfi_startproc
+ 583 036c 130101FF 		addi	sp,sp,-16
+ 584              		.cfi_def_cfa_offset 16
+ 585 0370 23341100 		sd	ra,8(sp)
+GAS LISTING /tmp/ccERFECt.s 			page 15
+
+
+ 586 0374 23308100 		sd	s0,0(sp)
+ 587              		.cfi_offset 1, -8
+ 588              		.cfi_offset 8, -16
+ 589 0378 13040101 		addi	s0,sp,16
+ 590              		.cfi_def_cfa 8, 0
+  72:src/syscall_c.cpp ****     return (char) system_call_function(SyscallID::GETC);
+ 591              		.loc 1 72 5
+ 592              		.loc 1 72 39 is_stmt 0
+ 593 037c 13070000 		li	a4,0
+ 594 0380 93060000 		li	a3,0
+ 595 0384 13060000 		li	a2,0
+ 596 0388 93050000 		li	a1,0
+ 597 038c 13051004 		li	a0,65
+ 598 0390 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 598      E7800000 
+ 599              	.LVL46:
+  73:src/syscall_c.cpp **** }
+ 600              		.loc 1 73 1
+ 601 0398 1375F50F 		andi	a0,a0,0xff
+ 602 039c 83308100 		ld	ra,8(sp)
+ 603              		.cfi_restore 1
+ 604 03a0 03340100 		ld	s0,0(sp)
+ 605              		.cfi_restore 8
+ 606              		.cfi_def_cfa 2, 16
+ 607 03a4 13010101 		addi	sp,sp,16
+ 608              		.cfi_def_cfa_offset 0
+ 609 03a8 67800000 		jr	ra
+ 610              		.cfi_endproc
+ 611              	.LFE33:
+ 613              		.align	2
+ 614              		.globl	putc
+ 616              	putc:
+ 617              	.LFB34:
+  74:src/syscall_c.cpp **** 
+  75:src/syscall_c.cpp **** void putc(char c) {
+ 618              		.loc 1 75 19 is_stmt 1
+ 619              		.cfi_startproc
+ 620              	.LVL47:
+ 621 03ac 130101FF 		addi	sp,sp,-16
+ 622              		.cfi_def_cfa_offset 16
+ 623 03b0 23341100 		sd	ra,8(sp)
+ 624 03b4 23308100 		sd	s0,0(sp)
+ 625              		.cfi_offset 1, -8
+ 626              		.cfi_offset 8, -16
+ 627 03b8 13040101 		addi	s0,sp,16
+ 628              		.cfi_def_cfa 8, 0
+ 629 03bc 93050500 		mv	a1,a0
+  76:src/syscall_c.cpp ****     system_call_function(SyscallID::PUTC, (void*) ((uint64)c));
+ 630              		.loc 1 76 5
+ 631              		.loc 1 76 25 is_stmt 0
+ 632 03c0 13070000 		li	a4,0
+ 633 03c4 93060000 		li	a3,0
+ 634 03c8 13060000 		li	a2,0
+ 635 03cc 13052004 		li	a0,66
+ 636              	.LVL48:
+ 637 03d0 97000000 		call	_Z20system_call_functionmPvS_S_S_
+ 637      E7800000 
+GAS LISTING /tmp/ccERFECt.s 			page 16
+
+
+ 638              	.LVL49:
+  77:src/syscall_c.cpp **** }
+ 639              		.loc 1 77 1
+ 640 03d8 83308100 		ld	ra,8(sp)
+ 641              		.cfi_restore 1
+ 642 03dc 03340100 		ld	s0,0(sp)
+ 643              		.cfi_restore 8
+ 644              		.cfi_def_cfa 2, 16
+ 645 03e0 13010101 		addi	sp,sp,16
+ 646              		.cfi_def_cfa_offset 0
+ 647 03e4 67800000 		jr	ra
+ 648              		.cfi_endproc
+ 649              	.LFE34:
+ 651              	.Letext0:
+ 652              		.file 3 "src/../h/../lib/hw.h"
+ 653              		.file 4 "src/../h/syscall_c.hpp"
+ 654              		.file 5 "src/../h/syscall_id.hpp"
+GAS LISTING /tmp/ccERFECt.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 syscall_c.cpp
+     /tmp/ccERFECt.s:9      .text:0000000000000000 _Z20system_call_functionmPvS_S_S_
+     /tmp/ccERFECt.s:13     .text:0000000000000000 .L0 
+     /tmp/ccERFECt.s:15     .text:0000000000000000 .L0 
+     /tmp/ccERFECt.s:16     .text:0000000000000004 .L0 
+     /tmp/ccERFECt.s:18     .text:0000000000000008 .L0 
+     /tmp/ccERFECt.s:20     .text:000000000000000c .L0 
+     /tmp/ccERFECt.s:22     .text:000000000000000c .L0 
+     /tmp/ccERFECt.s:26     .text:000000000000000c .L0 
+     /tmp/ccERFECt.s:27     .text:000000000000000c .L0 
+  src/../h/riscv.hpp:148    .text:000000000000000c .L0 
+     /tmp/ccERFECt.s:38     .text:0000000000000010 .L0 
+     /tmp/ccERFECt.s:39     .text:0000000000000010 .L0 
+     /tmp/ccERFECt.s:40     .text:0000000000000010 .L0 
+  src/../h/riscv.hpp:153    .text:0000000000000010 .L0 
+     /tmp/ccERFECt.s:48     .text:0000000000000018 .L0 
+     /tmp/ccERFECt.s:49     .text:0000000000000018 .L0 
+     /tmp/ccERFECt.s:54     .text:000000000000001c .L0 
+     /tmp/ccERFECt.s:55     .text:000000000000001c .L0 
+     /tmp/ccERFECt.s:56     .text:0000000000000020 .L0 
+     /tmp/ccERFECt.s:57     .text:0000000000000020 .L0 
+     /tmp/ccERFECt.s:59     .text:0000000000000024 .L0 
+     /tmp/ccERFECt.s:61     .text:0000000000000028 .L0 
+     /tmp/ccERFECt.s:67     .text:0000000000000028 mem_alloc
+     /tmp/ccERFECt.s:70     .text:0000000000000028 .L0 
+     /tmp/ccERFECt.s:72     .text:0000000000000028 .L0 
+     /tmp/ccERFECt.s:73     .text:000000000000002c .L0 
+     /tmp/ccERFECt.s:76     .text:0000000000000034 .L0 
+     /tmp/ccERFECt.s:77     .text:0000000000000034 .L0 
+     /tmp/ccERFECt.s:79     .text:0000000000000038 .L0 
+     /tmp/ccERFECt.s:82     .text:000000000000003c .L0 
+     /tmp/ccERFECt.s:83     .text:000000000000003c .L0 
+     /tmp/ccERFECt.s:91     .text:0000000000000054 .L0 
+     /tmp/ccERFECt.s:92     .text:0000000000000058 .L0 
+     /tmp/ccERFECt.s:94     .text:000000000000005c .L0 
+     /tmp/ccERFECt.s:95     .text:000000000000005c .L0 
+     /tmp/ccERFECt.s:97     .text:0000000000000060 .L0 
+     /tmp/ccERFECt.s:99     .text:0000000000000064 .L0 
+     /tmp/ccERFECt.s:105    .text:0000000000000064 mem_free
+     /tmp/ccERFECt.s:108    .text:0000000000000064 .L0 
+     /tmp/ccERFECt.s:110    .text:0000000000000064 .L0 
+     /tmp/ccERFECt.s:111    .text:0000000000000068 .L0 
+     /tmp/ccERFECt.s:114    .text:0000000000000070 .L0 
+     /tmp/ccERFECt.s:115    .text:0000000000000070 .L0 
+     /tmp/ccERFECt.s:117    .text:0000000000000074 .L0 
+     /tmp/ccERFECt.s:120    .text:0000000000000078 .L0 
+     /tmp/ccERFECt.s:121    .text:0000000000000078 .L0 
+     /tmp/ccERFECt.s:129    .text:0000000000000090 .L0 
+     /tmp/ccERFECt.s:131    .text:0000000000000098 .L0 
+     /tmp/ccERFECt.s:133    .text:000000000000009c .L0 
+     /tmp/ccERFECt.s:134    .text:000000000000009c .L0 
+     /tmp/ccERFECt.s:136    .text:00000000000000a0 .L0 
+     /tmp/ccERFECt.s:138    .text:00000000000000a4 .L0 
+     /tmp/ccERFECt.s:144    .text:00000000000000a4 thread_create
+     /tmp/ccERFECt.s:147    .text:00000000000000a4 .L0 
+     /tmp/ccERFECt.s:149    .text:00000000000000a4 .L0 
+GAS LISTING /tmp/ccERFECt.s 			page 18
+
+
+     /tmp/ccERFECt.s:150    .text:00000000000000a8 .L0 
+     /tmp/ccERFECt.s:156    .text:00000000000000bc .L0 
+     /tmp/ccERFECt.s:157    .text:00000000000000bc .L0 
+     /tmp/ccERFECt.s:158    .text:00000000000000bc .L0 
+     /tmp/ccERFECt.s:159    .text:00000000000000bc .L0 
+     /tmp/ccERFECt.s:160    .text:00000000000000bc .L0 
+     /tmp/ccERFECt.s:162    .text:00000000000000c0 .L0 
+     /tmp/ccERFECt.s:168    .text:00000000000000cc .L0 
+     /tmp/ccERFECt.s:169    .text:00000000000000cc .L0 
+     /tmp/ccERFECt.s:171    .text:00000000000000d0 .L0 
+     /tmp/ccERFECt.s:172    .text:00000000000000d0 .L0 
+     /tmp/ccERFECt.s:179    .text:00000000000000e0 .L0 
+     /tmp/ccERFECt.s:183    .text:00000000000000e4 .L0 
+     /tmp/ccERFECt.s:184    .text:00000000000000e4 .L0 
+     /tmp/ccERFECt.s:191    .text:00000000000000fc .L0 
+     /tmp/ccERFECt.s:194    .text:0000000000000100 .L0 
+     /tmp/ccERFECt.s:195    .text:0000000000000104 .L0 
+     /tmp/ccERFECt.s:196    .text:0000000000000104 .L0 
+     /tmp/ccERFECt.s:198    .text:0000000000000108 .L0 
+     /tmp/ccERFECt.s:199    .text:0000000000000108 .L0 
+     /tmp/ccERFECt.s:201    .text:000000000000010c .L0 
+     /tmp/ccERFECt.s:204    .text:0000000000000110 .L0 
+     /tmp/ccERFECt.s:207    .text:0000000000000114 .L0 
+     /tmp/ccERFECt.s:210    .text:0000000000000118 .L0 
+     /tmp/ccERFECt.s:214    .text:000000000000011c .L0 
+     /tmp/ccERFECt.s:216    .text:000000000000011c .L0 
+     /tmp/ccERFECt.s:221    .text:0000000000000124 .L0 
+     /tmp/ccERFECt.s:224    .text:000000000000012c .L0 
+     /tmp/ccERFECt.s:230    .text:000000000000012c thread_exit
+     /tmp/ccERFECt.s:233    .text:000000000000012c .L0 
+     /tmp/ccERFECt.s:234    .text:000000000000012c .L0 
+     /tmp/ccERFECt.s:235    .text:0000000000000130 .L0 
+     /tmp/ccERFECt.s:238    .text:0000000000000138 .L0 
+     /tmp/ccERFECt.s:239    .text:0000000000000138 .L0 
+     /tmp/ccERFECt.s:241    .text:000000000000013c .L0 
+     /tmp/ccERFECt.s:243    .text:000000000000013c .L0 
+     /tmp/ccERFECt.s:244    .text:000000000000013c .L0 
+     /tmp/ccERFECt.s:252    .text:0000000000000158 .L0 
+     /tmp/ccERFECt.s:254    .text:0000000000000160 .L0 
+     /tmp/ccERFECt.s:256    .text:0000000000000164 .L0 
+     /tmp/ccERFECt.s:257    .text:0000000000000164 .L0 
+     /tmp/ccERFECt.s:259    .text:0000000000000168 .L0 
+     /tmp/ccERFECt.s:261    .text:000000000000016c .L0 
+     /tmp/ccERFECt.s:267    .text:000000000000016c thread_dispatch
+     /tmp/ccERFECt.s:270    .text:000000000000016c .L0 
+     /tmp/ccERFECt.s:271    .text:000000000000016c .L0 
+     /tmp/ccERFECt.s:272    .text:0000000000000170 .L0 
+     /tmp/ccERFECt.s:275    .text:0000000000000178 .L0 
+     /tmp/ccERFECt.s:276    .text:0000000000000178 .L0 
+     /tmp/ccERFECt.s:278    .text:000000000000017c .L0 
+     /tmp/ccERFECt.s:280    .text:000000000000017c .L0 
+     /tmp/ccERFECt.s:281    .text:000000000000017c .L0 
+     /tmp/ccERFECt.s:289    .text:0000000000000198 .L0 
+     /tmp/ccERFECt.s:290    .text:000000000000019c .L0 
+     /tmp/ccERFECt.s:292    .text:00000000000001a0 .L0 
+     /tmp/ccERFECt.s:293    .text:00000000000001a0 .L0 
+     /tmp/ccERFECt.s:295    .text:00000000000001a4 .L0 
+GAS LISTING /tmp/ccERFECt.s 			page 19
+
+
+     /tmp/ccERFECt.s:297    .text:00000000000001a8 .L0 
+     /tmp/ccERFECt.s:303    .text:00000000000001a8 sem_open
+     /tmp/ccERFECt.s:306    .text:00000000000001a8 .L0 
+     /tmp/ccERFECt.s:308    .text:00000000000001a8 .L0 
+     /tmp/ccERFECt.s:309    .text:00000000000001ac .L0 
+     /tmp/ccERFECt.s:312    .text:00000000000001b4 .L0 
+     /tmp/ccERFECt.s:313    .text:00000000000001b4 .L0 
+     /tmp/ccERFECt.s:315    .text:00000000000001b8 .L0 
+     /tmp/ccERFECt.s:317    .text:00000000000001b8 .L0 
+     /tmp/ccERFECt.s:318    .text:00000000000001b8 .L0 
+     /tmp/ccERFECt.s:329    .text:00000000000001d8 .L0 
+     /tmp/ccERFECt.s:331    .text:00000000000001e0 .L0 
+     /tmp/ccERFECt.s:333    .text:00000000000001e4 .L0 
+     /tmp/ccERFECt.s:334    .text:00000000000001e4 .L0 
+     /tmp/ccERFECt.s:336    .text:00000000000001e8 .L0 
+     /tmp/ccERFECt.s:338    .text:00000000000001ec .L0 
+     /tmp/ccERFECt.s:344    .text:00000000000001ec sem_close
+     /tmp/ccERFECt.s:347    .text:00000000000001ec .L0 
+     /tmp/ccERFECt.s:349    .text:00000000000001ec .L0 
+     /tmp/ccERFECt.s:350    .text:00000000000001f0 .L0 
+     /tmp/ccERFECt.s:353    .text:00000000000001f8 .L0 
+     /tmp/ccERFECt.s:354    .text:00000000000001f8 .L0 
+     /tmp/ccERFECt.s:356    .text:00000000000001fc .L0 
+     /tmp/ccERFECt.s:359    .text:0000000000000200 .L0 
+     /tmp/ccERFECt.s:360    .text:0000000000000200 .L0 
+     /tmp/ccERFECt.s:368    .text:0000000000000218 .L0 
+     /tmp/ccERFECt.s:370    .text:0000000000000220 .L0 
+     /tmp/ccERFECt.s:372    .text:0000000000000224 .L0 
+     /tmp/ccERFECt.s:373    .text:0000000000000224 .L0 
+     /tmp/ccERFECt.s:375    .text:0000000000000228 .L0 
+     /tmp/ccERFECt.s:377    .text:000000000000022c .L0 
+     /tmp/ccERFECt.s:383    .text:000000000000022c sem_wait
+     /tmp/ccERFECt.s:386    .text:000000000000022c .L0 
+     /tmp/ccERFECt.s:388    .text:000000000000022c .L0 
+     /tmp/ccERFECt.s:389    .text:0000000000000230 .L0 
+     /tmp/ccERFECt.s:392    .text:0000000000000238 .L0 
+     /tmp/ccERFECt.s:393    .text:0000000000000238 .L0 
+     /tmp/ccERFECt.s:395    .text:000000000000023c .L0 
+     /tmp/ccERFECt.s:398    .text:0000000000000240 .L0 
+     /tmp/ccERFECt.s:399    .text:0000000000000240 .L0 
+     /tmp/ccERFECt.s:407    .text:0000000000000258 .L0 
+     /tmp/ccERFECt.s:409    .text:0000000000000260 .L0 
+     /tmp/ccERFECt.s:411    .text:0000000000000264 .L0 
+     /tmp/ccERFECt.s:412    .text:0000000000000264 .L0 
+     /tmp/ccERFECt.s:414    .text:0000000000000268 .L0 
+     /tmp/ccERFECt.s:416    .text:000000000000026c .L0 
+     /tmp/ccERFECt.s:422    .text:000000000000026c sem_signal
+     /tmp/ccERFECt.s:425    .text:000000000000026c .L0 
+     /tmp/ccERFECt.s:427    .text:000000000000026c .L0 
+     /tmp/ccERFECt.s:428    .text:0000000000000270 .L0 
+     /tmp/ccERFECt.s:431    .text:0000000000000278 .L0 
+     /tmp/ccERFECt.s:432    .text:0000000000000278 .L0 
+     /tmp/ccERFECt.s:434    .text:000000000000027c .L0 
+     /tmp/ccERFECt.s:437    .text:0000000000000280 .L0 
+     /tmp/ccERFECt.s:438    .text:0000000000000280 .L0 
+     /tmp/ccERFECt.s:446    .text:0000000000000298 .L0 
+     /tmp/ccERFECt.s:448    .text:00000000000002a0 .L0 
+GAS LISTING /tmp/ccERFECt.s 			page 20
+
+
+     /tmp/ccERFECt.s:450    .text:00000000000002a4 .L0 
+     /tmp/ccERFECt.s:451    .text:00000000000002a4 .L0 
+     /tmp/ccERFECt.s:453    .text:00000000000002a8 .L0 
+     /tmp/ccERFECt.s:455    .text:00000000000002ac .L0 
+     /tmp/ccERFECt.s:461    .text:00000000000002ac sem_timedwait
+     /tmp/ccERFECt.s:464    .text:00000000000002ac .L0 
+     /tmp/ccERFECt.s:466    .text:00000000000002ac .L0 
+     /tmp/ccERFECt.s:467    .text:00000000000002b0 .L0 
+     /tmp/ccERFECt.s:470    .text:00000000000002b8 .L0 
+     /tmp/ccERFECt.s:471    .text:00000000000002b8 .L0 
+     /tmp/ccERFECt.s:473    .text:00000000000002bc .L0 
+     /tmp/ccERFECt.s:476    .text:00000000000002c0 .L0 
+     /tmp/ccERFECt.s:477    .text:00000000000002c0 .L0 
+     /tmp/ccERFECt.s:486    .text:00000000000002d8 .L0 
+     /tmp/ccERFECt.s:488    .text:00000000000002e0 .L0 
+     /tmp/ccERFECt.s:490    .text:00000000000002e4 .L0 
+     /tmp/ccERFECt.s:491    .text:00000000000002e4 .L0 
+     /tmp/ccERFECt.s:493    .text:00000000000002e8 .L0 
+     /tmp/ccERFECt.s:495    .text:00000000000002ec .L0 
+     /tmp/ccERFECt.s:501    .text:00000000000002ec sem_trywait
+     /tmp/ccERFECt.s:504    .text:00000000000002ec .L0 
+     /tmp/ccERFECt.s:506    .text:00000000000002ec .L0 
+     /tmp/ccERFECt.s:507    .text:00000000000002f0 .L0 
+     /tmp/ccERFECt.s:510    .text:00000000000002f8 .L0 
+     /tmp/ccERFECt.s:511    .text:00000000000002f8 .L0 
+     /tmp/ccERFECt.s:513    .text:00000000000002fc .L0 
+     /tmp/ccERFECt.s:516    .text:0000000000000300 .L0 
+     /tmp/ccERFECt.s:517    .text:0000000000000300 .L0 
+     /tmp/ccERFECt.s:525    .text:0000000000000318 .L0 
+     /tmp/ccERFECt.s:527    .text:0000000000000320 .L0 
+     /tmp/ccERFECt.s:529    .text:0000000000000324 .L0 
+     /tmp/ccERFECt.s:530    .text:0000000000000324 .L0 
+     /tmp/ccERFECt.s:532    .text:0000000000000328 .L0 
+     /tmp/ccERFECt.s:534    .text:000000000000032c .L0 
+     /tmp/ccERFECt.s:540    .text:000000000000032c time_sleep
+     /tmp/ccERFECt.s:543    .text:000000000000032c .L0 
+     /tmp/ccERFECt.s:545    .text:000000000000032c .L0 
+     /tmp/ccERFECt.s:546    .text:0000000000000330 .L0 
+     /tmp/ccERFECt.s:549    .text:0000000000000338 .L0 
+     /tmp/ccERFECt.s:550    .text:0000000000000338 .L0 
+     /tmp/ccERFECt.s:552    .text:000000000000033c .L0 
+     /tmp/ccERFECt.s:555    .text:0000000000000340 .L0 
+     /tmp/ccERFECt.s:556    .text:0000000000000340 .L0 
+     /tmp/ccERFECt.s:564    .text:0000000000000358 .L0 
+     /tmp/ccERFECt.s:566    .text:0000000000000360 .L0 
+     /tmp/ccERFECt.s:568    .text:0000000000000364 .L0 
+     /tmp/ccERFECt.s:569    .text:0000000000000364 .L0 
+     /tmp/ccERFECt.s:571    .text:0000000000000368 .L0 
+     /tmp/ccERFECt.s:573    .text:000000000000036c .L0 
+     /tmp/ccERFECt.s:579    .text:000000000000036c getc
+     /tmp/ccERFECt.s:582    .text:000000000000036c .L0 
+     /tmp/ccERFECt.s:583    .text:000000000000036c .L0 
+     /tmp/ccERFECt.s:584    .text:0000000000000370 .L0 
+     /tmp/ccERFECt.s:587    .text:0000000000000378 .L0 
+     /tmp/ccERFECt.s:588    .text:0000000000000378 .L0 
+     /tmp/ccERFECt.s:590    .text:000000000000037c .L0 
+     /tmp/ccERFECt.s:592    .text:000000000000037c .L0 
+GAS LISTING /tmp/ccERFECt.s 			page 21
+
+
+     /tmp/ccERFECt.s:593    .text:000000000000037c .L0 
+     /tmp/ccERFECt.s:601    .text:0000000000000398 .L0 
+     /tmp/ccERFECt.s:603    .text:00000000000003a0 .L0 
+     /tmp/ccERFECt.s:605    .text:00000000000003a4 .L0 
+     /tmp/ccERFECt.s:606    .text:00000000000003a4 .L0 
+     /tmp/ccERFECt.s:608    .text:00000000000003a8 .L0 
+     /tmp/ccERFECt.s:610    .text:00000000000003ac .L0 
+     /tmp/ccERFECt.s:616    .text:00000000000003ac putc
+     /tmp/ccERFECt.s:619    .text:00000000000003ac .L0 
+     /tmp/ccERFECt.s:621    .text:00000000000003ac .L0 
+     /tmp/ccERFECt.s:622    .text:00000000000003b0 .L0 
+     /tmp/ccERFECt.s:625    .text:00000000000003b8 .L0 
+     /tmp/ccERFECt.s:626    .text:00000000000003b8 .L0 
+     /tmp/ccERFECt.s:628    .text:00000000000003bc .L0 
+     /tmp/ccERFECt.s:631    .text:00000000000003c0 .L0 
+     /tmp/ccERFECt.s:632    .text:00000000000003c0 .L0 
+     /tmp/ccERFECt.s:640    .text:00000000000003d8 .L0 
+     /tmp/ccERFECt.s:641    .text:00000000000003dc .L0 
+     /tmp/ccERFECt.s:643    .text:00000000000003e0 .L0 
+     /tmp/ccERFECt.s:644    .text:00000000000003e0 .L0 
+     /tmp/ccERFECt.s:646    .text:00000000000003e4 .L0 
+     /tmp/ccERFECt.s:648    .text:00000000000003e8 .L0 
+     /tmp/ccERFECt.s:655    .text:00000000000003e8 .L0 
+     /tmp/ccERFECt.s:213    .text:000000000000011c .L10
+     /tmp/ccERFECt.s:219    .text:0000000000000124 .L13
+     /tmp/ccERFECt.s:181    .text:00000000000000e4 .L8
+     /tmp/ccERFECt.s:192    .text:0000000000000100 .L9
+     /tmp/ccERFECt.s:1954   .debug_abbrev:0000000000000000 .Ldebug_abbrev0
+     /tmp/ccERFECt.s:2931   .debug_str:00000000000000b7 .LASF111
+     /tmp/ccERFECt.s:3007   .debug_str:0000000000000364 .LASF112
+     /tmp/ccERFECt.s:3143   .debug_str:00000000000006c7 .LASF113
+     /tmp/ccERFECt.s:5      .text:0000000000000000 .Ltext0
+     /tmp/ccERFECt.s:651    .text:00000000000003e8 .Letext0
+     /tmp/ccERFECt.s:2903   .debug_line:0000000000000000 .Ldebug_line0
+     /tmp/ccERFECt.s:3041   .debug_str:0000000000000452 .LASF0
+     /tmp/ccERFECt.s:3049   .debug_str:0000000000000471 .LASF1
+     /tmp/ccERFECt.s:3027   .debug_str:00000000000003f5 .LASF2
+     /tmp/ccERFECt.s:3087   .debug_str:0000000000000565 .LASF3
+     /tmp/ccERFECt.s:3005   .debug_str:000000000000035d .LASF4
+     /tmp/ccERFECt.s:3091   .debug_str:0000000000000584 .LASF5
+     /tmp/ccERFECt.s:2933   .debug_str:000000000000017b .LASF6
+     /tmp/ccERFECt.s:2961   .debug_str:000000000000024c .LASF7
+     /tmp/ccERFECt.s:3053   .debug_str:0000000000000489 .LASF8
+     /tmp/ccERFECt.s:3039   .debug_str:000000000000043f .LASF9
+     /tmp/ccERFECt.s:3121   .debug_str:0000000000000633 .LASF10
+     /tmp/ccERFECt.s:2987   .debug_str:00000000000002f0 .LASF11
+     /tmp/ccERFECt.s:3065   .debug_str:00000000000004dc .LASF12
+     /tmp/ccERFECt.s:3115   .debug_str:000000000000060f .LASF13
+     /tmp/ccERFECt.s:2937   .debug_str:0000000000000194 .LASF14
+     /tmp/ccERFECt.s:2913   .debug_str:0000000000000035 .LASF15
+     /tmp/ccERFECt.s:2947   .debug_str:00000000000001e9 .LASF16
+     /tmp/ccERFECt.s:3083   .debug_str:0000000000000544 .LASF17
+     /tmp/ccERFECt.s:2955   .debug_str:0000000000000217 .LASF18
+     /tmp/ccERFECt.s:2905   .debug_str:0000000000000000 .LASF19
+     /tmp/ccERFECt.s:3001   .debug_str:0000000000000350 .LASF21
+     /tmp/ccERFECt.s:2971   .debug_str:000000000000028c .LASF20
+     /tmp/ccERFECt.s:3003   .debug_str:0000000000000358 .LASF22
+GAS LISTING /tmp/ccERFECt.s 			page 22
+
+
+     /tmp/ccERFECt.s:3063   .debug_str:00000000000004d2 .LASF114
+     /tmp/ccERFECt.s:3099   .debug_str:00000000000005ab .LASF23
+     /tmp/ccERFECt.s:3075   .debug_str:000000000000051a .LASF24
+     /tmp/ccERFECt.s:3017   .debug_str:00000000000003a0 .LASF25
+     /tmp/ccERFECt.s:2969   .debug_str:0000000000000280 .LASF26
+     /tmp/ccERFECt.s:2949   .debug_str:00000000000001f5 .LASF27
+     /tmp/ccERFECt.s:3119   .debug_str:000000000000062a .LASF28
+     /tmp/ccERFECt.s:3015   .debug_str:0000000000000396 .LASF29
+     /tmp/ccERFECt.s:3097   .debug_str:00000000000005a2 .LASF30
+     /tmp/ccERFECt.s:2939   .debug_str:00000000000001a4 .LASF31
+     /tmp/ccERFECt.s:3025   .debug_str:00000000000003e7 .LASF32
+     /tmp/ccERFECt.s:3123   .debug_str:0000000000000643 .LASF33
+     /tmp/ccERFECt.s:3009   .debug_str:0000000000000376 .LASF34
+     /tmp/ccERFECt.s:2927   .debug_str:00000000000000a4 .LASF35
+     /tmp/ccERFECt.s:3135   .debug_str:00000000000006a9 .LASF36
+     /tmp/ccERFECt.s:3035   .debug_str:0000000000000433 .LASF37
+     /tmp/ccERFECt.s:3047   .debug_str:000000000000046b .LASF115
+     /tmp/ccERFECt.s:2929   .debug_str:00000000000000a9 .LASF38
+     /tmp/ccERFECt.s:2919   .debug_str:0000000000000070 .LASF40
+     /tmp/ccERFECt.s:3103   .debug_str:00000000000005ca .LASF39
+     /tmp/ccERFECt.s:2911   .debug_str:000000000000001b .LASF41
+     /tmp/ccERFECt.s:3079   .debug_str:000000000000052b .LASF42
+     /tmp/ccERFECt.s:3133   .debug_str:0000000000000691 .LASF43
+     /tmp/ccERFECt.s:2915   .debug_str:0000000000000045 .LASF44
+     /tmp/ccERFECt.s:3101   .debug_str:00000000000005b5 .LASF46
+     /tmp/ccERFECt.s:2953   .debug_str:000000000000020e .LASF48
+     /tmp/ccERFECt.s:2967   .debug_str:000000000000026b .LASF50
+     /tmp/ccERFECt.s:3095   .debug_str:000000000000059b .LASF45
+     /tmp/ccERFECt.s:3069   .debug_str:00000000000004f4 .LASF47
+     /tmp/ccERFECt.s:3113   .debug_str:0000000000000608 .LASF49
+     /tmp/ccERFECt.s:3107   .debug_str:00000000000005de .LASF51
+     /tmp/ccERFECt.s:2981   .debug_str:00000000000002d2 .LASF52
+     /tmp/ccERFECt.s:2957   .debug_str:000000000000022d .LASF53
+     /tmp/ccERFECt.s:2909   .debug_str:0000000000000013 .LASF54
+     /tmp/ccERFECt.s:2993   .debug_str:0000000000000319 .LASF55
+     /tmp/ccERFECt.s:2975   .debug_str:00000000000002a3 .LASF56
+     /tmp/ccERFECt.s:2941   .debug_str:00000000000001af .LASF57
+     /tmp/ccERFECt.s:3141   .debug_str:00000000000006bf .LASF58
+     /tmp/ccERFECt.s:2977   .debug_str:00000000000002ab .LASF59
+     /tmp/ccERFECt.s:3043   .debug_str:000000000000045f .LASF60
+     /tmp/ccERFECt.s:3131   .debug_str:000000000000067e .LASF61
+     /tmp/ccERFECt.s:2925   .debug_str:000000000000009d .LASF62
+     /tmp/ccERFECt.s:2979   .debug_str:00000000000002bf .LASF63
+     /tmp/ccERFECt.s:2985   .debug_str:00000000000002ea .LASF64
+     /tmp/ccERFECt.s:3111   .debug_str:00000000000005f6 .LASF65
+     /tmp/ccERFECt.s:2923   .debug_str:0000000000000097 .LASF66
+     /tmp/ccERFECt.s:2935   .debug_str:0000000000000182 .LASF67
+     /tmp/ccERFECt.s:3139   .debug_str:00000000000006b4 .LASF68
+     /tmp/ccERFECt.s:3089   .debug_str:000000000000056c .LASF69
+     /tmp/ccERFECt.s:3011   .debug_str:0000000000000381 .LASF70
+     /tmp/ccERFECt.s:3019   .debug_str:00000000000003ae .LASF71
+     /tmp/ccERFECt.s:2945   .debug_str:00000000000001df .LASF72
+     /tmp/ccERFECt.s:2999   .debug_str:000000000000033a .LASF73
+     /tmp/ccERFECt.s:3031   .debug_str:0000000000000418 .LASF74
+     /tmp/ccERFECt.s:2991   .debug_str:0000000000000303 .LASF75
+     /tmp/ccERFECt.s:3021   .debug_str:00000000000003c6 .LASF76
+     /tmp/ccERFECt.s:2943   .debug_str:00000000000001c3 .LASF77
+GAS LISTING /tmp/ccERFECt.s 			page 23
+
+
+     /tmp/ccERFECt.s:3061   .debug_str:00000000000004cc .LASF78
+     /tmp/ccERFECt.s:3023   .debug_str:00000000000003d5 .LASF79
+     /tmp/ccERFECt.s:3109   .debug_str:00000000000005f1 .LASF80
+     /tmp/ccERFECt.s:2973   .debug_str:0000000000000292 .LASF81
+     /tmp/ccERFECt.s:2989   .debug_str:00000000000002fe .LASF82
+     /tmp/ccERFECt.s:3033   .debug_str:0000000000000422 .LASF83
+     /tmp/ccERFECt.s:3051   .debug_str:0000000000000484 .LASF84
+     /tmp/ccERFECt.s:3129   .debug_str:000000000000066d .LASF85
+     /tmp/ccERFECt.s:3127   .debug_str:0000000000000658 .LASF116
+     /tmp/ccERFECt.s:3055   .debug_str:000000000000049c .LASF117
+     /tmp/ccERFECt.s:3059   .debug_str:00000000000004c3 .LASF86
+     /tmp/ccERFECt.s:3093   .debug_str:0000000000000596 .LASF100
+     /tmp/ccERFECt.s:617    .text:00000000000003ac .LFB34
+     /tmp/ccERFECt.s:649    .text:00000000000003e8 .LFE34
+     /tmp/ccERFECt.s:2565   .debug_loc:0000000000000000 .LLST16
+     /tmp/ccERFECt.s:638    .text:00000000000003d8 .LVL49
+     /tmp/ccERFECt.s:2995   .debug_str:000000000000032d .LASF87
+     /tmp/ccERFECt.s:3073   .debug_str:0000000000000515 .LASF88
+     /tmp/ccERFECt.s:580    .text:000000000000036c .LFB33
+     /tmp/ccERFECt.s:611    .text:00000000000003ac .LFE33
+     /tmp/ccERFECt.s:599    .text:0000000000000398 .LVL46
+     /tmp/ccERFECt.s:3085   .debug_str:000000000000055a .LASF89
+     /tmp/ccERFECt.s:541    .text:000000000000032c .LFB32
+     /tmp/ccERFECt.s:574    .text:000000000000036c .LFE32
+     /tmp/ccERFECt.s:3045   .debug_str:0000000000000466 .LASF90
+     /tmp/ccERFECt.s:2579   .debug_loc:0000000000000039 .LLST15
+     /tmp/ccERFECt.s:562    .text:0000000000000358 .LVL45
+     /tmp/ccERFECt.s:3117   .debug_str:000000000000061e .LASF91
+     /tmp/ccERFECt.s:502    .text:00000000000002ec .LFB31
+     /tmp/ccERFECt.s:535    .text:000000000000032c .LFE31
+     /tmp/ccERFECt.s:2597   .debug_loc:0000000000000085 .LLST14
+     /tmp/ccERFECt.s:523    .text:0000000000000318 .LVL42
+     /tmp/ccERFECt.s:3081   .debug_str:0000000000000536 .LASF92
+     /tmp/ccERFECt.s:462    .text:00000000000002ac .LFB30
+     /tmp/ccERFECt.s:496    .text:00000000000002ec .LFE30
+     /tmp/ccERFECt.s:2615   .debug_loc:00000000000000d1 .LLST12
+     /tmp/ccERFECt.s:3077   .debug_str:0000000000000523 .LASF93
+     /tmp/ccERFECt.s:2633   .debug_loc:000000000000011d .LLST13
+     /tmp/ccERFECt.s:484    .text:00000000000002d8 .LVL39
+     /tmp/ccERFECt.s:2959   .debug_str:0000000000000241 .LASF94
+     /tmp/ccERFECt.s:423    .text:000000000000026c .LFB29
+     /tmp/ccERFECt.s:456    .text:00000000000002ac .LFE29
+     /tmp/ccERFECt.s:2651   .debug_loc:0000000000000169 .LLST11
+     /tmp/ccERFECt.s:444    .text:0000000000000298 .LVL35
+     /tmp/ccERFECt.s:2951   .debug_str:0000000000000205 .LASF95
+     /tmp/ccERFECt.s:384    .text:000000000000022c .LFB28
+     /tmp/ccERFECt.s:417    .text:000000000000026c .LFE28
+     /tmp/ccERFECt.s:2669   .debug_loc:00000000000001b5 .LLST10
+     /tmp/ccERFECt.s:405    .text:0000000000000258 .LVL32
+     /tmp/ccERFECt.s:3013   .debug_str:000000000000038c .LASF96
+     /tmp/ccERFECt.s:345    .text:00000000000001ec .LFB27
+     /tmp/ccERFECt.s:378    .text:000000000000022c .LFE27
+     /tmp/ccERFECt.s:3105   .debug_str:00000000000005d7 .LASF97
+     /tmp/ccERFECt.s:2687   .debug_loc:0000000000000201 .LLST9
+     /tmp/ccERFECt.s:366    .text:0000000000000218 .LVL29
+     /tmp/ccERFECt.s:3125   .debug_str:000000000000064f .LASF98
+     /tmp/ccERFECt.s:304    .text:00000000000001a8 .LFB26
+GAS LISTING /tmp/ccERFECt.s 			page 24
+
+
+     /tmp/ccERFECt.s:339    .text:00000000000001ec .LFE26
+     /tmp/ccERFECt.s:2705   .debug_loc:000000000000024d .LLST7
+     /tmp/ccERFECt.s:3057   .debug_str:00000000000004be .LASF99
+     /tmp/ccERFECt.s:2723   .debug_loc:0000000000000299 .LLST8
+     /tmp/ccERFECt.s:327    .text:00000000000001d8 .LVL26
+     /tmp/ccERFECt.s:2983   .debug_str:00000000000002da .LASF101
+     /tmp/ccERFECt.s:268    .text:000000000000016c .LFB25
+     /tmp/ccERFECt.s:298    .text:00000000000001a8 .LFE25
+     /tmp/ccERFECt.s:287    .text:0000000000000198 .LVL22
+     /tmp/ccERFECt.s:2921   .debug_str:000000000000008b .LASF102
+     /tmp/ccERFECt.s:231    .text:000000000000012c .LFB24
+     /tmp/ccERFECt.s:262    .text:000000000000016c .LFE24
+     /tmp/ccERFECt.s:250    .text:0000000000000158 .LVL21
+     /tmp/ccERFECt.s:2965   .debug_str:000000000000025d .LASF103
+     /tmp/ccERFECt.s:145    .text:00000000000000a4 .LFB23
+     /tmp/ccERFECt.s:225    .text:000000000000012c .LFE23
+     /tmp/ccERFECt.s:2737   .debug_loc:00000000000002d2 .LLST3
+     /tmp/ccERFECt.s:3071   .debug_str:0000000000000507 .LASF104
+     /tmp/ccERFECt.s:2763   .debug_loc:0000000000000344 .LLST4
+     /tmp/ccERFECt.s:2785   .debug_loc:00000000000003a3 .LLST5
+     /tmp/ccERFECt.s:3137   .debug_str:00000000000006ae .LASF105
+     /tmp/ccERFECt.s:2811   .debug_loc:0000000000000415 .LLST6
+     /tmp/ccERFECt.s:175    .text:00000000000000dc .LVL11
+     /tmp/ccERFECt.s:189    .text:00000000000000fc .LVL14
+     /tmp/ccERFECt.s:3067   .debug_str:00000000000004eb .LASF106
+     /tmp/ccERFECt.s:106    .text:0000000000000064 .LFB22
+     /tmp/ccERFECt.s:139    .text:00000000000000a4 .LFE22
+     /tmp/ccERFECt.s:2840   .debug_loc:0000000000000499 .LLST2
+     /tmp/ccERFECt.s:127    .text:0000000000000090 .LVL7
+     /tmp/ccERFECt.s:2907   .debug_str:0000000000000009 .LASF107
+     /tmp/ccERFECt.s:68     .text:0000000000000028 .LFB21
+     /tmp/ccERFECt.s:100    .text:0000000000000064 .LFE21
+     /tmp/ccERFECt.s:3037   .debug_str:000000000000043a .LASF108
+     /tmp/ccERFECt.s:2858   .debug_loc:00000000000004e5 .LLST1
+     /tmp/ccERFECt.s:89     .text:0000000000000054 .LVL4
+     /tmp/ccERFECt.s:3029   .debug_str:0000000000000403 .LASF118
+     /tmp/ccERFECt.s:2917   .debug_str:000000000000004e .LASF119
+     /tmp/ccERFECt.s:10     .text:0000000000000000 .LFB20
+     /tmp/ccERFECt.s:62     .text:0000000000000028 .LFE20
+     /tmp/ccERFECt.s:2997   .debug_str:0000000000000332 .LASF109
+     /tmp/ccERFECt.s:2876   .debug_loc:0000000000000531 .LLST0
+     /tmp/ccERFECt.s:2963   .debug_str:0000000000000253 .LASF110
+     /tmp/ccERFECt.s:23     .text:000000000000000c .LBB6
+     /tmp/ccERFECt.s:34     .text:0000000000000010 .LBE6
+     /tmp/ccERFECt.s:36     .text:0000000000000010 .LBB8
+     /tmp/ccERFECt.s:52     .text:000000000000001c .LBE8
+     /tmp/ccERFECt.s:620    .text:00000000000003ac .LVL47
+     /tmp/ccERFECt.s:636    .text:00000000000003d0 .LVL48
+     /tmp/ccERFECt.s:544    .text:000000000000032c .LVL43
+     /tmp/ccERFECt.s:560    .text:0000000000000350 .LVL44
+     /tmp/ccERFECt.s:505    .text:00000000000002ec .LVL40
+     /tmp/ccERFECt.s:521    .text:0000000000000310 .LVL41
+     /tmp/ccERFECt.s:465    .text:00000000000002ac .LVL36
+     /tmp/ccERFECt.s:482    .text:00000000000002d0 .LVL38
+     /tmp/ccERFECt.s:480    .text:00000000000002cc .LVL37
+     /tmp/ccERFECt.s:426    .text:000000000000026c .LVL33
+     /tmp/ccERFECt.s:442    .text:0000000000000290 .LVL34
+GAS LISTING /tmp/ccERFECt.s 			page 25
+
+
+     /tmp/ccERFECt.s:387    .text:000000000000022c .LVL30
+     /tmp/ccERFECt.s:403    .text:0000000000000250 .LVL31
+     /tmp/ccERFECt.s:348    .text:00000000000001ec .LVL27
+     /tmp/ccERFECt.s:364    .text:0000000000000210 .LVL28
+     /tmp/ccERFECt.s:307    .text:00000000000001a8 .LVL23
+     /tmp/ccERFECt.s:325    .text:00000000000001d0 .LVL25
+     /tmp/ccERFECt.s:323    .text:00000000000001cc .LVL24
+     /tmp/ccERFECt.s:148    .text:00000000000000a4 .LVL8
+     /tmp/ccERFECt.s:173    .text:00000000000000d4 .LVL10
+     /tmp/ccERFECt.s:205    .text:0000000000000110 .LVL16
+     /tmp/ccERFECt.s:212    .text:000000000000011c .LVL18
+     /tmp/ccERFECt.s:218    .text:0000000000000124 .LVL19
+     /tmp/ccERFECt.s:202    .text:000000000000010c .LVL15
+     /tmp/ccERFECt.s:208    .text:0000000000000114 .LVL17
+     /tmp/ccERFECt.s:167    .text:00000000000000cc .LVL9
+     /tmp/ccERFECt.s:177    .text:00000000000000e0 .LVL12
+     /tmp/ccERFECt.s:180    .text:00000000000000e4 .LVL13
+     /tmp/ccERFECt.s:222    .text:0000000000000128 .LVL20
+     /tmp/ccERFECt.s:109    .text:0000000000000064 .LVL5
+     /tmp/ccERFECt.s:125    .text:0000000000000088 .LVL6
+     /tmp/ccERFECt.s:71     .text:0000000000000028 .LVL2
+     /tmp/ccERFECt.s:87     .text:000000000000004c .LVL3
+     /tmp/ccERFECt.s:14     .text:0000000000000000 .LVL0
+     /tmp/ccERFECt.s:50     .text:000000000000001c .LVL1
+     /tmp/ccERFECt.s:656    .debug_info:0000000000000000 .Ldebug_info0
+
+NO UNDEFINED SYMBOLS

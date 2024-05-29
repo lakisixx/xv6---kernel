@@ -1,0 +1,1562 @@
+GAS LISTING /tmp/cclEYdAv.s 			page 1
+
+
+   1              		.file	"syscall_cpp.cpp"
+   2              		.option pic
+   3              		.option norelax
+   4              		.text
+   5              	.Ltext0:
+   6              		.section	.text._ZN6Thread3runEv,"axG",@progbits,_ZN6Thread3runEv,comdat
+   7              		.align	2
+   8              		.weak	_ZN6Thread3runEv
+  10              	_ZN6Thread3runEv:
+  11              	.LFB50:
+  12              		.file 1 "src/../h/syscall_cpp.hpp"
+   1:src/../h/syscall_cpp.hpp **** //
+   2:src/../h/syscall_cpp.hpp **** // Created by os on 4/24/24.
+   3:src/../h/syscall_cpp.hpp **** //
+   4:src/../h/syscall_cpp.hpp **** 
+   5:src/../h/syscall_cpp.hpp **** #ifndef PROJECT_BASE_V1_1_SYSCALL_CPP_HPP
+   6:src/../h/syscall_cpp.hpp **** #define PROJECT_BASE_V1_1_SYSCALL_CPP_HPP
+   7:src/../h/syscall_cpp.hpp **** 
+   8:src/../h/syscall_cpp.hpp **** #include "_thread.hpp"
+   9:src/../h/syscall_cpp.hpp **** 
+  10:src/../h/syscall_cpp.hpp **** void* operator new (size_t s);
+  11:src/../h/syscall_cpp.hpp **** void operator delete (void*);
+  12:src/../h/syscall_cpp.hpp **** 
+  13:src/../h/syscall_cpp.hpp **** class RunWrapper;
+  14:src/../h/syscall_cpp.hpp **** 
+  15:src/../h/syscall_cpp.hpp **** class Thread {
+  16:src/../h/syscall_cpp.hpp ****     friend class RunWrapper;
+  17:src/../h/syscall_cpp.hpp **** public:
+  18:src/../h/syscall_cpp.hpp ****     Thread(void (*body)(void *), void *arg);
+  19:src/../h/syscall_cpp.hpp ****     virtual ~Thread();
+  20:src/../h/syscall_cpp.hpp ****     int start();
+  21:src/../h/syscall_cpp.hpp ****     static void dispatch();
+  22:src/../h/syscall_cpp.hpp ****     static int sleep(time_t);
+  23:src/../h/syscall_cpp.hpp **** protected:
+  24:src/../h/syscall_cpp.hpp ****     Thread();
+  25:src/../h/syscall_cpp.hpp ****     virtual void run() {}
+  13              		.loc 1 25 18
+  14              		.cfi_startproc
+  15              	.LVL0:
+  16 0000 130101FF 		addi	sp,sp,-16
+  17              		.cfi_def_cfa_offset 16
+  18 0004 23348100 		sd	s0,8(sp)
+  19              		.cfi_offset 8, -8
+  20 0008 13040101 		addi	s0,sp,16
+  21              		.cfi_def_cfa 8, 0
+  22              		.loc 1 25 25 is_stmt 0
+  23 000c 03348100 		ld	s0,8(sp)
+  24              		.cfi_restore 8
+  25              		.cfi_def_cfa 2, 16
+  26 0010 13010101 		addi	sp,sp,16
+  27              		.cfi_def_cfa_offset 0
+  28 0014 67800000 		jr	ra
+  29              		.cfi_endproc
+  30              	.LFE50:
+  32              		.section	.text._ZN10RunWrapper10runWrapperEPv,"axG",@progbits,_ZN10RunWrapper10runWrapperEPv,comda
+  33              		.align	2
+  34              		.weak	_ZN10RunWrapper10runWrapperEPv
+GAS LISTING /tmp/cclEYdAv.s 			page 2
+
+
+  36              	_ZN10RunWrapper10runWrapperEPv:
+  37              	.LFB52:
+  38              		.file 2 "src/syscall_cpp.cpp"
+   1:src/syscall_cpp.cpp **** //
+   2:src/syscall_cpp.cpp **** // Created by os on 4/24/24.
+   3:src/syscall_cpp.cpp **** //
+   4:src/syscall_cpp.cpp **** 
+   5:src/syscall_cpp.cpp **** #include "../h/syscall_cpp.hpp"
+   6:src/syscall_cpp.cpp **** 
+   7:src/syscall_cpp.cpp **** class RunWrapper{
+   8:src/syscall_cpp.cpp **** public:
+   9:src/syscall_cpp.cpp ****     static void runWrapper(void* arg) {
+  39              		.loc 2 9 17 is_stmt 1
+  40              		.cfi_startproc
+  41              	.LVL1:
+  42 0000 130101FF 		addi	sp,sp,-16
+  43              		.cfi_def_cfa_offset 16
+  44 0004 23341100 		sd	ra,8(sp)
+  45 0008 23308100 		sd	s0,0(sp)
+  46              		.cfi_offset 1, -8
+  47              		.cfi_offset 8, -16
+  48 000c 13040101 		addi	s0,sp,16
+  49              		.cfi_def_cfa 8, 0
+  10:src/syscall_cpp.cpp ****         Thread* thread = static_cast<Thread*>(arg);
+  50              		.loc 2 10 9
+  51              	.LVL2:
+  11:src/syscall_cpp.cpp ****         thread->run();
+  52              		.loc 2 11 9
+  53              		.loc 2 11 21 is_stmt 0
+  54 0010 83370500 		ld	a5,0(a0)
+  55 0014 83B70701 		ld	a5,16(a5)
+  56              		.loc 2 11 20
+  57 0018 E7800700 		jalr	a5
+  58              	.LVL3:
+  12:src/syscall_cpp.cpp ****     }
+  59              		.loc 2 12 5
+  60 001c 83308100 		ld	ra,8(sp)
+  61              		.cfi_restore 1
+  62 0020 03340100 		ld	s0,0(sp)
+  63              		.cfi_restore 8
+  64              		.cfi_def_cfa 2, 16
+  65 0024 13010101 		addi	sp,sp,16
+  66              		.cfi_def_cfa_offset 0
+  67 0028 67800000 		jr	ra
+  68              		.cfi_endproc
+  69              	.LFE52:
+  71              		.text
+  72              		.align	2
+  73              		.globl	_ZN6ThreadD2Ev
+  75              	_ZN6ThreadD2Ev:
+  76              	.LFB57:
+  13:src/syscall_cpp.cpp **** };
+  14:src/syscall_cpp.cpp **** 
+  15:src/syscall_cpp.cpp **** Thread::Thread(void (* body)(void*), void* arg)
+  16:src/syscall_cpp.cpp **** {
+  17:src/syscall_cpp.cpp ****     this->body = body;
+  18:src/syscall_cpp.cpp ****     this->arg = arg;
+GAS LISTING /tmp/cclEYdAv.s 			page 3
+
+
+  19:src/syscall_cpp.cpp ****     this->myHandle = nullptr;
+  20:src/syscall_cpp.cpp **** }
+  21:src/syscall_cpp.cpp **** 
+  22:src/syscall_cpp.cpp **** Thread::~Thread()
+  77              		.loc 2 22 1 is_stmt 1
+  78              		.cfi_startproc
+  79              		.cfi_personality 0x9b,DW.ref.__gxx_personality_v0
+  80              		.cfi_lsda 0x1b,.LLSDA57
+  81              	.LVL4:
+  82 0000 130101FE 		addi	sp,sp,-32
+  83              		.cfi_def_cfa_offset 32
+  84 0004 233C1100 		sd	ra,24(sp)
+  85 0008 23388100 		sd	s0,16(sp)
+  86 000c 23349100 		sd	s1,8(sp)
+  87              		.cfi_offset 1, -8
+  88              		.cfi_offset 8, -16
+  89              		.cfi_offset 9, -24
+  90 0010 13040102 		addi	s0,sp,32
+  91              		.cfi_def_cfa 8, 0
+  92              	.LBB8:
+  93              		.loc 2 22 17 is_stmt 0
+  94 0014 97070000 		lla	a5,_ZTV6Thread+16
+  94      93870700 
+  95 001c 2330F500 		sd	a5,0(a0)
+  23:src/syscall_cpp.cpp **** {
+  24:src/syscall_cpp.cpp ****     delete myHandle;
+  96              		.loc 2 24 5 is_stmt 1
+  97              		.loc 2 24 12 is_stmt 0
+  98 0020 83348500 		ld	s1,8(a0)
+  99              		.loc 2 24 20
+ 100 0024 63840402 		beqz	s1,.L5
+ 101              	.LVL5:
+ 102              	.LBB9:
+ 103              	.LBB10:
+ 104              		.file 3 "src/../h/_thread.hpp"
+   1:src/../h/_thread.hpp **** //
+   2:src/../h/_thread.hpp **** // Created by os on 4/25/24.
+   3:src/../h/_thread.hpp **** //
+   4:src/../h/_thread.hpp **** 
+   5:src/../h/_thread.hpp **** #ifndef PROJECT_BASE_V1_1__THREAD_HPP
+   6:src/../h/_thread.hpp **** #define PROJECT_BASE_V1_1__THREAD_HPP
+   7:src/../h/_thread.hpp **** 
+   8:src/../h/_thread.hpp **** #include "scheduler.hpp"
+   9:src/../h/_thread.hpp **** #include "../lib/hw.h"
+  10:src/../h/_thread.hpp **** #include "syscall_c.hpp"
+  11:src/../h/_thread.hpp **** #include "syscall_id.hpp"
+  12:src/../h/_thread.hpp **** #include "riscv.hpp"
+  13:src/../h/_thread.hpp **** #include "print.hpp"
+  14:src/../h/_thread.hpp **** 
+  15:src/../h/_thread.hpp **** class _thread
+  16:src/../h/_thread.hpp **** {
+  17:src/../h/_thread.hpp ****     friend class SleepQueue;
+  18:src/../h/_thread.hpp ****     friend class _sem;
+  19:src/../h/_thread.hpp **** public:
+  20:src/../h/_thread.hpp ****     // task is a pointer to a function that has no return value and takes one void* argument
+  21:src/../h/_thread.hpp ****     using Task = void (*)(void*);
+  22:src/../h/_thread.hpp ****     enum ThreadState
+GAS LISTING /tmp/cclEYdAv.s 			page 4
+
+
+  23:src/../h/_thread.hpp ****     {
+  24:src/../h/_thread.hpp ****         CREATED, READY, RUNNING, SUSPENDED, BLOCKED, FINISHED
+  25:src/../h/_thread.hpp ****     };
+  26:src/../h/_thread.hpp **** 
+  27:src/../h/_thread.hpp ****     static _thread* running;
+  28:src/../h/_thread.hpp ****     static uint64 timeSliceCounter;
+  29:src/../h/_thread.hpp **** 
+  30:src/../h/_thread.hpp ****     ~_thread()
+  31:src/../h/_thread.hpp ****     {
+  32:src/../h/_thread.hpp ****         if(allocated_stack) mem_free(allocated_stack);
+ 105              		.loc 3 32 9 is_stmt 1
+ 106              		.loc 3 32 12 is_stmt 0
+ 107 0028 03B58403 		ld	a0,56(s1)
+ 108              	.LVL6:
+ 109              		.loc 3 32 9
+ 110 002c 63060500 		beqz	a0,.L7
+ 111              		.loc 3 32 29 is_stmt 1
+ 112              		.loc 3 32 37 is_stmt 0
+ 113 0030 97000000 		call	mem_free@plt
+ 113      E7800000 
+ 114              	.LVL7:
+ 115              	.L7:
+ 116              	.LBE10:
+ 117              	.LBE9:
+ 118              	.LBB11:
+ 119              	.LBB12:
+  33:src/../h/_thread.hpp ****     }
+  34:src/../h/_thread.hpp **** 
+  35:src/../h/_thread.hpp ****     static int create_thread(_thread** handle, Task task, void* argument, uint64* allocatedStack);
+  36:src/../h/_thread.hpp ****     static int exit_thread();
+  37:src/../h/_thread.hpp ****     static void dispatch();
+  38:src/../h/_thread.hpp ****     uint64 getTimeSlice() const {return timeSlice;}
+  39:src/../h/_thread.hpp ****     static void enable_user_mode()
+  40:src/../h/_thread.hpp ****     {
+  41:src/../h/_thread.hpp ****         is_user_mode_enabled = true;
+  42:src/../h/_thread.hpp ****     }
+  43:src/../h/_thread.hpp ****     bool is_finished() const
+  44:src/../h/_thread.hpp ****     {
+  45:src/../h/_thread.hpp ****         return this->state == ThreadState::FINISHED;
+  46:src/../h/_thread.hpp ****     }
+  47:src/../h/_thread.hpp ****     bool is_running() const
+  48:src/../h/_thread.hpp ****     {
+  49:src/../h/_thread.hpp ****         return this->state == ThreadState::RUNNING;
+  50:src/../h/_thread.hpp ****     }
+  51:src/../h/_thread.hpp ****     void *operator new(size_t n)
+  52:src/../h/_thread.hpp ****     {
+  53:src/../h/_thread.hpp ****         return MemoryAllocator::getInstance().mem_alloc(n);
+  54:src/../h/_thread.hpp ****     }
+  55:src/../h/_thread.hpp **** 
+  56:src/../h/_thread.hpp ****     void *operator new[](size_t n)
+  57:src/../h/_thread.hpp ****     {
+  58:src/../h/_thread.hpp ****         return MemoryAllocator::getInstance().mem_alloc(n);
+  59:src/../h/_thread.hpp ****     }
+  60:src/../h/_thread.hpp **** 
+  61:src/../h/_thread.hpp ****     void operator delete(void *p) noexcept
+  62:src/../h/_thread.hpp ****     {
+  63:src/../h/_thread.hpp ****         MemoryAllocator::getInstance().mem_free(p);
+GAS LISTING /tmp/cclEYdAv.s 			page 5
+
+
+ 120              		.loc 3 63 9 is_stmt 1
+ 121              		.loc 3 63 38 is_stmt 0
+ 122 0038 97000000 		call	_ZN15MemoryAllocator11getInstanceEv@plt
+ 122      E7800000 
+ 123              	.LVL8:
+ 124              		.loc 3 63 48
+ 125 0040 93850400 		mv	a1,s1
+ 126 0044 97000000 		call	_ZN15MemoryAllocator8mem_freeEPv@plt
+ 126      E7800000 
+ 127              	.LVL9:
+ 128              	.L5:
+ 129              	.LBE12:
+ 130              	.LBE11:
+ 131              	.LBE8:
+  25:src/syscall_cpp.cpp **** }
+ 132              		.loc 2 25 1
+ 133 004c 83308101 		ld	ra,24(sp)
+ 134              		.cfi_restore 1
+ 135 0050 03340101 		ld	s0,16(sp)
+ 136              		.cfi_restore 8
+ 137              		.cfi_def_cfa 2, 32
+ 138 0054 83348100 		ld	s1,8(sp)
+ 139              		.cfi_restore 9
+ 140 0058 13010102 		addi	sp,sp,32
+ 141              		.cfi_def_cfa_offset 0
+ 142 005c 67800000 		jr	ra
+ 143              		.cfi_endproc
+ 144              	.LFE57:
+ 145              		.globl	__gxx_personality_v0
+ 146              		.section	.gcc_except_table,"a",@progbits
+ 147              	.LLSDA57:
+ 148 0000 FF       		.byte	0xff
+ 149 0001 FF       		.byte	0xff
+ 150 0002 03       		.byte	0x3
+ 151 0003 00       		.byte	0
+ 152              		.text
+ 154              		.globl	_ZN6ThreadD1Ev
+ 155              		.set	_ZN6ThreadD1Ev,_ZN6ThreadD2Ev
+ 156              		.align	2
+ 157              		.globl	_ZN6ThreadD0Ev
+ 159              	_ZN6ThreadD0Ev:
+ 160              	.LFB59:
+  22:src/syscall_cpp.cpp **** {
+ 161              		.loc 2 22 1 is_stmt 1
+ 162              		.cfi_startproc
+ 163              	.LVL10:
+ 164 0060 130101FE 		addi	sp,sp,-32
+ 165              		.cfi_def_cfa_offset 32
+ 166 0064 233C1100 		sd	ra,24(sp)
+ 167 0068 23388100 		sd	s0,16(sp)
+ 168 006c 23349100 		sd	s1,8(sp)
+ 169              		.cfi_offset 1, -8
+ 170              		.cfi_offset 8, -16
+ 171              		.cfi_offset 9, -24
+ 172 0070 13040102 		addi	s0,sp,32
+ 173              		.cfi_def_cfa 8, 0
+ 174 0074 93040500 		mv	s1,a0
+GAS LISTING /tmp/cclEYdAv.s 			page 6
+
+
+ 175              		.loc 2 25 1 is_stmt 0
+ 176 0078 97000000 		call	_ZN6ThreadD1Ev
+ 176      E7800000 
+ 177              	.LVL11:
+ 178 0080 13850400 		mv	a0,s1
+ 179 0084 97000000 		call	_ZdlPv@plt
+ 179      E7800000 
+ 180              	.LVL12:
+ 181 008c 83308101 		ld	ra,24(sp)
+ 182              		.cfi_restore 1
+ 183 0090 03340101 		ld	s0,16(sp)
+ 184              		.cfi_restore 8
+ 185              		.cfi_def_cfa 2, 32
+ 186 0094 83348100 		ld	s1,8(sp)
+ 187              		.cfi_restore 9
+ 188              	.LVL13:
+ 189 0098 13010102 		addi	sp,sp,32
+ 190              		.cfi_def_cfa_offset 0
+ 191 009c 67800000 		jr	ra
+ 192              		.cfi_endproc
+ 193              	.LFE59:
+ 195              		.align	2
+ 196              		.globl	_ZN9SemaphoreD2Ev
+ 198              	_ZN9SemaphoreD2Ev:
+ 199              	.LFB70:
+  26:src/syscall_cpp.cpp **** 
+  27:src/syscall_cpp.cpp **** int Thread::start()
+  28:src/syscall_cpp.cpp **** {
+  29:src/syscall_cpp.cpp ****     _thread::Task task_to_run =
+  30:src/syscall_cpp.cpp ****             this->body== nullptr?RunWrapper::runWrapper:this->body;
+  31:src/syscall_cpp.cpp ****     void* argument = this->body== nullptr?this:this->arg;
+  32:src/syscall_cpp.cpp ****     return thread_create(&myHandle, task_to_run, argument);
+  33:src/syscall_cpp.cpp **** }
+  34:src/syscall_cpp.cpp **** 
+  35:src/syscall_cpp.cpp **** void Thread::dispatch()
+  36:src/syscall_cpp.cpp **** {
+  37:src/syscall_cpp.cpp ****     thread_dispatch();
+  38:src/syscall_cpp.cpp **** }
+  39:src/syscall_cpp.cpp **** 
+  40:src/syscall_cpp.cpp **** Thread::Thread()
+  41:src/syscall_cpp.cpp **** {
+  42:src/syscall_cpp.cpp ****     this->myHandle = nullptr;
+  43:src/syscall_cpp.cpp ****     this->body = nullptr;
+  44:src/syscall_cpp.cpp ****     this->arg  = nullptr;
+  45:src/syscall_cpp.cpp **** }
+  46:src/syscall_cpp.cpp **** int Thread::sleep(time_t t)
+  47:src/syscall_cpp.cpp **** {
+  48:src/syscall_cpp.cpp ****     return time_sleep(t);
+  49:src/syscall_cpp.cpp **** }
+  50:src/syscall_cpp.cpp **** 
+  51:src/syscall_cpp.cpp **** Semaphore::Semaphore(unsigned int init)
+  52:src/syscall_cpp.cpp **** {
+  53:src/syscall_cpp.cpp ****     sem_open(&myHandle, init);
+  54:src/syscall_cpp.cpp **** }
+  55:src/syscall_cpp.cpp **** 
+  56:src/syscall_cpp.cpp **** Semaphore::~Semaphore()
+ 200              		.loc 2 56 1 is_stmt 1
+GAS LISTING /tmp/cclEYdAv.s 			page 7
+
+
+ 201              		.cfi_startproc
+ 202              		.cfi_personality 0x9b,DW.ref.__gxx_personality_v0
+ 203              		.cfi_lsda 0x1b,.LLSDA70
+ 204              	.LVL14:
+ 205 00a0 130101FF 		addi	sp,sp,-16
+ 206              		.cfi_def_cfa_offset 16
+ 207 00a4 23341100 		sd	ra,8(sp)
+ 208 00a8 23308100 		sd	s0,0(sp)
+ 209              		.cfi_offset 1, -8
+ 210              		.cfi_offset 8, -16
+ 211 00ac 13040101 		addi	s0,sp,16
+ 212              		.cfi_def_cfa 8, 0
+ 213              	.LBB13:
+ 214              		.loc 2 56 23 is_stmt 0
+ 215 00b0 97070000 		lla	a5,_ZTV9Semaphore+16
+ 215      93870700 
+ 216 00b8 2330F500 		sd	a5,0(a0)
+  57:src/syscall_cpp.cpp **** {
+  58:src/syscall_cpp.cpp ****     sem_close(myHandle);
+ 217              		.loc 2 58 5 is_stmt 1
+ 218              		.loc 2 58 14 is_stmt 0
+ 219 00bc 03358500 		ld	a0,8(a0)
+ 220              	.LVL15:
+ 221 00c0 97000000 		call	sem_close@plt
+ 221      E7800000 
+ 222              	.LVL16:
+ 223              	.LBE13:
+  59:src/syscall_cpp.cpp **** }
+ 224              		.loc 2 59 1
+ 225 00c8 83308100 		ld	ra,8(sp)
+ 226              		.cfi_restore 1
+ 227 00cc 03340100 		ld	s0,0(sp)
+ 228              		.cfi_restore 8
+ 229              		.cfi_def_cfa 2, 16
+ 230 00d0 13010101 		addi	sp,sp,16
+ 231              		.cfi_def_cfa_offset 0
+ 232 00d4 67800000 		jr	ra
+ 233              		.cfi_endproc
+ 234              	.LFE70:
+ 235              		.section	.gcc_except_table
+ 236              	.LLSDA70:
+ 237 0004 FF       		.byte	0xff
+ 238 0005 FF       		.byte	0xff
+ 239 0006 03       		.byte	0x3
+ 240 0007 00       		.byte	0
+ 241              		.text
+ 243              		.globl	_ZN9SemaphoreD1Ev
+ 244              		.set	_ZN9SemaphoreD1Ev,_ZN9SemaphoreD2Ev
+ 245              		.align	2
+ 246              		.globl	_ZN9SemaphoreD0Ev
+ 248              	_ZN9SemaphoreD0Ev:
+ 249              	.LFB72:
+  56:src/syscall_cpp.cpp **** {
+ 250              		.loc 2 56 1 is_stmt 1
+ 251              		.cfi_startproc
+ 252              	.LVL17:
+ 253 00d8 130101FE 		addi	sp,sp,-32
+GAS LISTING /tmp/cclEYdAv.s 			page 8
+
+
+ 254              		.cfi_def_cfa_offset 32
+ 255 00dc 233C1100 		sd	ra,24(sp)
+ 256 00e0 23388100 		sd	s0,16(sp)
+ 257 00e4 23349100 		sd	s1,8(sp)
+ 258              		.cfi_offset 1, -8
+ 259              		.cfi_offset 8, -16
+ 260              		.cfi_offset 9, -24
+ 261 00e8 13040102 		addi	s0,sp,32
+ 262              		.cfi_def_cfa 8, 0
+ 263 00ec 93040500 		mv	s1,a0
+ 264              		.loc 2 59 1 is_stmt 0
+ 265 00f0 97000000 		call	_ZN9SemaphoreD1Ev
+ 265      E7800000 
+ 266              	.LVL18:
+ 267 00f8 13850400 		mv	a0,s1
+ 268 00fc 97000000 		call	_ZdlPv@plt
+ 268      E7800000 
+ 269              	.LVL19:
+ 270 0104 83308101 		ld	ra,24(sp)
+ 271              		.cfi_restore 1
+ 272 0108 03340101 		ld	s0,16(sp)
+ 273              		.cfi_restore 8
+ 274              		.cfi_def_cfa 2, 32
+ 275 010c 83348100 		ld	s1,8(sp)
+ 276              		.cfi_restore 9
+ 277              	.LVL20:
+ 278 0110 13010102 		addi	sp,sp,32
+ 279              		.cfi_def_cfa_offset 0
+ 280 0114 67800000 		jr	ra
+ 281              		.cfi_endproc
+ 282              	.LFE72:
+ 284              		.align	2
+ 285              		.globl	_ZN6ThreadC2EPFvPvES0_
+ 287              	_ZN6ThreadC2EPFvPvES0_:
+ 288              	.LFB54:
+  15:src/syscall_cpp.cpp **** {
+ 289              		.loc 2 15 1 is_stmt 1
+ 290              		.cfi_startproc
+ 291              	.LVL21:
+ 292 0118 130101FF 		addi	sp,sp,-16
+ 293              		.cfi_def_cfa_offset 16
+ 294 011c 23348100 		sd	s0,8(sp)
+ 295              		.cfi_offset 8, -8
+ 296 0120 13040101 		addi	s0,sp,16
+ 297              		.cfi_def_cfa 8, 0
+ 298              	.LBB14:
+  15:src/syscall_cpp.cpp **** {
+ 299              		.loc 2 15 47 is_stmt 0
+ 300 0124 97070000 		lla	a5,_ZTV6Thread+16
+ 300      93870700 
+ 301 012c 2330F500 		sd	a5,0(a0)
+  17:src/syscall_cpp.cpp ****     this->arg = arg;
+ 302              		.loc 2 17 5 is_stmt 1
+  17:src/syscall_cpp.cpp ****     this->arg = arg;
+ 303              		.loc 2 17 16 is_stmt 0
+ 304 0130 2338B500 		sd	a1,16(a0)
+  18:src/syscall_cpp.cpp ****     this->myHandle = nullptr;
+GAS LISTING /tmp/cclEYdAv.s 			page 9
+
+
+ 305              		.loc 2 18 5 is_stmt 1
+  18:src/syscall_cpp.cpp ****     this->myHandle = nullptr;
+ 306              		.loc 2 18 15 is_stmt 0
+ 307 0134 233CC500 		sd	a2,24(a0)
+  19:src/syscall_cpp.cpp **** }
+ 308              		.loc 2 19 5 is_stmt 1
+  19:src/syscall_cpp.cpp **** }
+ 309              		.loc 2 19 20 is_stmt 0
+ 310 0138 23340500 		sd	zero,8(a0)
+ 311              	.LBE14:
+  20:src/syscall_cpp.cpp **** 
+ 312              		.loc 2 20 1
+ 313 013c 03348100 		ld	s0,8(sp)
+ 314              		.cfi_restore 8
+ 315              		.cfi_def_cfa 2, 16
+ 316 0140 13010101 		addi	sp,sp,16
+ 317              		.cfi_def_cfa_offset 0
+ 318 0144 67800000 		jr	ra
+ 319              		.cfi_endproc
+ 320              	.LFE54:
+ 322              		.globl	_ZN6ThreadC1EPFvPvES0_
+ 323              		.set	_ZN6ThreadC1EPFvPvES0_,_ZN6ThreadC2EPFvPvES0_
+ 324              		.align	2
+ 325              		.globl	_ZN6Thread5startEv
+ 327              	_ZN6Thread5startEv:
+ 328              	.LFB60:
+  28:src/syscall_cpp.cpp ****     _thread::Task task_to_run =
+ 329              		.loc 2 28 1 is_stmt 1
+ 330              		.cfi_startproc
+ 331              	.LVL22:
+ 332 0148 130101FF 		addi	sp,sp,-16
+ 333              		.cfi_def_cfa_offset 16
+ 334 014c 23341100 		sd	ra,8(sp)
+ 335 0150 23308100 		sd	s0,0(sp)
+ 336              		.cfi_offset 1, -8
+ 337              		.cfi_offset 8, -16
+ 338 0154 13040101 		addi	s0,sp,16
+ 339              		.cfi_def_cfa 8, 0
+  29:src/syscall_cpp.cpp ****             this->body== nullptr?RunWrapper::runWrapper:this->body;
+ 340              		.loc 2 29 5
+  30:src/syscall_cpp.cpp ****     void* argument = this->body== nullptr?this:this->arg;
+ 341              		.loc 2 30 19 is_stmt 0
+ 342 0158 83370501 		ld	a5,16(a0)
+  30:src/syscall_cpp.cpp ****     void* argument = this->body== nullptr?this:this->arg;
+ 343              		.loc 2 30 33
+ 344 015c 63860702 		beqz	a5,.L23
+ 345 0160 93850700 		mv	a1,a5
+ 346              	.L18:
+ 347              	.LVL23:
+  31:src/syscall_cpp.cpp ****     return thread_create(&myHandle, task_to_run, argument);
+ 348              		.loc 2 31 5 is_stmt 1
+  31:src/syscall_cpp.cpp ****     return thread_create(&myHandle, task_to_run, argument);
+ 349              		.loc 2 31 42 is_stmt 0
+ 350 0164 63880702 		beqz	a5,.L21
+  31:src/syscall_cpp.cpp ****     return thread_create(&myHandle, task_to_run, argument);
+ 351              		.loc 2 31 42 discriminator 1
+ 352 0168 03368501 		ld	a2,24(a0)
+GAS LISTING /tmp/cclEYdAv.s 			page 10
+
+
+ 353              	.L19:
+ 354              	.LVL24:
+  32:src/syscall_cpp.cpp **** }
+ 355              		.loc 2 32 5 is_stmt 1 discriminator 4
+  32:src/syscall_cpp.cpp **** }
+ 356              		.loc 2 32 25 is_stmt 0 discriminator 4
+ 357 016c 13058500 		addi	a0,a0,8
+ 358              	.LVL25:
+ 359 0170 97000000 		call	thread_create@plt
+ 359      E7800000 
+ 360              	.LVL26:
+  33:src/syscall_cpp.cpp **** 
+ 361              		.loc 2 33 1 discriminator 4
+ 362 0178 83308100 		ld	ra,8(sp)
+ 363              		.cfi_remember_state
+ 364              		.cfi_restore 1
+ 365 017c 03340100 		ld	s0,0(sp)
+ 366              		.cfi_restore 8
+ 367              		.cfi_def_cfa 2, 16
+ 368 0180 13010101 		addi	sp,sp,16
+ 369              		.cfi_def_cfa_offset 0
+ 370 0184 67800000 		jr	ra
+ 371              	.LVL27:
+ 372              	.L23:
+ 373              		.cfi_restore_state
+  30:src/syscall_cpp.cpp ****     void* argument = this->body== nullptr?this:this->arg;
+ 374              		.loc 2 30 33
+ 375 0188 97050000 		lla	a1,_ZN10RunWrapper10runWrapperEPv
+ 375      93850500 
+ 376 0190 6FF05FFD 		j	.L18
+ 377              	.LVL28:
+ 378              	.L21:
+  31:src/syscall_cpp.cpp ****     return thread_create(&myHandle, task_to_run, argument);
+ 379              		.loc 2 31 42
+ 380 0194 13060500 		mv	a2,a0
+ 381 0198 6FF05FFD 		j	.L19
+ 382              		.cfi_endproc
+ 383              	.LFE60:
+ 385              		.align	2
+ 386              		.globl	_ZN6Thread8dispatchEv
+ 388              	_ZN6Thread8dispatchEv:
+ 389              	.LFB61:
+  36:src/syscall_cpp.cpp ****     thread_dispatch();
+ 390              		.loc 2 36 1 is_stmt 1
+ 391              		.cfi_startproc
+ 392 019c 130101FF 		addi	sp,sp,-16
+ 393              		.cfi_def_cfa_offset 16
+ 394 01a0 23341100 		sd	ra,8(sp)
+ 395 01a4 23308100 		sd	s0,0(sp)
+ 396              		.cfi_offset 1, -8
+ 397              		.cfi_offset 8, -16
+ 398 01a8 13040101 		addi	s0,sp,16
+ 399              		.cfi_def_cfa 8, 0
+  37:src/syscall_cpp.cpp **** }
+ 400              		.loc 2 37 5
+  37:src/syscall_cpp.cpp **** }
+ 401              		.loc 2 37 20 is_stmt 0
+GAS LISTING /tmp/cclEYdAv.s 			page 11
+
+
+ 402 01ac 97000000 		call	thread_dispatch@plt
+ 402      E7800000 
+ 403              	.LVL29:
+  38:src/syscall_cpp.cpp **** 
+ 404              		.loc 2 38 1
+ 405 01b4 83308100 		ld	ra,8(sp)
+ 406              		.cfi_restore 1
+ 407 01b8 03340100 		ld	s0,0(sp)
+ 408              		.cfi_restore 8
+ 409              		.cfi_def_cfa 2, 16
+ 410 01bc 13010101 		addi	sp,sp,16
+ 411              		.cfi_def_cfa_offset 0
+ 412 01c0 67800000 		jr	ra
+ 413              		.cfi_endproc
+ 414              	.LFE61:
+ 416              		.align	2
+ 417              		.globl	_ZN6ThreadC2Ev
+ 419              	_ZN6ThreadC2Ev:
+ 420              	.LFB63:
+  40:src/syscall_cpp.cpp **** {
+ 421              		.loc 2 40 1 is_stmt 1
+ 422              		.cfi_startproc
+ 423              	.LVL30:
+ 424 01c4 130101FF 		addi	sp,sp,-16
+ 425              		.cfi_def_cfa_offset 16
+ 426 01c8 23348100 		sd	s0,8(sp)
+ 427              		.cfi_offset 8, -8
+ 428 01cc 13040101 		addi	s0,sp,16
+ 429              		.cfi_def_cfa 8, 0
+ 430              	.LBB15:
+  40:src/syscall_cpp.cpp **** {
+ 431              		.loc 2 40 16 is_stmt 0
+ 432 01d0 97070000 		lla	a5,_ZTV6Thread+16
+ 432      93870700 
+ 433 01d8 2330F500 		sd	a5,0(a0)
+  42:src/syscall_cpp.cpp ****     this->body = nullptr;
+ 434              		.loc 2 42 5 is_stmt 1
+  42:src/syscall_cpp.cpp ****     this->body = nullptr;
+ 435              		.loc 2 42 20 is_stmt 0
+ 436 01dc 23340500 		sd	zero,8(a0)
+  43:src/syscall_cpp.cpp ****     this->arg  = nullptr;
+ 437              		.loc 2 43 5 is_stmt 1
+  43:src/syscall_cpp.cpp ****     this->arg  = nullptr;
+ 438              		.loc 2 43 16 is_stmt 0
+ 439 01e0 23380500 		sd	zero,16(a0)
+  44:src/syscall_cpp.cpp **** }
+ 440              		.loc 2 44 5 is_stmt 1
+  44:src/syscall_cpp.cpp **** }
+ 441              		.loc 2 44 16 is_stmt 0
+ 442 01e4 233C0500 		sd	zero,24(a0)
+ 443              	.LBE15:
+  45:src/syscall_cpp.cpp **** int Thread::sleep(time_t t)
+ 444              		.loc 2 45 1
+ 445 01e8 03348100 		ld	s0,8(sp)
+ 446              		.cfi_restore 8
+ 447              		.cfi_def_cfa 2, 16
+ 448 01ec 13010101 		addi	sp,sp,16
+GAS LISTING /tmp/cclEYdAv.s 			page 12
+
+
+ 449              		.cfi_def_cfa_offset 0
+ 450 01f0 67800000 		jr	ra
+ 451              		.cfi_endproc
+ 452              	.LFE63:
+ 454              		.globl	_ZN6ThreadC1Ev
+ 455              		.set	_ZN6ThreadC1Ev,_ZN6ThreadC2Ev
+ 456              		.align	2
+ 457              		.globl	_ZN6Thread5sleepEm
+ 459              	_ZN6Thread5sleepEm:
+ 460              	.LFB65:
+  47:src/syscall_cpp.cpp ****     return time_sleep(t);
+ 461              		.loc 2 47 1 is_stmt 1
+ 462              		.cfi_startproc
+ 463              	.LVL31:
+ 464 01f4 130101FF 		addi	sp,sp,-16
+ 465              		.cfi_def_cfa_offset 16
+ 466 01f8 23341100 		sd	ra,8(sp)
+ 467 01fc 23308100 		sd	s0,0(sp)
+ 468              		.cfi_offset 1, -8
+ 469              		.cfi_offset 8, -16
+ 470 0200 13040101 		addi	s0,sp,16
+ 471              		.cfi_def_cfa 8, 0
+  48:src/syscall_cpp.cpp **** }
+ 472              		.loc 2 48 5
+  48:src/syscall_cpp.cpp **** }
+ 473              		.loc 2 48 22 is_stmt 0
+ 474 0204 97000000 		call	time_sleep@plt
+ 474      E7800000 
+ 475              	.LVL32:
+  49:src/syscall_cpp.cpp **** 
+ 476              		.loc 2 49 1
+ 477 020c 83308100 		ld	ra,8(sp)
+ 478              		.cfi_restore 1
+ 479 0210 03340100 		ld	s0,0(sp)
+ 480              		.cfi_restore 8
+ 481              		.cfi_def_cfa 2, 16
+ 482 0214 13010101 		addi	sp,sp,16
+ 483              		.cfi_def_cfa_offset 0
+ 484 0218 67800000 		jr	ra
+ 485              		.cfi_endproc
+ 486              	.LFE65:
+ 488              		.align	2
+ 489              		.globl	_ZN9SemaphoreC2Ej
+ 491              	_ZN9SemaphoreC2Ej:
+ 492              	.LFB67:
+  51:src/syscall_cpp.cpp **** {
+ 493              		.loc 2 51 1 is_stmt 1
+ 494              		.cfi_startproc
+ 495              	.LVL33:
+ 496 021c 130101FF 		addi	sp,sp,-16
+ 497              		.cfi_def_cfa_offset 16
+ 498 0220 23341100 		sd	ra,8(sp)
+ 499 0224 23308100 		sd	s0,0(sp)
+ 500              		.cfi_offset 1, -8
+ 501              		.cfi_offset 8, -16
+ 502 0228 13040101 		addi	s0,sp,16
+ 503              		.cfi_def_cfa 8, 0
+GAS LISTING /tmp/cclEYdAv.s 			page 13
+
+
+ 504              	.LBB16:
+  51:src/syscall_cpp.cpp **** {
+ 505              		.loc 2 51 39 is_stmt 0
+ 506 022c 97070000 		lla	a5,_ZTV9Semaphore+16
+ 506      93870700 
+ 507 0234 2330F500 		sd	a5,0(a0)
+  53:src/syscall_cpp.cpp **** }
+ 508              		.loc 2 53 5 is_stmt 1
+  53:src/syscall_cpp.cpp **** }
+ 509              		.loc 2 53 13 is_stmt 0
+ 510 0238 13058500 		addi	a0,a0,8
+ 511              	.LVL34:
+ 512 023c 97000000 		call	sem_open@plt
+ 512      E7800000 
+ 513              	.LVL35:
+ 514              	.LBE16:
+  54:src/syscall_cpp.cpp **** 
+ 515              		.loc 2 54 1
+ 516 0244 83308100 		ld	ra,8(sp)
+ 517              		.cfi_restore 1
+ 518 0248 03340100 		ld	s0,0(sp)
+ 519              		.cfi_restore 8
+ 520              		.cfi_def_cfa 2, 16
+ 521 024c 13010101 		addi	sp,sp,16
+ 522              		.cfi_def_cfa_offset 0
+ 523 0250 67800000 		jr	ra
+ 524              		.cfi_endproc
+ 525              	.LFE67:
+ 527              		.globl	_ZN9SemaphoreC1Ej
+ 528              		.set	_ZN9SemaphoreC1Ej,_ZN9SemaphoreC2Ej
+ 529              		.align	2
+ 530              		.globl	_ZN9Semaphore4waitEv
+ 532              	_ZN9Semaphore4waitEv:
+ 533              	.LFB73:
+  60:src/syscall_cpp.cpp **** 
+  61:src/syscall_cpp.cpp **** int Semaphore::wait()
+  62:src/syscall_cpp.cpp **** {
+ 534              		.loc 2 62 1 is_stmt 1
+ 535              		.cfi_startproc
+ 536              	.LVL36:
+ 537 0254 130101FF 		addi	sp,sp,-16
+ 538              		.cfi_def_cfa_offset 16
+ 539 0258 23341100 		sd	ra,8(sp)
+ 540 025c 23308100 		sd	s0,0(sp)
+ 541              		.cfi_offset 1, -8
+ 542              		.cfi_offset 8, -16
+ 543 0260 13040101 		addi	s0,sp,16
+ 544              		.cfi_def_cfa 8, 0
+  63:src/syscall_cpp.cpp ****     return sem_wait(myHandle);
+ 545              		.loc 2 63 5
+ 546              		.loc 2 63 20 is_stmt 0
+ 547 0264 03358500 		ld	a0,8(a0)
+ 548              	.LVL37:
+ 549 0268 97000000 		call	sem_wait@plt
+ 549      E7800000 
+ 550              	.LVL38:
+  64:src/syscall_cpp.cpp **** }
+GAS LISTING /tmp/cclEYdAv.s 			page 14
+
+
+ 551              		.loc 2 64 1
+ 552 0270 83308100 		ld	ra,8(sp)
+ 553              		.cfi_restore 1
+ 554 0274 03340100 		ld	s0,0(sp)
+ 555              		.cfi_restore 8
+ 556              		.cfi_def_cfa 2, 16
+ 557 0278 13010101 		addi	sp,sp,16
+ 558              		.cfi_def_cfa_offset 0
+ 559 027c 67800000 		jr	ra
+ 560              		.cfi_endproc
+ 561              	.LFE73:
+ 563              		.align	2
+ 564              		.globl	_ZN9Semaphore6signalEv
+ 566              	_ZN9Semaphore6signalEv:
+ 567              	.LFB74:
+  65:src/syscall_cpp.cpp **** 
+  66:src/syscall_cpp.cpp **** int Semaphore::signal()
+  67:src/syscall_cpp.cpp **** {
+ 568              		.loc 2 67 1 is_stmt 1
+ 569              		.cfi_startproc
+ 570              	.LVL39:
+ 571 0280 130101FF 		addi	sp,sp,-16
+ 572              		.cfi_def_cfa_offset 16
+ 573 0284 23341100 		sd	ra,8(sp)
+ 574 0288 23308100 		sd	s0,0(sp)
+ 575              		.cfi_offset 1, -8
+ 576              		.cfi_offset 8, -16
+ 577 028c 13040101 		addi	s0,sp,16
+ 578              		.cfi_def_cfa 8, 0
+  68:src/syscall_cpp.cpp ****     return sem_signal(this->myHandle);
+ 579              		.loc 2 68 5
+ 580              		.loc 2 68 22 is_stmt 0
+ 581 0290 03358500 		ld	a0,8(a0)
+ 582              	.LVL40:
+ 583 0294 97000000 		call	sem_signal@plt
+ 583      E7800000 
+ 584              	.LVL41:
+  69:src/syscall_cpp.cpp **** }
+ 585              		.loc 2 69 1
+ 586 029c 83308100 		ld	ra,8(sp)
+ 587              		.cfi_restore 1
+ 588 02a0 03340100 		ld	s0,0(sp)
+ 589              		.cfi_restore 8
+ 590              		.cfi_def_cfa 2, 16
+ 591 02a4 13010101 		addi	sp,sp,16
+ 592              		.cfi_def_cfa_offset 0
+ 593 02a8 67800000 		jr	ra
+ 594              		.cfi_endproc
+ 595              	.LFE74:
+ 597              		.align	2
+ 598              		.globl	_ZN7Console4getcEv
+ 600              	_ZN7Console4getcEv:
+ 601              	.LFB75:
+  70:src/syscall_cpp.cpp **** 
+  71:src/syscall_cpp.cpp **** char Console::getc()
+  72:src/syscall_cpp.cpp **** {
+ 602              		.loc 2 72 1 is_stmt 1
+GAS LISTING /tmp/cclEYdAv.s 			page 15
+
+
+ 603              		.cfi_startproc
+ 604 02ac 130101FF 		addi	sp,sp,-16
+ 605              		.cfi_def_cfa_offset 16
+ 606 02b0 23341100 		sd	ra,8(sp)
+ 607 02b4 23308100 		sd	s0,0(sp)
+ 608              		.cfi_offset 1, -8
+ 609              		.cfi_offset 8, -16
+ 610 02b8 13040101 		addi	s0,sp,16
+ 611              		.cfi_def_cfa 8, 0
+  73:src/syscall_cpp.cpp ****     return ::getc();
+ 612              		.loc 2 73 5
+ 613              		.loc 2 73 18 is_stmt 0
+ 614 02bc 97000000 		call	getc@plt
+ 614      E7800000 
+ 615              	.LVL42:
+  74:src/syscall_cpp.cpp **** }
+ 616              		.loc 2 74 1
+ 617 02c4 83308100 		ld	ra,8(sp)
+ 618              		.cfi_restore 1
+ 619 02c8 03340100 		ld	s0,0(sp)
+ 620              		.cfi_restore 8
+ 621              		.cfi_def_cfa 2, 16
+ 622 02cc 13010101 		addi	sp,sp,16
+ 623              		.cfi_def_cfa_offset 0
+ 624 02d0 67800000 		jr	ra
+ 625              		.cfi_endproc
+ 626              	.LFE75:
+ 628              		.align	2
+ 629              		.globl	_ZN7Console4putcEc
+ 631              	_ZN7Console4putcEc:
+ 632              	.LFB76:
+  75:src/syscall_cpp.cpp **** 
+  76:src/syscall_cpp.cpp **** void Console::putc(char c)
+  77:src/syscall_cpp.cpp **** {
+ 633              		.loc 2 77 1 is_stmt 1
+ 634              		.cfi_startproc
+ 635              	.LVL43:
+ 636 02d4 130101FF 		addi	sp,sp,-16
+ 637              		.cfi_def_cfa_offset 16
+ 638 02d8 23341100 		sd	ra,8(sp)
+ 639 02dc 23308100 		sd	s0,0(sp)
+ 640              		.cfi_offset 1, -8
+ 641              		.cfi_offset 8, -16
+ 642 02e0 13040101 		addi	s0,sp,16
+ 643              		.cfi_def_cfa 8, 0
+  78:src/syscall_cpp.cpp ****     ::putc(c);
+ 644              		.loc 2 78 5
+ 645              		.loc 2 78 11 is_stmt 0
+ 646 02e4 97000000 		call	putc@plt
+ 646      E7800000 
+ 647              	.LVL44:
+  79:src/syscall_cpp.cpp **** }...
+ 648              		.loc 2 79 1
+ 649 02ec 83308100 		ld	ra,8(sp)
+ 650              		.cfi_restore 1
+ 651 02f0 03340100 		ld	s0,0(sp)
+ 652              		.cfi_restore 8
+GAS LISTING /tmp/cclEYdAv.s 			page 16
+
+
+ 653              		.cfi_def_cfa 2, 16
+ 654 02f4 13010101 		addi	sp,sp,16
+ 655              		.cfi_def_cfa_offset 0
+ 656 02f8 67800000 		jr	ra
+ 657              		.cfi_endproc
+ 658              	.LFE76:
+ 660              		.weak	_ZTV6Thread
+ 661              		.section	.data.rel.ro.local._ZTV6Thread,"awG",@progbits,_ZTV6Thread,comdat
+ 662              		.align	3
+ 665              	_ZTV6Thread:
+ 666 0000 00000000 		.dword	0
+ 666      00000000 
+ 667 0008 00000000 		.dword	0
+ 667      00000000 
+ 668 0010 00000000 		.dword	_ZN6ThreadD1Ev
+ 668      00000000 
+ 669 0018 00000000 		.dword	_ZN6ThreadD0Ev
+ 669      00000000 
+ 670 0020 00000000 		.dword	_ZN6Thread3runEv
+ 670      00000000 
+ 671              		.weak	_ZTV9Semaphore
+ 672              		.section	.data.rel.ro.local._ZTV9Semaphore,"awG",@progbits,_ZTV9Semaphore,comdat
+ 673              		.align	3
+ 676              	_ZTV9Semaphore:
+ 677 0000 00000000 		.dword	0
+ 677      00000000 
+ 678 0008 00000000 		.dword	0
+ 678      00000000 
+ 679 0010 00000000 		.dword	_ZN9SemaphoreD1Ev
+ 679      00000000 
+ 680 0018 00000000 		.dword	_ZN9SemaphoreD0Ev
+ 680      00000000 
+ 681              		.text
+ 682              	.Letext0:
+ 683              		.file 4 "src/../h/../lib/hw.h"
+ 684              		.file 5 "src/../h/MemoryAllocator.hpp"
+ 685              		.file 6 "src/../h/syscall_c.hpp"
+ 4141              		.align	3
+ 4144              	DW.ref.__gxx_personality_v0:
+ 4145 0000 00000000 		.dword	__gxx_personality_v0
+ 4145      00000000 
+ 4146              		.ident	"GCC: (Ubuntu 9.3.0-17ubuntu1~20.04) 9.3.0"
+ 4147              		.section	.note.GNU-stack,"",@progbits
+GAS LISTING /tmp/cclEYdAv.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 syscall_cpp.cpp
+     /tmp/cclEYdAv.s:10     .text._ZN6Thread3runEv:0000000000000000 _ZN6Thread3runEv
+     /tmp/cclEYdAv.s:14     .text._ZN6Thread3runEv:0000000000000000 .L0 
+     /tmp/cclEYdAv.s:16     .text._ZN6Thread3runEv:0000000000000000 .L0 
+     /tmp/cclEYdAv.s:17     .text._ZN6Thread3runEv:0000000000000004 .L0 
+     /tmp/cclEYdAv.s:19     .text._ZN6Thread3runEv:0000000000000008 .L0 
+     /tmp/cclEYdAv.s:21     .text._ZN6Thread3runEv:000000000000000c .L0 
+     /tmp/cclEYdAv.s:23     .text._ZN6Thread3runEv:000000000000000c .L0 
+     /tmp/cclEYdAv.s:24     .text._ZN6Thread3runEv:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:25     .text._ZN6Thread3runEv:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:27     .text._ZN6Thread3runEv:0000000000000014 .L0 
+     /tmp/cclEYdAv.s:29     .text._ZN6Thread3runEv:0000000000000018 .L0 
+     /tmp/cclEYdAv.s:36     .text._ZN10RunWrapper10runWrapperEPv:0000000000000000 _ZN10RunWrapper10runWrapperEPv
+     /tmp/cclEYdAv.s:40     .text._ZN10RunWrapper10runWrapperEPv:0000000000000000 .L0 
+     /tmp/cclEYdAv.s:42     .text._ZN10RunWrapper10runWrapperEPv:0000000000000000 .L0 
+     /tmp/cclEYdAv.s:43     .text._ZN10RunWrapper10runWrapperEPv:0000000000000004 .L0 
+     /tmp/cclEYdAv.s:46     .text._ZN10RunWrapper10runWrapperEPv:000000000000000c .L0 
+     /tmp/cclEYdAv.s:47     .text._ZN10RunWrapper10runWrapperEPv:000000000000000c .L0 
+     /tmp/cclEYdAv.s:49     .text._ZN10RunWrapper10runWrapperEPv:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:52     .text._ZN10RunWrapper10runWrapperEPv:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:53     .text._ZN10RunWrapper10runWrapperEPv:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:54     .text._ZN10RunWrapper10runWrapperEPv:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:57     .text._ZN10RunWrapper10runWrapperEPv:0000000000000018 .L0 
+     /tmp/cclEYdAv.s:60     .text._ZN10RunWrapper10runWrapperEPv:000000000000001c .L0 
+     /tmp/cclEYdAv.s:61     .text._ZN10RunWrapper10runWrapperEPv:0000000000000020 .L0 
+     /tmp/cclEYdAv.s:63     .text._ZN10RunWrapper10runWrapperEPv:0000000000000024 .L0 
+     /tmp/cclEYdAv.s:64     .text._ZN10RunWrapper10runWrapperEPv:0000000000000024 .L0 
+     /tmp/cclEYdAv.s:66     .text._ZN10RunWrapper10runWrapperEPv:0000000000000028 .L0 
+     /tmp/cclEYdAv.s:68     .text._ZN10RunWrapper10runWrapperEPv:000000000000002c .L0 
+     /tmp/cclEYdAv.s:75     .text:0000000000000000 _ZN6ThreadD2Ev
+     /tmp/cclEYdAv.s:78     .text:0000000000000000 .L0 
+     /tmp/cclEYdAv.s:4144   .data.rel.local.DW.ref.__gxx_personality_v0:0000000000000000 DW.ref.__gxx_personality_v0
+     /tmp/cclEYdAv.s:82     .text:0000000000000000 .L0 
+     /tmp/cclEYdAv.s:83     .text:0000000000000004 .L0 
+     /tmp/cclEYdAv.s:87     .text:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:88     .text:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:89     .text:0000000000000010 .L0 
+     /tmp/cclEYdAv.s:91     .text:0000000000000014 .L0 
+     /tmp/cclEYdAv.s:665    .data.rel.ro.local._ZTV6Thread:0000000000000000 _ZTV6Thread
+     /tmp/cclEYdAv.s:94     .text:0000000000000014 .L0 
+     /tmp/cclEYdAv.s:97     .text:0000000000000020 .L0 
+     /tmp/cclEYdAv.s:98     .text:0000000000000020 .L0 
+     /tmp/cclEYdAv.s:100    .text:0000000000000024 .L0 
+     /tmp/cclEYdAv.s:106    .text:0000000000000028 .L0 
+     /tmp/cclEYdAv.s:107    .text:0000000000000028 .L0 
+     /tmp/cclEYdAv.s:110    .text:000000000000002c .L0 
+     /tmp/cclEYdAv.s:112    .text:0000000000000030 .L0 
+     /tmp/cclEYdAv.s:113    .text:0000000000000030 .L0 
+     /tmp/cclEYdAv.s:121    .text:0000000000000038 .L0 
+     /tmp/cclEYdAv.s:122    .text:0000000000000038 .L0 
+     /tmp/cclEYdAv.s:125    .text:0000000000000040 .L0 
+     /tmp/cclEYdAv.s:133    .text:000000000000004c .L0 
+     /tmp/cclEYdAv.s:134    .text:0000000000000050 .L0 
+     /tmp/cclEYdAv.s:136    .text:0000000000000054 .L0 
+     /tmp/cclEYdAv.s:137    .text:0000000000000054 .L0 
+     /tmp/cclEYdAv.s:139    .text:0000000000000058 .L0 
+GAS LISTING /tmp/cclEYdAv.s 			page 18
+
+
+     /tmp/cclEYdAv.s:141    .text:000000000000005c .L0 
+     /tmp/cclEYdAv.s:143    .text:0000000000000060 .L0 
+     /tmp/cclEYdAv.s:75     .text:0000000000000000 _ZN6ThreadD1Ev
+     /tmp/cclEYdAv.s:159    .text:0000000000000060 _ZN6ThreadD0Ev
+     /tmp/cclEYdAv.s:162    .text:0000000000000060 .L0 
+     /tmp/cclEYdAv.s:164    .text:0000000000000060 .L0 
+     /tmp/cclEYdAv.s:165    .text:0000000000000064 .L0 
+     /tmp/cclEYdAv.s:169    .text:0000000000000070 .L0 
+     /tmp/cclEYdAv.s:170    .text:0000000000000070 .L0 
+     /tmp/cclEYdAv.s:171    .text:0000000000000070 .L0 
+     /tmp/cclEYdAv.s:173    .text:0000000000000074 .L0 
+     /tmp/cclEYdAv.s:176    .text:0000000000000078 .L0 
+     /tmp/cclEYdAv.s:182    .text:0000000000000090 .L0 
+     /tmp/cclEYdAv.s:184    .text:0000000000000094 .L0 
+     /tmp/cclEYdAv.s:185    .text:0000000000000094 .L0 
+     /tmp/cclEYdAv.s:187    .text:0000000000000098 .L0 
+     /tmp/cclEYdAv.s:190    .text:000000000000009c .L0 
+     /tmp/cclEYdAv.s:192    .text:00000000000000a0 .L0 
+     /tmp/cclEYdAv.s:198    .text:00000000000000a0 _ZN9SemaphoreD2Ev
+     /tmp/cclEYdAv.s:201    .text:00000000000000a0 .L0 
+     /tmp/cclEYdAv.s:205    .text:00000000000000a0 .L0 
+     /tmp/cclEYdAv.s:206    .text:00000000000000a4 .L0 
+     /tmp/cclEYdAv.s:209    .text:00000000000000ac .L0 
+     /tmp/cclEYdAv.s:210    .text:00000000000000ac .L0 
+     /tmp/cclEYdAv.s:212    .text:00000000000000b0 .L0 
+     /tmp/cclEYdAv.s:676    .data.rel.ro.local._ZTV9Semaphore:0000000000000000 _ZTV9Semaphore
+     /tmp/cclEYdAv.s:215    .text:00000000000000b0 .L0 
+     /tmp/cclEYdAv.s:218    .text:00000000000000bc .L0 
+     /tmp/cclEYdAv.s:219    .text:00000000000000bc .L0 
+     /tmp/cclEYdAv.s:225    .text:00000000000000c8 .L0 
+     /tmp/cclEYdAv.s:226    .text:00000000000000cc .L0 
+     /tmp/cclEYdAv.s:228    .text:00000000000000d0 .L0 
+     /tmp/cclEYdAv.s:229    .text:00000000000000d0 .L0 
+     /tmp/cclEYdAv.s:231    .text:00000000000000d4 .L0 
+     /tmp/cclEYdAv.s:233    .text:00000000000000d8 .L0 
+     /tmp/cclEYdAv.s:198    .text:00000000000000a0 _ZN9SemaphoreD1Ev
+     /tmp/cclEYdAv.s:248    .text:00000000000000d8 _ZN9SemaphoreD0Ev
+     /tmp/cclEYdAv.s:251    .text:00000000000000d8 .L0 
+     /tmp/cclEYdAv.s:253    .text:00000000000000d8 .L0 
+     /tmp/cclEYdAv.s:254    .text:00000000000000dc .L0 
+     /tmp/cclEYdAv.s:258    .text:00000000000000e8 .L0 
+     /tmp/cclEYdAv.s:259    .text:00000000000000e8 .L0 
+     /tmp/cclEYdAv.s:260    .text:00000000000000e8 .L0 
+     /tmp/cclEYdAv.s:262    .text:00000000000000ec .L0 
+     /tmp/cclEYdAv.s:265    .text:00000000000000f0 .L0 
+     /tmp/cclEYdAv.s:271    .text:0000000000000108 .L0 
+     /tmp/cclEYdAv.s:273    .text:000000000000010c .L0 
+     /tmp/cclEYdAv.s:274    .text:000000000000010c .L0 
+     /tmp/cclEYdAv.s:276    .text:0000000000000110 .L0 
+     /tmp/cclEYdAv.s:279    .text:0000000000000114 .L0 
+     /tmp/cclEYdAv.s:281    .text:0000000000000118 .L0 
+     /tmp/cclEYdAv.s:287    .text:0000000000000118 _ZN6ThreadC2EPFvPvES0_
+     /tmp/cclEYdAv.s:290    .text:0000000000000118 .L0 
+     /tmp/cclEYdAv.s:292    .text:0000000000000118 .L0 
+     /tmp/cclEYdAv.s:293    .text:000000000000011c .L0 
+     /tmp/cclEYdAv.s:295    .text:0000000000000120 .L0 
+     /tmp/cclEYdAv.s:297    .text:0000000000000124 .L0 
+GAS LISTING /tmp/cclEYdAv.s 			page 19
+
+
+     /tmp/cclEYdAv.s:300    .text:0000000000000124 .L0 
+     /tmp/cclEYdAv.s:303    .text:0000000000000130 .L0 
+     /tmp/cclEYdAv.s:304    .text:0000000000000130 .L0 
+     /tmp/cclEYdAv.s:306    .text:0000000000000134 .L0 
+     /tmp/cclEYdAv.s:307    .text:0000000000000134 .L0 
+     /tmp/cclEYdAv.s:309    .text:0000000000000138 .L0 
+     /tmp/cclEYdAv.s:310    .text:0000000000000138 .L0 
+     /tmp/cclEYdAv.s:313    .text:000000000000013c .L0 
+     /tmp/cclEYdAv.s:314    .text:0000000000000140 .L0 
+     /tmp/cclEYdAv.s:315    .text:0000000000000140 .L0 
+     /tmp/cclEYdAv.s:317    .text:0000000000000144 .L0 
+     /tmp/cclEYdAv.s:319    .text:0000000000000148 .L0 
+     /tmp/cclEYdAv.s:287    .text:0000000000000118 _ZN6ThreadC1EPFvPvES0_
+     /tmp/cclEYdAv.s:327    .text:0000000000000148 _ZN6Thread5startEv
+     /tmp/cclEYdAv.s:330    .text:0000000000000148 .L0 
+     /tmp/cclEYdAv.s:332    .text:0000000000000148 .L0 
+     /tmp/cclEYdAv.s:333    .text:000000000000014c .L0 
+     /tmp/cclEYdAv.s:336    .text:0000000000000154 .L0 
+     /tmp/cclEYdAv.s:337    .text:0000000000000154 .L0 
+     /tmp/cclEYdAv.s:339    .text:0000000000000158 .L0 
+     /tmp/cclEYdAv.s:341    .text:0000000000000158 .L0 
+     /tmp/cclEYdAv.s:342    .text:0000000000000158 .L0 
+     /tmp/cclEYdAv.s:344    .text:000000000000015c .L0 
+     /tmp/cclEYdAv.s:349    .text:0000000000000164 .L0 
+     /tmp/cclEYdAv.s:350    .text:0000000000000164 .L0 
+     /tmp/cclEYdAv.s:352    .text:0000000000000168 .L0 
+     /tmp/cclEYdAv.s:356    .text:000000000000016c .L0 
+     /tmp/cclEYdAv.s:357    .text:000000000000016c .L0 
+     /tmp/cclEYdAv.s:362    .text:0000000000000178 .L0 
+     /tmp/cclEYdAv.s:363    .text:000000000000017c .L0 
+     /tmp/cclEYdAv.s:364    .text:000000000000017c .L0 
+     /tmp/cclEYdAv.s:366    .text:0000000000000180 .L0 
+     /tmp/cclEYdAv.s:367    .text:0000000000000180 .L0 
+     /tmp/cclEYdAv.s:369    .text:0000000000000184 .L0 
+     /tmp/cclEYdAv.s:373    .text:0000000000000188 .L0 
+     /tmp/cclEYdAv.s:375    .text:0000000000000188 .L0 
+     /tmp/cclEYdAv.s:380    .text:0000000000000194 .L0 
+     /tmp/cclEYdAv.s:382    .text:000000000000019c .L0 
+     /tmp/cclEYdAv.s:388    .text:000000000000019c _ZN6Thread8dispatchEv
+     /tmp/cclEYdAv.s:391    .text:000000000000019c .L0 
+     /tmp/cclEYdAv.s:392    .text:000000000000019c .L0 
+     /tmp/cclEYdAv.s:393    .text:00000000000001a0 .L0 
+     /tmp/cclEYdAv.s:396    .text:00000000000001a8 .L0 
+     /tmp/cclEYdAv.s:397    .text:00000000000001a8 .L0 
+     /tmp/cclEYdAv.s:399    .text:00000000000001ac .L0 
+     /tmp/cclEYdAv.s:401    .text:00000000000001ac .L0 
+     /tmp/cclEYdAv.s:402    .text:00000000000001ac .L0 
+     /tmp/cclEYdAv.s:405    .text:00000000000001b4 .L0 
+     /tmp/cclEYdAv.s:406    .text:00000000000001b8 .L0 
+     /tmp/cclEYdAv.s:408    .text:00000000000001bc .L0 
+     /tmp/cclEYdAv.s:409    .text:00000000000001bc .L0 
+     /tmp/cclEYdAv.s:411    .text:00000000000001c0 .L0 
+     /tmp/cclEYdAv.s:413    .text:00000000000001c4 .L0 
+     /tmp/cclEYdAv.s:419    .text:00000000000001c4 _ZN6ThreadC2Ev
+     /tmp/cclEYdAv.s:422    .text:00000000000001c4 .L0 
+     /tmp/cclEYdAv.s:424    .text:00000000000001c4 .L0 
+     /tmp/cclEYdAv.s:425    .text:00000000000001c8 .L0 
+GAS LISTING /tmp/cclEYdAv.s 			page 20
+
+
+     /tmp/cclEYdAv.s:427    .text:00000000000001cc .L0 
+     /tmp/cclEYdAv.s:429    .text:00000000000001d0 .L0 
+     /tmp/cclEYdAv.s:432    .text:00000000000001d0 .L0 
+     /tmp/cclEYdAv.s:435    .text:00000000000001dc .L0 
+     /tmp/cclEYdAv.s:436    .text:00000000000001dc .L0 
+     /tmp/cclEYdAv.s:438    .text:00000000000001e0 .L0 
+     /tmp/cclEYdAv.s:439    .text:00000000000001e0 .L0 
+     /tmp/cclEYdAv.s:441    .text:00000000000001e4 .L0 
+     /tmp/cclEYdAv.s:442    .text:00000000000001e4 .L0 
+     /tmp/cclEYdAv.s:445    .text:00000000000001e8 .L0 
+     /tmp/cclEYdAv.s:446    .text:00000000000001ec .L0 
+     /tmp/cclEYdAv.s:447    .text:00000000000001ec .L0 
+     /tmp/cclEYdAv.s:449    .text:00000000000001f0 .L0 
+     /tmp/cclEYdAv.s:451    .text:00000000000001f4 .L0 
+     /tmp/cclEYdAv.s:419    .text:00000000000001c4 _ZN6ThreadC1Ev
+     /tmp/cclEYdAv.s:459    .text:00000000000001f4 _ZN6Thread5sleepEm
+     /tmp/cclEYdAv.s:462    .text:00000000000001f4 .L0 
+     /tmp/cclEYdAv.s:464    .text:00000000000001f4 .L0 
+     /tmp/cclEYdAv.s:465    .text:00000000000001f8 .L0 
+     /tmp/cclEYdAv.s:468    .text:0000000000000200 .L0 
+     /tmp/cclEYdAv.s:469    .text:0000000000000200 .L0 
+     /tmp/cclEYdAv.s:471    .text:0000000000000204 .L0 
+     /tmp/cclEYdAv.s:473    .text:0000000000000204 .L0 
+     /tmp/cclEYdAv.s:474    .text:0000000000000204 .L0 
+     /tmp/cclEYdAv.s:477    .text:000000000000020c .L0 
+     /tmp/cclEYdAv.s:478    .text:0000000000000210 .L0 
+     /tmp/cclEYdAv.s:480    .text:0000000000000214 .L0 
+     /tmp/cclEYdAv.s:481    .text:0000000000000214 .L0 
+     /tmp/cclEYdAv.s:483    .text:0000000000000218 .L0 
+     /tmp/cclEYdAv.s:485    .text:000000000000021c .L0 
+     /tmp/cclEYdAv.s:491    .text:000000000000021c _ZN9SemaphoreC2Ej
+     /tmp/cclEYdAv.s:494    .text:000000000000021c .L0 
+     /tmp/cclEYdAv.s:496    .text:000000000000021c .L0 
+     /tmp/cclEYdAv.s:497    .text:0000000000000220 .L0 
+     /tmp/cclEYdAv.s:500    .text:0000000000000228 .L0 
+     /tmp/cclEYdAv.s:501    .text:0000000000000228 .L0 
+     /tmp/cclEYdAv.s:503    .text:000000000000022c .L0 
+     /tmp/cclEYdAv.s:506    .text:000000000000022c .L0 
+     /tmp/cclEYdAv.s:509    .text:0000000000000238 .L0 
+     /tmp/cclEYdAv.s:510    .text:0000000000000238 .L0 
+     /tmp/cclEYdAv.s:516    .text:0000000000000244 .L0 
+     /tmp/cclEYdAv.s:517    .text:0000000000000248 .L0 
+     /tmp/cclEYdAv.s:519    .text:000000000000024c .L0 
+     /tmp/cclEYdAv.s:520    .text:000000000000024c .L0 
+     /tmp/cclEYdAv.s:522    .text:0000000000000250 .L0 
+     /tmp/cclEYdAv.s:524    .text:0000000000000254 .L0 
+     /tmp/cclEYdAv.s:491    .text:000000000000021c _ZN9SemaphoreC1Ej
+     /tmp/cclEYdAv.s:532    .text:0000000000000254 _ZN9Semaphore4waitEv
+     /tmp/cclEYdAv.s:535    .text:0000000000000254 .L0 
+     /tmp/cclEYdAv.s:537    .text:0000000000000254 .L0 
+     /tmp/cclEYdAv.s:538    .text:0000000000000258 .L0 
+     /tmp/cclEYdAv.s:541    .text:0000000000000260 .L0 
+     /tmp/cclEYdAv.s:542    .text:0000000000000260 .L0 
+     /tmp/cclEYdAv.s:544    .text:0000000000000264 .L0 
+     /tmp/cclEYdAv.s:546    .text:0000000000000264 .L0 
+     /tmp/cclEYdAv.s:547    .text:0000000000000264 .L0 
+     /tmp/cclEYdAv.s:552    .text:0000000000000270 .L0 
+GAS LISTING /tmp/cclEYdAv.s 			page 21
+
+
+     /tmp/cclEYdAv.s:553    .text:0000000000000274 .L0 
+     /tmp/cclEYdAv.s:555    .text:0000000000000278 .L0 
+     /tmp/cclEYdAv.s:556    .text:0000000000000278 .L0 
+     /tmp/cclEYdAv.s:558    .text:000000000000027c .L0 
+     /tmp/cclEYdAv.s:560    .text:0000000000000280 .L0 
+     /tmp/cclEYdAv.s:566    .text:0000000000000280 _ZN9Semaphore6signalEv
+     /tmp/cclEYdAv.s:569    .text:0000000000000280 .L0 
+     /tmp/cclEYdAv.s:571    .text:0000000000000280 .L0 
+     /tmp/cclEYdAv.s:572    .text:0000000000000284 .L0 
+     /tmp/cclEYdAv.s:575    .text:000000000000028c .L0 
+     /tmp/cclEYdAv.s:576    .text:000000000000028c .L0 
+     /tmp/cclEYdAv.s:578    .text:0000000000000290 .L0 
+     /tmp/cclEYdAv.s:580    .text:0000000000000290 .L0 
+     /tmp/cclEYdAv.s:581    .text:0000000000000290 .L0 
+     /tmp/cclEYdAv.s:586    .text:000000000000029c .L0 
+     /tmp/cclEYdAv.s:587    .text:00000000000002a0 .L0 
+     /tmp/cclEYdAv.s:589    .text:00000000000002a4 .L0 
+     /tmp/cclEYdAv.s:590    .text:00000000000002a4 .L0 
+     /tmp/cclEYdAv.s:592    .text:00000000000002a8 .L0 
+     /tmp/cclEYdAv.s:594    .text:00000000000002ac .L0 
+     /tmp/cclEYdAv.s:600    .text:00000000000002ac _ZN7Console4getcEv
+     /tmp/cclEYdAv.s:603    .text:00000000000002ac .L0 
+     /tmp/cclEYdAv.s:604    .text:00000000000002ac .L0 
+     /tmp/cclEYdAv.s:605    .text:00000000000002b0 .L0 
+     /tmp/cclEYdAv.s:608    .text:00000000000002b8 .L0 
+     /tmp/cclEYdAv.s:609    .text:00000000000002b8 .L0 
+     /tmp/cclEYdAv.s:611    .text:00000000000002bc .L0 
+     /tmp/cclEYdAv.s:613    .text:00000000000002bc .L0 
+     /tmp/cclEYdAv.s:614    .text:00000000000002bc .L0 
+     /tmp/cclEYdAv.s:617    .text:00000000000002c4 .L0 
+     /tmp/cclEYdAv.s:618    .text:00000000000002c8 .L0 
+     /tmp/cclEYdAv.s:620    .text:00000000000002cc .L0 
+     /tmp/cclEYdAv.s:621    .text:00000000000002cc .L0 
+     /tmp/cclEYdAv.s:623    .text:00000000000002d0 .L0 
+     /tmp/cclEYdAv.s:625    .text:00000000000002d4 .L0 
+     /tmp/cclEYdAv.s:631    .text:00000000000002d4 _ZN7Console4putcEc
+     /tmp/cclEYdAv.s:634    .text:00000000000002d4 .L0 
+     /tmp/cclEYdAv.s:636    .text:00000000000002d4 .L0 
+     /tmp/cclEYdAv.s:637    .text:00000000000002d8 .L0 
+     /tmp/cclEYdAv.s:640    .text:00000000000002e0 .L0 
+     /tmp/cclEYdAv.s:641    .text:00000000000002e0 .L0 
+     /tmp/cclEYdAv.s:643    .text:00000000000002e4 .L0 
+     /tmp/cclEYdAv.s:645    .text:00000000000002e4 .L0 
+     /tmp/cclEYdAv.s:646    .text:00000000000002e4 .L0 
+     /tmp/cclEYdAv.s:649    .text:00000000000002ec .L0 
+     /tmp/cclEYdAv.s:650    .text:00000000000002f0 .L0 
+     /tmp/cclEYdAv.s:652    .text:00000000000002f4 .L0 
+     /tmp/cclEYdAv.s:653    .text:00000000000002f4 .L0 
+     /tmp/cclEYdAv.s:655    .text:00000000000002f8 .L0 
+     /tmp/cclEYdAv.s:657    .text:00000000000002fc .L0 
+     /tmp/cclEYdAv.s:32     .text._ZN6Thread3runEv:0000000000000018 .L0 
+     /tmp/cclEYdAv.s:71     .text._ZN10RunWrapper10runWrapperEPv:000000000000002c .L0 
+     /tmp/cclEYdAv.s:686    .text:00000000000002fc .L0 
+     /tmp/cclEYdAv.s:94     .text:0000000000000014 .L0 
+     /tmp/cclEYdAv.s:215    .text:00000000000000b0 .L0 
+     /tmp/cclEYdAv.s:300    .text:0000000000000124 .L0 
+     /tmp/cclEYdAv.s:375    .text:0000000000000188 .L0 
+GAS LISTING /tmp/cclEYdAv.s 			page 22
+
+
+     /tmp/cclEYdAv.s:432    .text:00000000000001d0 .L0 
+     /tmp/cclEYdAv.s:506    .text:000000000000022c .L0 
+     /tmp/cclEYdAv.s:128    .text:000000000000004c .L5
+     /tmp/cclEYdAv.s:115    .text:0000000000000038 .L7
+     /tmp/cclEYdAv.s:372    .text:0000000000000188 .L23
+     /tmp/cclEYdAv.s:378    .text:0000000000000194 .L21
+     /tmp/cclEYdAv.s:346    .text:0000000000000164 .L18
+     /tmp/cclEYdAv.s:353    .text:000000000000016c .L19
+     /tmp/cclEYdAv.s:2337   .debug_abbrev:0000000000000000 .Ldebug_abbrev0
+     /tmp/cclEYdAv.s:4050   .debug_str:0000000000000796 .LASF159
+     /tmp/cclEYdAv.s:3922   .debug_str:00000000000003a0 .LASF160
+     /tmp/cclEYdAv.s:3920   .debug_str:000000000000037b .LASF161
+     /tmp/cclEYdAv.s:3784   .debug_ranges:0000000000000000 .Ldebug_ranges0
+     /tmp/cclEYdAv.s:3794   .debug_line:0000000000000000 .Ldebug_line0
+     /tmp/cclEYdAv.s:3912   .debug_str:000000000000034f .LASF0
+     /tmp/cclEYdAv.s:3944   .debug_str:000000000000045f .LASF1
+     /tmp/cclEYdAv.s:4022   .debug_str:00000000000006bf .LASF2
+     /tmp/cclEYdAv.s:4028   .debug_str:00000000000006e6 .LASF4
+     /tmp/cclEYdAv.s:3924   .debug_str:00000000000003b4 .LASF3
+     /tmp/cclEYdAv.s:3808   .debug_str:0000000000000059 .LASF5
+     /tmp/cclEYdAv.s:3996   .debug_str:0000000000000623 .LASF6
+     /tmp/cclEYdAv.s:3992   .debug_str:0000000000000605 .LASF7
+     /tmp/cclEYdAv.s:3934   .debug_str:000000000000041d .LASF8
+     /tmp/cclEYdAv.s:3896   .debug_str:00000000000002e6 .LASF9
+     /tmp/cclEYdAv.s:3898   .debug_str:00000000000002f6 .LASF10
+     /tmp/cclEYdAv.s:3838   .debug_str:0000000000000126 .LASF11
+     /tmp/cclEYdAv.s:3890   .debug_str:00000000000002af .LASF12
+     /tmp/cclEYdAv.s:3852   .debug_str:0000000000000198 .LASF13
+     /tmp/cclEYdAv.s:3836   .debug_str:0000000000000116 .LASF14
+     /tmp/cclEYdAv.s:4058   .debug_str:0000000000000887 .LASF15
+     /tmp/cclEYdAv.s:3874   .debug_str:0000000000000223 .LASF16
+     /tmp/cclEYdAv.s:4046   .debug_str:0000000000000772 .LASF17
+     /tmp/cclEYdAv.s:3988   .debug_str:00000000000005ca .LASF20
+     /tmp/cclEYdAv.s:4122   .debug_str:0000000000000a65 .LASF39
+     /tmp/cclEYdAv.s:3942   .debug_str:000000000000045a .LASF18
+     /tmp/cclEYdAv.s:3840   .debug_str:0000000000000135 .LASF19
+     /tmp/cclEYdAv.s:3928   .debug_str:00000000000003de .LASF22
+     /tmp/cclEYdAv.s:4026   .debug_str:00000000000006dc .LASF111
+     /tmp/cclEYdAv.s:4096   .debug_str:00000000000009a4 .LASF113
+     /tmp/cclEYdAv.s:4106   .debug_str:00000000000009f4 .LASF49
+     /tmp/cclEYdAv.s:3972   .debug_str:000000000000053d .LASF51
+     /tmp/cclEYdAv.s:3970   .debug_str:0000000000000533 .LASF21
+     /tmp/cclEYdAv.s:3812   .debug_str:0000000000000065 .LASF23
+     /tmp/cclEYdAv.s:4066   .debug_str:00000000000008b4 .LASF24
+     /tmp/cclEYdAv.s:3886   .debug_str:0000000000000289 .LASF25
+     /tmp/cclEYdAv.s:3916   .debug_str:0000000000000361 .LASF26
+     /tmp/cclEYdAv.s:3850   .debug_str:0000000000000174 .LASF27
+     /tmp/cclEYdAv.s:3816   .debug_str:0000000000000099 .LASF68
+     /tmp/cclEYdAv.s:4048   .debug_str:0000000000000788 .LASF28
+     /tmp/cclEYdAv.s:4116   .debug_str:0000000000000a3d .LASF29
+     /tmp/cclEYdAv.s:3848   .debug_str:000000000000016b .LASF30
+     /tmp/cclEYdAv.s:3888   .debug_str:00000000000002aa .LASF31
+     /tmp/cclEYdAv.s:3820   .debug_str:00000000000000bc .LASF32
+     /tmp/cclEYdAv.s:3974   .debug_str:0000000000000561 .LASF162
+     /tmp/cclEYdAv.s:3998   .debug_str:000000000000062a .LASF33
+     /tmp/cclEYdAv.s:3832   .debug_str:00000000000000f3 .LASF34
+     /tmp/cclEYdAv.s:4040   .debug_str:000000000000074f .LASF35
+GAS LISTING /tmp/cclEYdAv.s 			page 23
+
+
+     /tmp/cclEYdAv.s:3846   .debug_str:0000000000000161 .LASF36
+     /tmp/cclEYdAv.s:3960   .debug_str:00000000000004d7 .LASF37
+     /tmp/cclEYdAv.s:3828   .debug_str:00000000000000da .LASF38
+     /tmp/cclEYdAv.s:3976   .debug_str:000000000000056d .LASF40
+     /tmp/cclEYdAv.s:4102   .debug_str:00000000000009d9 .LASF41
+     /tmp/cclEYdAv.s:4082   .debug_str:0000000000000938 .LASF42
+     /tmp/cclEYdAv.s:4076   .debug_str:00000000000008f4 .LASF43
+     /tmp/cclEYdAv.s:4034   .debug_str:000000000000070e .LASF44
+     /tmp/cclEYdAv.s:4062   .debug_str:00000000000008a4 .LASF45
+     /tmp/cclEYdAv.s:3938   .debug_str:000000000000043c .LASF47
+     /tmp/cclEYdAv.s:4098   .debug_str:00000000000009c0 .LASF46
+     /tmp/cclEYdAv.s:3990   .debug_str:00000000000005da .LASF48
+     /tmp/cclEYdAv.s:3810   .debug_str:0000000000000060 .LASF163
+     /tmp/cclEYdAv.s:3954   .debug_str:00000000000004ad .LASF50
+     /tmp/cclEYdAv.s:3962   .debug_str:00000000000004df .LASF52
+     /tmp/cclEYdAv.s:3860   .debug_str:00000000000001d1 .LASF55
+     /tmp/cclEYdAv.s:3858   .debug_str:00000000000001ba .LASF57
+     /tmp/cclEYdAv.s:3948   .debug_str:0000000000000478 .LASF53
+     /tmp/cclEYdAv.s:3834   .debug_str:00000000000000f9 .LASF54
+     /tmp/cclEYdAv.s:4032   .debug_str:00000000000006fd .LASF56
+     /tmp/cclEYdAv.s:4092   .debug_str:000000000000097a .LASF58
+     /tmp/cclEYdAv.s:3986   .debug_str:00000000000005be .LASF59
+     /tmp/cclEYdAv.s:3872   .debug_str:0000000000000207 .LASF60
+     /tmp/cclEYdAv.s:4100   .debug_str:00000000000009ce .LASF61
+     /tmp/cclEYdAv.s:3980   .debug_str:0000000000000594 .LASF62
+     /tmp/cclEYdAv.s:4128   .debug_str:0000000000000a87 .LASF63
+     /tmp/cclEYdAv.s:4014   .debug_str:000000000000068e .LASF64
+     /tmp/cclEYdAv.s:3830   .debug_str:00000000000000e3 .LASF65
+     /tmp/cclEYdAv.s:4004   .debug_str:000000000000064c .LASF66
+     /tmp/cclEYdAv.s:3802   .debug_str:0000000000000021 .LASF67
+     /tmp/cclEYdAv.s:4060   .debug_str:0000000000000893 .LASF69
+     /tmp/cclEYdAv.s:4044   .debug_str:000000000000075f .LASF70
+     /tmp/cclEYdAv.s:3796   .debug_str:0000000000000000 .LASF71
+     /tmp/cclEYdAv.s:3932   .debug_str:0000000000000403 .LASF72
+     /tmp/cclEYdAv.s:3958   .debug_str:00000000000004c8 .LASF101
+     /tmp/cclEYdAv.s:4080   .debug_str:0000000000000905 .LASF103
+     /tmp/cclEYdAv.s:3864   .debug_str:00000000000001df .LASF164
+     /tmp/cclEYdAv.s:4038   .debug_str:0000000000000731 .LASF165
+     /tmp/cclEYdAv.s:4132   .debug_str:0000000000000aa6 .LASF73
+     /tmp/cclEYdAv.s:3894   .debug_str:00000000000002c3 .LASF74
+     /tmp/cclEYdAv.s:4086   .debug_str:0000000000000954 .LASF75
+     /tmp/cclEYdAv.s:4110   .debug_str:0000000000000a13 .LASF76
+     /tmp/cclEYdAv.s:3952   .debug_str:0000000000000497 .LASF77
+     /tmp/cclEYdAv.s:3856   .debug_str:00000000000001b3 .LASF78
+     /tmp/cclEYdAv.s:3966   .debug_str:00000000000004ff .LASF79
+     /tmp/cclEYdAv.s:3910   .debug_str:0000000000000349 .LASF80
+     /tmp/cclEYdAv.s:4012   .debug_str:000000000000067a .LASF81
+     /tmp/cclEYdAv.s:3994   .debug_str:0000000000000618 .LASF82
+     /tmp/cclEYdAv.s:4052   .debug_str:000000000000085a .LASF83
+     /tmp/cclEYdAv.s:4020   .debug_str:00000000000006b2 .LASF84
+     /tmp/cclEYdAv.s:4114   .debug_str:0000000000000a21 .LASF85
+     /tmp/cclEYdAv.s:3826   .debug_str:00000000000000d3 .LASF86
+     /tmp/cclEYdAv.s:3806   .debug_str:0000000000000044 .LASF87
+     /tmp/cclEYdAv.s:3882   .debug_str:0000000000000265 .LASF166
+     /tmp/cclEYdAv.s:3866   .debug_str:00000000000001ee .LASF88
+     /tmp/cclEYdAv.s:3940   .debug_str:000000000000044c .LASF89
+     /tmp/cclEYdAv.s:4090   .debug_str:0000000000000975 .LASF90
+GAS LISTING /tmp/cclEYdAv.s 			page 24
+
+
+     /tmp/cclEYdAv.s:3878   .debug_str:0000000000000242 .LASF91
+     /tmp/cclEYdAv.s:3930   .debug_str:00000000000003fa .LASF92
+     /tmp/cclEYdAv.s:3814   .debug_str:0000000000000086 .LASF93
+     /tmp/cclEYdAv.s:4008   .debug_str:000000000000066c .LASF94
+     /tmp/cclEYdAv.s:4078   .debug_str:00000000000008fc .LASF95
+     /tmp/cclEYdAv.s:4112   .debug_str:0000000000000a1b .LASF96
+     /tmp/cclEYdAv.s:4054   .debug_str:0000000000000874 .LASF167
+     /tmp/cclEYdAv.s:3868   .debug_str:00000000000001f4 .LASF97
+     /tmp/cclEYdAv.s:3982   .debug_str:00000000000005af .LASF98
+     /tmp/cclEYdAv.s:3914   .debug_str:000000000000035c .LASF99
+     /tmp/cclEYdAv.s:4104   .debug_str:00000000000009e1 .LASF100
+     /tmp/cclEYdAv.s:3964   .debug_str:00000000000004fa .LASF102
+     /tmp/cclEYdAv.s:4108   .debug_str:0000000000000a00 .LASF104
+     /tmp/cclEYdAv.s:4068   .debug_str:00000000000008bd .LASF105
+     /tmp/cclEYdAv.s:4074   .debug_str:00000000000008e9 .LASF106
+     /tmp/cclEYdAv.s:3900   .debug_str:0000000000000304 .LASF107
+     /tmp/cclEYdAv.s:3968   .debug_str:0000000000000514 .LASF108
+     /tmp/cclEYdAv.s:4094   .debug_str:000000000000099a .LASF109
+     /tmp/cclEYdAv.s:4072   .debug_str:00000000000008d4 .LASF125
+     /tmp/cclEYdAv.s:4126   .debug_str:0000000000000a77 .LASF127
+     /tmp/cclEYdAv.s:4070   .debug_str:00000000000008c2 .LASF110
+     /tmp/cclEYdAv.s:4002   .debug_str:0000000000000641 .LASF112
+     /tmp/cclEYdAv.s:4036   .debug_str:000000000000071f .LASF114
+     /tmp/cclEYdAv.s:3862   .debug_str:00000000000001da .LASF115
+     /tmp/cclEYdAv.s:3844   .debug_str:000000000000014c .LASF116
+     /tmp/cclEYdAv.s:4064   .debug_str:00000000000008ad .LASF117
+     /tmp/cclEYdAv.s:4088   .debug_str:000000000000095e .LASF118
+     /tmp/cclEYdAv.s:3818   .debug_str:00000000000000b2 .LASF119
+     /tmp/cclEYdAv.s:3978   .debug_str:000000000000057a .LASF120
+     /tmp/cclEYdAv.s:4124   .debug_str:0000000000000a6f .LASF121
+     /tmp/cclEYdAv.s:3926   .debug_str:00000000000003c6 .LASF122
+     /tmp/cclEYdAv.s:3876   .debug_str:0000000000000239 .LASF123
+     /tmp/cclEYdAv.s:3908   .debug_str:0000000000000339 .LASF168
+     /tmp/cclEYdAv.s:3902   .debug_str:000000000000030f .LASF124
+     /tmp/cclEYdAv.s:4130   .debug_str:0000000000000a94 .LASF126
+     /tmp/cclEYdAv.s:4016   .debug_str:000000000000069e .LASF128
+     /tmp/cclEYdAv.s:4136   .debug_str:0000000000000ac3 .LASF129
+     /tmp/cclEYdAv.s:4042   .debug_str:0000000000000757 .LASF130
+     /tmp/cclEYdAv.s:3884   .debug_str:000000000000027a .LASF131
+     /tmp/cclEYdAv.s:4120   .debug_str:0000000000000a5f .LASF132
+     /tmp/cclEYdAv.s:3804   .debug_str:0000000000000031 .LASF133
+     /tmp/cclEYdAv.s:4118   .debug_str:0000000000000a49 .LASF134
+     /tmp/cclEYdAv.s:3946   .debug_str:0000000000000472 .LASF135
+     /tmp/cclEYdAv.s:3880   .debug_str:0000000000000252 .LASF136
+     /tmp/cclEYdAv.s:3918   .debug_str:000000000000036c .LASF137
+     /tmp/cclEYdAv.s:3906   .debug_str:0000000000000328 .LASF169
+     /tmp/cclEYdAv.s:3800   .debug_str:000000000000001c .LASF138
+     /tmp/cclEYdAv.s:632    .text:00000000000002d4 .LFB76
+     /tmp/cclEYdAv.s:658    .text:00000000000002fc .LFE76
+     /tmp/cclEYdAv.s:3529   .debug_loc:0000000000000000 .LLST16
+     /tmp/cclEYdAv.s:647    .text:00000000000002ec .LVL44
+     /tmp/cclEYdAv.s:601    .text:00000000000002ac .LFB75
+     /tmp/cclEYdAv.s:626    .text:00000000000002d4 .LFE75
+     /tmp/cclEYdAv.s:615    .text:00000000000002c4 .LVL42
+     /tmp/cclEYdAv.s:567    .text:0000000000000280 .LFB74
+     /tmp/cclEYdAv.s:595    .text:00000000000002ac .LFE74
+     /tmp/cclEYdAv.s:3892   .debug_str:00000000000002be .LASF139
+GAS LISTING /tmp/cclEYdAv.s 			page 25
+
+
+     /tmp/cclEYdAv.s:3543   .debug_loc:0000000000000039 .LLST15
+     /tmp/cclEYdAv.s:584    .text:000000000000029c .LVL41
+     /tmp/cclEYdAv.s:533    .text:0000000000000254 .LFB73
+     /tmp/cclEYdAv.s:561    .text:0000000000000280 .LFE73
+     /tmp/cclEYdAv.s:3557   .debug_loc:0000000000000072 .LLST14
+     /tmp/cclEYdAv.s:550    .text:0000000000000270 .LVL38
+     /tmp/cclEYdAv.s:3824   .debug_str:00000000000000c9 .LASF140
+     /tmp/cclEYdAv.s:3950   .debug_str:0000000000000485 .LASF141
+     /tmp/cclEYdAv.s:249    .text:00000000000000d8 .LFB72
+     /tmp/cclEYdAv.s:282    .text:0000000000000118 .LFE72
+     /tmp/cclEYdAv.s:3571   .debug_loc:00000000000000ab .LLST7
+     /tmp/cclEYdAv.s:266    .text:00000000000000f8 .LVL18
+     /tmp/cclEYdAv.s:269    .text:0000000000000104 .LVL19
+     /tmp/cclEYdAv.s:3904   .debug_str:0000000000000316 .LASF142
+     /tmp/cclEYdAv.s:199    .text:00000000000000a0 .LFB70
+     /tmp/cclEYdAv.s:234    .text:00000000000000d8 .LFE70
+     /tmp/cclEYdAv.s:3589   .debug_loc:00000000000000f7 .LLST6
+     /tmp/cclEYdAv.s:222    .text:00000000000000c8 .LVL16
+     /tmp/cclEYdAv.s:3822   .debug_str:00000000000000c4 .LASF148
+     /tmp/cclEYdAv.s:3842   .debug_str:000000000000013a .LASF143
+     /tmp/cclEYdAv.s:492    .text:000000000000021c .LFB67
+     /tmp/cclEYdAv.s:525    .text:0000000000000254 .LFE67
+     /tmp/cclEYdAv.s:3603   .debug_loc:0000000000000130 .LLST12
+     /tmp/cclEYdAv.s:3623   .debug_loc:000000000000017e .LLST13
+     /tmp/cclEYdAv.s:513    .text:0000000000000244 .LVL35
+     /tmp/cclEYdAv.s:460    .text:00000000000001f4 .LFB65
+     /tmp/cclEYdAv.s:486    .text:000000000000021c .LFE65
+     /tmp/cclEYdAv.s:3637   .debug_loc:00000000000001b7 .LLST11
+     /tmp/cclEYdAv.s:475    .text:000000000000020c .LVL32
+     /tmp/cclEYdAv.s:4024   .debug_str:00000000000006cd .LASF144
+     /tmp/cclEYdAv.s:420    .text:00000000000001c4 .LFB63
+     /tmp/cclEYdAv.s:452    .text:00000000000001f4 .LFE63
+     /tmp/cclEYdAv.s:389    .text:000000000000019c .LFB61
+     /tmp/cclEYdAv.s:414    .text:00000000000001c4 .LFE61
+     /tmp/cclEYdAv.s:403    .text:00000000000001b4 .LVL29
+     /tmp/cclEYdAv.s:328    .text:0000000000000148 .LFB60
+     /tmp/cclEYdAv.s:383    .text:000000000000019c .LFE60
+     /tmp/cclEYdAv.s:3651   .debug_loc:00000000000001f0 .LLST8
+     /tmp/cclEYdAv.s:3936   .debug_str:0000000000000430 .LASF145
+     /tmp/cclEYdAv.s:3675   .debug_loc:0000000000000251 .LLST9
+     /tmp/cclEYdAv.s:3686   .debug_loc:0000000000000287 .LLST10
+     /tmp/cclEYdAv.s:360    .text:0000000000000178 .LVL26
+     /tmp/cclEYdAv.s:3956   .debug_str:00000000000004b9 .LASF146
+     /tmp/cclEYdAv.s:160    .text:0000000000000060 .LFB59
+     /tmp/cclEYdAv.s:193    .text:00000000000000a0 .LFE59
+     /tmp/cclEYdAv.s:3693   .debug_loc:00000000000002aa .LLST5
+     /tmp/cclEYdAv.s:177    .text:0000000000000080 .LVL11
+     /tmp/cclEYdAv.s:180    .text:000000000000008c .LVL12
+     /tmp/cclEYdAv.s:4000   .debug_str:0000000000000632 .LASF147
+     /tmp/cclEYdAv.s:76     .text:0000000000000000 .LFB57
+     /tmp/cclEYdAv.s:144    .text:0000000000000060 .LFE57
+     /tmp/cclEYdAv.s:3711   .debug_loc:00000000000002f6 .LLST2
+     /tmp/cclEYdAv.s:102    .text:0000000000000028 .LBB9
+     /tmp/cclEYdAv.s:117    .text:0000000000000038 .LBE9
+     /tmp/cclEYdAv.s:3725   .debug_loc:000000000000032f .LLST3
+     /tmp/cclEYdAv.s:114    .text:0000000000000038 .LVL7
+     /tmp/cclEYdAv.s:118    .text:0000000000000038 .LBB11
+GAS LISTING /tmp/cclEYdAv.s 			page 26
+
+
+     /tmp/cclEYdAv.s:130    .text:000000000000004c .LBE11
+     /tmp/cclEYdAv.s:3732   .debug_loc:0000000000000352 .LLST4
+     /tmp/cclEYdAv.s:123    .text:0000000000000040 .LVL8
+     /tmp/cclEYdAv.s:127    .text:000000000000004c .LVL9
+     /tmp/cclEYdAv.s:4084   .debug_str:000000000000093d .LASF149
+     /tmp/cclEYdAv.s:288    .text:0000000000000118 .LFB54
+     /tmp/cclEYdAv.s:320    .text:0000000000000148 .LFE54
+     /tmp/cclEYdAv.s:37     .text._ZN10RunWrapper10runWrapperEPv:0000000000000000 .LFB52
+     /tmp/cclEYdAv.s:69     .text._ZN10RunWrapper10runWrapperEPv:000000000000002c .LFE52
+     /tmp/cclEYdAv.s:3739   .debug_loc:0000000000000375 .LLST0
+     /tmp/cclEYdAv.s:4018   .debug_str:00000000000006ab .LASF150
+     /tmp/cclEYdAv.s:3753   .debug_loc:00000000000003ae .LLST1
+     /tmp/cclEYdAv.s:58     .text._ZN10RunWrapper10runWrapperEPv:000000000000001c .LVL3
+     /tmp/cclEYdAv.s:11     .text._ZN6Thread3runEv:0000000000000000 .LFB50
+     /tmp/cclEYdAv.s:30     .text._ZN6Thread3runEv:0000000000000018 .LFE50
+     /tmp/cclEYdAv.s:4030   .debug_str:00000000000006ed .LASF170
+     /tmp/cclEYdAv.s:3798   .debug_str:0000000000000011 .LASF151
+     /tmp/cclEYdAv.s:4134   .debug_str:0000000000000aba .LASF152
+     /tmp/cclEYdAv.s:3984   .debug_str:00000000000005b7 .LASF153
+     /tmp/cclEYdAv.s:3870   .debug_str:00000000000001fd .LASF154
+     /tmp/cclEYdAv.s:4010   .debug_str:0000000000000671 .LASF155
+     /tmp/cclEYdAv.s:3854   .debug_str:00000000000001a8 .LASF156
+     /tmp/cclEYdAv.s:4006   .debug_str:000000000000065c .LASF157
+     /tmp/cclEYdAv.s:4056   .debug_str:0000000000000879 .LASF158
+     /tmp/cclEYdAv.s:635    .text:00000000000002d4 .LVL43
+     /tmp/cclEYdAv.s:570    .text:0000000000000280 .LVL39
+     /tmp/cclEYdAv.s:582    .text:0000000000000294 .LVL40
+     /tmp/cclEYdAv.s:536    .text:0000000000000254 .LVL36
+     /tmp/cclEYdAv.s:548    .text:0000000000000268 .LVL37
+     /tmp/cclEYdAv.s:252    .text:00000000000000d8 .LVL17
+     /tmp/cclEYdAv.s:277    .text:0000000000000110 .LVL20
+     /tmp/cclEYdAv.s:204    .text:00000000000000a0 .LVL14
+     /tmp/cclEYdAv.s:220    .text:00000000000000c0 .LVL15
+     /tmp/cclEYdAv.s:495    .text:000000000000021c .LVL33
+     /tmp/cclEYdAv.s:511    .text:000000000000023c .LVL34
+     /tmp/cclEYdAv.s:463    .text:00000000000001f4 .LVL31
+     /tmp/cclEYdAv.s:331    .text:0000000000000148 .LVL22
+     /tmp/cclEYdAv.s:358    .text:0000000000000170 .LVL25
+     /tmp/cclEYdAv.s:371    .text:0000000000000188 .LVL27
+     /tmp/cclEYdAv.s:347    .text:0000000000000164 .LVL23
+     /tmp/cclEYdAv.s:377    .text:0000000000000194 .LVL28
+     /tmp/cclEYdAv.s:354    .text:000000000000016c .LVL24
+     /tmp/cclEYdAv.s:163    .text:0000000000000060 .LVL10
+     /tmp/cclEYdAv.s:188    .text:0000000000000098 .LVL13
+     /tmp/cclEYdAv.s:81     .text:0000000000000000 .LVL4
+     /tmp/cclEYdAv.s:108    .text:000000000000002c .LVL6
+     /tmp/cclEYdAv.s:101    .text:0000000000000028 .LVL5
+     /tmp/cclEYdAv.s:41     .text._ZN10RunWrapper10runWrapperEPv:0000000000000000 .LVL1
+     /tmp/cclEYdAv.s:51     .text._ZN10RunWrapper10runWrapperEPv:0000000000000010 .LVL2
+     /tmp/cclEYdAv.s:687    .debug_info:0000000000000000 .Ldebug_info0
+     /tmp/cclEYdAv.s:5      .text:0000000000000000 .Ltext0
+     /tmp/cclEYdAv.s:682    .text:00000000000002fc .Letext0
+     /tmp/cclEYdAv.s:147    .gcc_except_table:0000000000000000 .LLSDA57
+     /tmp/cclEYdAv.s:236    .gcc_except_table:0000000000000004 .LLSDA70
+
+UNDEFINED SYMBOLS
+mem_free
+GAS LISTING /tmp/cclEYdAv.s 			page 27
+
+
+_ZN15MemoryAllocator11getInstanceEv
+_ZN15MemoryAllocator8mem_freeEPv
+__gxx_personality_v0
+_ZdlPv
+sem_close
+thread_create
+thread_dispatch
+time_sleep
+sem_open
+sem_wait
+sem_signal
+getc
+putc

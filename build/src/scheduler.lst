@@ -1,0 +1,1046 @@
+GAS LISTING /tmp/ccWvKAgW.s 			page 1
+
+
+   1              		.file	"scheduler.cpp"
+   2              		.option pic
+   3              		.option norelax
+   4              		.text
+   5              	.Ltext0:
+   6              		.align	2
+   7              		.globl	_ZN9Scheduler11getInstanceEv
+   9              	_ZN9Scheduler11getInstanceEv:
+  10              	.LFB55:
+  11              		.file 1 "src/scheduler.cpp"
+   1:src/scheduler.cpp **** //
+   2:src/scheduler.cpp **** // Created by marko on 20.4.22..
+   3:src/scheduler.cpp **** //
+   4:src/scheduler.cpp **** 
+   5:src/scheduler.cpp **** #include "../h/scheduler.hpp"
+   6:src/scheduler.cpp **** 
+   7:src/scheduler.cpp **** Dequeue<_thread> Scheduler::readyThreadQueue;
+   8:src/scheduler.cpp **** int Scheduler::count = 0;
+   9:src/scheduler.cpp **** 
+  10:src/scheduler.cpp **** _thread *Scheduler::get()
+  11:src/scheduler.cpp **** {
+  12:src/scheduler.cpp ****     count--;
+  13:src/scheduler.cpp ****     return readyThreadQueue.pop_front();
+  14:src/scheduler.cpp **** }
+  15:src/scheduler.cpp **** 
+  16:src/scheduler.cpp **** void Scheduler::put(_thread *ccb)
+  17:src/scheduler.cpp **** {
+  18:src/scheduler.cpp ****     readyThreadQueue.push_back(ccb);
+  19:src/scheduler.cpp ****     count++;
+  20:src/scheduler.cpp **** }
+  21:src/scheduler.cpp **** 
+  22:src/scheduler.cpp **** Scheduler &Scheduler::getInstance() {
+  12              		.loc 1 22 37
+  13              		.cfi_startproc
+  14 0000 130101FF 		addi	sp,sp,-16
+  15              		.cfi_def_cfa_offset 16
+  16 0004 23348100 		sd	s0,8(sp)
+  17              		.cfi_offset 8, -8
+  18 0008 13040101 		addi	s0,sp,16
+  19              		.cfi_def_cfa 8, 0
+  23:src/scheduler.cpp ****     static Scheduler s;
+  20              		.loc 1 23 5
+  21              		.loc 1 23 22 is_stmt 0
+  22 000c 97070000 		lbu	a5,.LANCHOR0
+  22      83C70700 
+  23 0014 63980700 		bnez	a5,.L2
+  24              		.loc 1 23 22 discriminator 1
+  25 0018 93071000 		li	a5,1
+  26 001c 17070000 		sb	a5,.LANCHOR0,a4
+  26      2300F700 
+  27              	.L2:
+  24:src/scheduler.cpp ****     return s;
+  28              		.loc 1 24 5 is_stmt 1
+  25:src/scheduler.cpp **** }
+  29              		.loc 1 25 1 is_stmt 0
+  30 0024 17050000 		lla	a0,.LANCHOR0+8
+  30      13050500 
+GAS LISTING /tmp/ccWvKAgW.s 			page 2
+
+
+  31 002c 03348100 		ld	s0,8(sp)
+  32              		.cfi_restore 8
+  33              		.cfi_def_cfa 2, 16
+  34 0030 13010101 		addi	sp,sp,16
+  35              		.cfi_def_cfa_offset 0
+  36 0034 67800000 		jr	ra
+  37              		.cfi_endproc
+  38              	.LFE55:
+  40              		.align	2
+  41              		.globl	_ZN9Scheduler13numOfElementsEv
+  43              	_ZN9Scheduler13numOfElementsEv:
+  44              	.LFB57:
+  26:src/scheduler.cpp **** 
+  27:src/scheduler.cpp **** bool Scheduler::isEmpty() {
+  28:src/scheduler.cpp ****     return readyThreadQueue.front()==nullptr;
+  29:src/scheduler.cpp **** }
+  30:src/scheduler.cpp **** 
+  31:src/scheduler.cpp **** int Scheduler::numOfElements() {
+  45              		.loc 1 31 32 is_stmt 1
+  46              		.cfi_startproc
+  47 0038 130101FF 		addi	sp,sp,-16
+  48              		.cfi_def_cfa_offset 16
+  49 003c 23348100 		sd	s0,8(sp)
+  50              		.cfi_offset 8, -8
+  51 0040 13040101 		addi	s0,sp,16
+  52              		.cfi_def_cfa 8, 0
+  32:src/scheduler.cpp ****     return count;
+  53              		.loc 1 32 5
+  33:src/scheduler.cpp **** }
+  54              		.loc 1 33 1 is_stmt 0
+  55 0044 17050000 		lw	a0,.LANCHOR0+12
+  55      03250500 
+  56 004c 03348100 		ld	s0,8(sp)
+  57              		.cfi_restore 8
+  58              		.cfi_def_cfa 2, 16
+  59 0050 13010101 		addi	sp,sp,16
+  60              		.cfi_def_cfa_offset 0
+  61 0054 67800000 		jr	ra
+  62              		.cfi_endproc
+  63              	.LFE57:
+  65              		.section	.text._ZN7DequeueI7_threadE9pop_frontEv,"axG",@progbits,_ZN7DequeueI7_threadE9pop_frontEv
+  66              		.align	2
+  67              		.weak	_ZN7DequeueI7_threadE9pop_frontEv
+  69              	_ZN7DequeueI7_threadE9pop_frontEv:
+  70              	.LFB58:
+  71              		.file 2 "src/../h/list.hpp"
+   1:src/../h/list.hpp **** //
+   2:src/../h/list.hpp **** // Created by marko on 20.4.22..
+   3:src/../h/list.hpp **** //
+   4:src/../h/list.hpp **** 
+   5:src/../h/list.hpp **** #ifndef OS1_VEZBE07_RISCV_CONTEXT_SWITCH_2_INTERRUPT_LIST_HPP
+   6:src/../h/list.hpp **** #define OS1_VEZBE07_RISCV_CONTEXT_SWITCH_2_INTERRUPT_LIST_HPP
+   7:src/../h/list.hpp **** 
+   8:src/../h/list.hpp **** #include "../lib/hw.h"
+   9:src/../h/list.hpp **** #include "MemoryAllocator.hpp"
+  10:src/../h/list.hpp **** 
+  11:src/../h/list.hpp **** template<typename T>
+GAS LISTING /tmp/ccWvKAgW.s 			page 3
+
+
+  12:src/../h/list.hpp **** 
+  13:src/../h/list.hpp **** class Dequeue
+  14:src/../h/list.hpp **** {
+  15:src/../h/list.hpp **** public:
+  16:src/../h/list.hpp ****     struct Node
+  17:src/../h/list.hpp ****     {
+  18:src/../h/list.hpp ****         Node* next = nullptr;
+  19:src/../h/list.hpp ****         T* data;
+  20:src/../h/list.hpp **** 
+  21:src/../h/list.hpp ****         Node(T* data, Node* next = nullptr)
+  22:src/../h/list.hpp ****         {
+  23:src/../h/list.hpp ****             this->data = data;
+  24:src/../h/list.hpp ****             this->next = next;
+  25:src/../h/list.hpp ****         }
+  26:src/../h/list.hpp ****         void *operator new(size_t n)
+  27:src/../h/list.hpp ****         {
+  28:src/../h/list.hpp ****             return MemoryAllocator::getInstance().mem_alloc(n);
+  29:src/../h/list.hpp ****         }
+  30:src/../h/list.hpp **** 
+  31:src/../h/list.hpp ****         void *operator new[](size_t n)
+  32:src/../h/list.hpp ****         {
+  33:src/../h/list.hpp ****             return MemoryAllocator::getInstance().mem_alloc(n);
+  34:src/../h/list.hpp ****         }
+  35:src/../h/list.hpp **** 
+  36:src/../h/list.hpp ****         void operator delete(void *p) noexcept
+  37:src/../h/list.hpp ****         {
+  38:src/../h/list.hpp ****             MemoryAllocator::getInstance().mem_free(p);
+  39:src/../h/list.hpp ****         }
+  40:src/../h/list.hpp **** 
+  41:src/../h/list.hpp ****         void operator delete[](void *p) noexcept
+  42:src/../h/list.hpp ****         {
+  43:src/../h/list.hpp ****             MemoryAllocator::getInstance().mem_free(p);
+  44:src/../h/list.hpp ****         }
+  45:src/../h/list.hpp ****     };
+  46:src/../h/list.hpp **** 
+  47:src/../h/list.hpp ****     Node* head = nullptr;
+  48:src/../h/list.hpp ****     Node* tail = nullptr;
+  49:src/../h/list.hpp **** 
+  50:src/../h/list.hpp ****     Dequeue() = default;
+  51:src/../h/list.hpp ****     Dequeue(const Dequeue&) = delete; // delete copy constructor
+  52:src/../h/list.hpp ****     Dequeue& operator=(const Dequeue&) = delete; // delete copy assignment operator
+  53:src/../h/list.hpp **** 
+  54:src/../h/list.hpp ****     void push_back(T* element);
+  55:src/../h/list.hpp **** 
+  56:src/../h/list.hpp ****     T* pop_front();
+  57:src/../h/list.hpp **** 
+  58:src/../h/list.hpp ****     T* front() const;
+  59:src/../h/list.hpp **** 
+  60:src/../h/list.hpp ****     void *operator new(size_t n)
+  61:src/../h/list.hpp ****     {
+  62:src/../h/list.hpp ****         return MemoryAllocator::getInstance().mem_alloc(n);
+  63:src/../h/list.hpp ****     }
+  64:src/../h/list.hpp **** 
+  65:src/../h/list.hpp ****     void *operator new[](size_t n)
+  66:src/../h/list.hpp ****     {
+  67:src/../h/list.hpp ****         return MemoryAllocator::getInstance().mem_alloc(n);
+  68:src/../h/list.hpp ****     }
+GAS LISTING /tmp/ccWvKAgW.s 			page 4
+
+
+  69:src/../h/list.hpp **** 
+  70:src/../h/list.hpp ****     void operator delete(void *p) noexcept
+  71:src/../h/list.hpp ****     {
+  72:src/../h/list.hpp ****         MemoryAllocator::getInstance().mem_free(p);
+  73:src/../h/list.hpp ****     }
+  74:src/../h/list.hpp **** 
+  75:src/../h/list.hpp ****     void operator delete[](void *p) noexcept
+  76:src/../h/list.hpp ****     {
+  77:src/../h/list.hpp ****         MemoryAllocator::getInstance().mem_free(p);
+  78:src/../h/list.hpp ****     }
+  79:src/../h/list.hpp **** 
+  80:src/../h/list.hpp **** };
+  81:src/../h/list.hpp **** template<typename T>
+  82:src/../h/list.hpp **** void Dequeue<T>::push_back(T* element)
+  83:src/../h/list.hpp **** {
+  84:src/../h/list.hpp ****     Node* node = new Node(element);
+  85:src/../h/list.hpp ****     if (this->tail != nullptr)
+  86:src/../h/list.hpp ****     {
+  87:src/../h/list.hpp ****         this->tail->next = node;
+  88:src/../h/list.hpp ****         this->tail = node;
+  89:src/../h/list.hpp ****     }
+  90:src/../h/list.hpp ****     else
+  91:src/../h/list.hpp ****         this->tail = this->head = node;
+  92:src/../h/list.hpp **** }
+  93:src/../h/list.hpp **** 
+  94:src/../h/list.hpp **** template<typename T>
+  95:src/../h/list.hpp **** T* Dequeue<T>::pop_front()
+  72              		.loc 2 95 4 is_stmt 1
+  73              		.cfi_startproc
+  74              		.cfi_personality 0x9b,DW.ref.__gxx_personality_v0
+  75              		.cfi_lsda 0x1b,.LLSDA58
+  76              	.LVL0:
+  77 0000 130101FE 		addi	sp,sp,-32
+  78              		.cfi_def_cfa_offset 32
+  79 0004 233C1100 		sd	ra,24(sp)
+  80 0008 23388100 		sd	s0,16(sp)
+  81 000c 23349100 		sd	s1,8(sp)
+  82 0010 23302101 		sd	s2,0(sp)
+  83              		.cfi_offset 1, -8
+  84              		.cfi_offset 8, -16
+  85              		.cfi_offset 9, -24
+  86              		.cfi_offset 18, -32
+  87 0014 13040102 		addi	s0,sp,32
+  88              		.cfi_def_cfa 8, 0
+  96:src/../h/list.hpp **** {
+  97:src/../h/list.hpp ****     if (this->head == nullptr)
+  89              		.loc 2 97 15 is_stmt 0
+  90 0018 83340500 		ld	s1,0(a0)
+  91              		.loc 2 97 5
+  92 001c 63860404 		beqz	s1,.L9
+  93              	.LVL1:
+  98:src/../h/list.hpp ****         return nullptr;
+  99:src/../h/list.hpp ****     Node* node = this->head;
+ 100:src/../h/list.hpp ****     this->head = this->head->next;
+  94              		.loc 2 100 30
+  95 0020 83B70400 		ld	a5,0(s1)
+  96              		.loc 2 100 5
+GAS LISTING /tmp/ccWvKAgW.s 			page 5
+
+
+  97 0024 2330F500 		sd	a5,0(a0)
+ 101:src/../h/list.hpp ****     if (this->head == nullptr)
+  98              		.loc 2 101 5
+  99 0028 638C0702 		beqz	a5,.L11
+ 100              	.L8:
+ 102:src/../h/list.hpp ****         this->tail = nullptr;
+ 103:src/../h/list.hpp ****     T* data = node->data;
+ 101              		.loc 2 103 8
+ 102 002c 03B98400 		ld	s2,8(s1)
+ 103              	.LVL2:
+ 104              	.LBB9:
+ 105              	.LBB10:
+  38:src/../h/list.hpp ****         }
+ 106              		.loc 2 38 42
+ 107 0030 97000000 		call	_ZN15MemoryAllocator11getInstanceEv@plt
+ 107      E7800000 
+ 108              	.LVL3:
+  38:src/../h/list.hpp ****         }
+ 109              		.loc 2 38 52
+ 110 0038 93850400 		mv	a1,s1
+ 111 003c 97000000 		call	_ZN15MemoryAllocator8mem_freeEPv@plt
+ 111      E7800000 
+ 112              	.LVL4:
+ 113              	.L6:
+ 114              	.LBE10:
+ 115              	.LBE9:
+ 104:src/../h/list.hpp ****     delete node;
+ 105:src/../h/list.hpp ****     return data;
+ 106:src/../h/list.hpp **** }
+ 116              		.loc 2 106 1
+ 117 0044 13050900 		mv	a0,s2
+ 118 0048 83308101 		ld	ra,24(sp)
+ 119              		.cfi_remember_state
+ 120              		.cfi_restore 1
+ 121 004c 03340101 		ld	s0,16(sp)
+ 122              		.cfi_restore 8
+ 123              		.cfi_def_cfa 2, 32
+ 124 0050 83348100 		ld	s1,8(sp)
+ 125              		.cfi_restore 9
+ 126 0054 03390100 		ld	s2,0(sp)
+ 127              		.cfi_restore 18
+ 128 0058 13010102 		addi	sp,sp,32
+ 129              		.cfi_def_cfa_offset 0
+ 130 005c 67800000 		jr	ra
+ 131              	.LVL5:
+ 132              	.L11:
+ 133              		.cfi_restore_state
+ 102:src/../h/list.hpp ****     T* data = node->data;
+ 134              		.loc 2 102 9
+ 135 0060 23340500 		sd	zero,8(a0)
+ 136 0064 6FF09FFC 		j	.L8
+ 137              	.LVL6:
+ 138              	.L9:
+  98:src/../h/list.hpp ****     Node* node = this->head;
+ 139              		.loc 2 98 16
+ 140 0068 13890400 		mv	s2,s1
+ 141 006c 6FF09FFD 		j	.L6
+GAS LISTING /tmp/ccWvKAgW.s 			page 6
+
+
+ 142              		.cfi_endproc
+ 143              	.LFE58:
+ 144              		.globl	__gxx_personality_v0
+ 145              		.section	.gcc_except_table._ZN7DequeueI7_threadE9pop_frontEv,"aG",@progbits,_ZN7DequeueI7_threadE9
+ 146              	.LLSDA58:
+ 147 0000 FF       		.byte	0xff
+ 148 0001 FF       		.byte	0xff
+ 149 0002 03       		.byte	0x3
+ 150 0003 00       		.byte	0
+ 151              		.section	.text._ZN7DequeueI7_threadE9pop_frontEv,"axG",@progbits,_ZN7DequeueI7_threadE9pop_frontEv
+ 153              		.text
+ 154              		.align	2
+ 155              		.globl	_ZN9Scheduler3getEv
+ 157              	_ZN9Scheduler3getEv:
+ 158              	.LFB53:
+  11:src/scheduler.cpp ****     count--;
+ 159              		.loc 1 11 1 is_stmt 1
+ 160              		.cfi_startproc
+ 161 0058 130101FF 		addi	sp,sp,-16
+ 162              		.cfi_def_cfa_offset 16
+ 163 005c 23341100 		sd	ra,8(sp)
+ 164 0060 23308100 		sd	s0,0(sp)
+ 165              		.cfi_offset 1, -8
+ 166              		.cfi_offset 8, -16
+ 167 0064 13040101 		addi	s0,sp,16
+ 168              		.cfi_def_cfa 8, 0
+  12:src/scheduler.cpp ****     return readyThreadQueue.pop_front();
+ 169              		.loc 1 12 5
+  12:src/scheduler.cpp ****     return readyThreadQueue.pop_front();
+ 170              		.loc 1 12 10 is_stmt 0
+ 171 0068 17070000 		lla	a4,.LANCHOR0
+ 171      13070700 
+ 172 0070 8327C700 		lw	a5,12(a4)
+ 173 0074 9B87F7FF 		addiw	a5,a5,-1
+ 174 0078 2326F700 		sw	a5,12(a4)
+  13:src/scheduler.cpp **** }
+ 175              		.loc 1 13 5 is_stmt 1
+  13:src/scheduler.cpp **** }
+ 176              		.loc 1 13 38 is_stmt 0
+ 177 007c 17050000 		lla	a0,.LANCHOR0+16
+ 177      13050500 
+ 178 0084 97000000 		call	_ZN7DequeueI7_threadE9pop_frontEv
+ 178      E7800000 
+ 179              	.LVL7:
+  14:src/scheduler.cpp **** 
+ 180              		.loc 1 14 1
+ 181 008c 83308100 		ld	ra,8(sp)
+ 182              		.cfi_restore 1
+ 183 0090 03340100 		ld	s0,0(sp)
+ 184              		.cfi_restore 8
+ 185              		.cfi_def_cfa 2, 16
+ 186 0094 13010101 		addi	sp,sp,16
+ 187              		.cfi_def_cfa_offset 0
+ 188 0098 67800000 		jr	ra
+ 189              		.cfi_endproc
+ 190              	.LFE53:
+ 192              		.section	.text._ZN7DequeueI7_threadE9push_backEPS0_,"axG",@progbits,_ZN7DequeueI7_threadE9push_bac
+GAS LISTING /tmp/ccWvKAgW.s 			page 7
+
+
+ 193              		.align	2
+ 194              		.weak	_ZN7DequeueI7_threadE9push_backEPS0_
+ 196              	_ZN7DequeueI7_threadE9push_backEPS0_:
+ 197              	.LFB59:
+  82:src/../h/list.hpp **** {
+ 198              		.loc 2 82 6 is_stmt 1
+ 199              		.cfi_startproc
+ 200              	.LVL8:
+ 201 0000 130101FE 		addi	sp,sp,-32
+ 202              		.cfi_def_cfa_offset 32
+ 203 0004 233C1100 		sd	ra,24(sp)
+ 204 0008 23388100 		sd	s0,16(sp)
+ 205 000c 23349100 		sd	s1,8(sp)
+ 206 0010 23302101 		sd	s2,0(sp)
+ 207              		.cfi_offset 1, -8
+ 208              		.cfi_offset 8, -16
+ 209              		.cfi_offset 9, -24
+ 210              		.cfi_offset 18, -32
+ 211 0014 13040102 		addi	s0,sp,32
+ 212              		.cfi_def_cfa 8, 0
+ 213 0018 93040500 		mv	s1,a0
+ 214 001c 13890500 		mv	s2,a1
+ 215              	.LVL9:
+ 216              	.LBB11:
+ 217              	.LBB12:
+  28:src/../h/list.hpp ****         }
+ 218              		.loc 2 28 49 is_stmt 0
+ 219 0020 97000000 		call	_ZN15MemoryAllocator11getInstanceEv@plt
+ 219      E7800000 
+ 220              	.LVL10:
+  28:src/../h/list.hpp ****         }
+ 221              		.loc 2 28 60
+ 222 0028 93050001 		li	a1,16
+ 223 002c 97000000 		call	_ZN15MemoryAllocator9mem_allocEm@plt
+ 223      E7800000 
+ 224              	.LVL11:
+ 225              	.LBE12:
+ 226              	.LBE11:
+ 227              	.LBB13:
+ 228              	.LBB14:
+  23:src/../h/list.hpp ****             this->next = next;
+ 229              		.loc 2 23 13
+ 230 0034 23342501 		sd	s2,8(a0)
+  24:src/../h/list.hpp ****         }
+ 231              		.loc 2 24 13
+ 232 0038 23300500 		sd	zero,0(a0)
+ 233              	.LVL12:
+ 234              	.LBE14:
+ 235              	.LBE13:
+  85:src/../h/list.hpp ****     {
+ 236              		.loc 2 85 15
+ 237 003c 83B78400 		ld	a5,8(s1)
+  85:src/../h/list.hpp ****     {
+ 238              		.loc 2 85 5
+ 239 0040 63820702 		beqz	a5,.L15
+  87:src/../h/list.hpp ****         this->tail = node;
+ 240              		.loc 2 87 9
+GAS LISTING /tmp/ccWvKAgW.s 			page 8
+
+
+ 241 0044 23B0A700 		sd	a0,0(a5)
+  88:src/../h/list.hpp ****     }
+ 242              		.loc 2 88 9
+ 243 0048 23B4A400 		sd	a0,8(s1)
+ 244              	.L14:
+  92:src/../h/list.hpp **** 
+ 245              		.loc 2 92 1
+ 246 004c 83308101 		ld	ra,24(sp)
+ 247              		.cfi_remember_state
+ 248              		.cfi_restore 1
+ 249 0050 03340101 		ld	s0,16(sp)
+ 250              		.cfi_restore 8
+ 251              		.cfi_def_cfa 2, 32
+ 252 0054 83348100 		ld	s1,8(sp)
+ 253              		.cfi_restore 9
+ 254              	.LVL13:
+ 255 0058 03390100 		ld	s2,0(sp)
+ 256              		.cfi_restore 18
+ 257              	.LVL14:
+ 258 005c 13010102 		addi	sp,sp,32
+ 259              		.cfi_def_cfa_offset 0
+ 260 0060 67800000 		jr	ra
+ 261              	.LVL15:
+ 262              	.L15:
+ 263              		.cfi_restore_state
+  91:src/../h/list.hpp **** }
+ 264              		.loc 2 91 9
+ 265 0064 23B0A400 		sd	a0,0(s1)
+ 266 0068 23B4A400 		sd	a0,8(s1)
+  92:src/../h/list.hpp **** 
+ 267              		.loc 2 92 1
+ 268 006c 6FF01FFE 		j	.L14
+ 269              		.cfi_endproc
+ 270              	.LFE59:
+ 272              		.text
+ 273              		.align	2
+ 274              		.globl	_ZN9Scheduler3putEP7_thread
+ 276              	_ZN9Scheduler3putEP7_thread:
+ 277              	.LFB54:
+  17:src/scheduler.cpp ****     readyThreadQueue.push_back(ccb);
+ 278              		.loc 1 17 1 is_stmt 1
+ 279              		.cfi_startproc
+ 280              	.LVL16:
+ 281 009c 130101FE 		addi	sp,sp,-32
+ 282              		.cfi_def_cfa_offset 32
+ 283 00a0 233C1100 		sd	ra,24(sp)
+ 284 00a4 23388100 		sd	s0,16(sp)
+ 285 00a8 23349100 		sd	s1,8(sp)
+ 286              		.cfi_offset 1, -8
+ 287              		.cfi_offset 8, -16
+ 288              		.cfi_offset 9, -24
+ 289 00ac 13040102 		addi	s0,sp,32
+ 290              		.cfi_def_cfa 8, 0
+ 291 00b0 93050500 		mv	a1,a0
+  18:src/scheduler.cpp ****     count++;
+ 292              		.loc 1 18 5
+  18:src/scheduler.cpp ****     count++;
+GAS LISTING /tmp/ccWvKAgW.s 			page 9
+
+
+ 293              		.loc 1 18 31 is_stmt 0
+ 294 00b4 97040000 		lla	s1,.LANCHOR0
+ 294      93840400 
+ 295 00bc 17050000 		lla	a0,.LANCHOR0+16
+ 295      13050500 
+ 296              	.LVL17:
+ 297 00c4 97000000 		call	_ZN7DequeueI7_threadE9push_backEPS0_
+ 297      E7800000 
+ 298              	.LVL18:
+  19:src/scheduler.cpp **** }
+ 299              		.loc 1 19 5 is_stmt 1
+  19:src/scheduler.cpp **** }
+ 300              		.loc 1 19 10 is_stmt 0
+ 301 00cc 83A7C400 		lw	a5,12(s1)
+ 302 00d0 9B871700 		addiw	a5,a5,1
+ 303 00d4 23A6F400 		sw	a5,12(s1)
+  20:src/scheduler.cpp **** 
+ 304              		.loc 1 20 1
+ 305 00d8 83308101 		ld	ra,24(sp)
+ 306              		.cfi_restore 1
+ 307 00dc 03340101 		ld	s0,16(sp)
+ 308              		.cfi_restore 8
+ 309              		.cfi_def_cfa 2, 32
+ 310 00e0 83348100 		ld	s1,8(sp)
+ 311              		.cfi_restore 9
+ 312 00e4 13010102 		addi	sp,sp,32
+ 313              		.cfi_def_cfa_offset 0
+ 314 00e8 67800000 		jr	ra
+ 315              		.cfi_endproc
+ 316              	.LFE54:
+ 318              		.section	.text._ZNK7DequeueI7_threadE5frontEv,"axG",@progbits,_ZNK7DequeueI7_threadE5frontEv,comda
+ 319              		.align	2
+ 320              		.weak	_ZNK7DequeueI7_threadE5frontEv
+ 322              	_ZNK7DequeueI7_threadE5frontEv:
+ 323              	.LFB60:
+ 107:src/../h/list.hpp **** 
+ 108:src/../h/list.hpp **** template<typename T>
+ 109:src/../h/list.hpp **** T* Dequeue<T>::front() const
+ 324              		.loc 2 109 4 is_stmt 1
+ 325              		.cfi_startproc
+ 326              	.LVL19:
+ 327 0000 130101FF 		addi	sp,sp,-16
+ 328              		.cfi_def_cfa_offset 16
+ 329 0004 23348100 		sd	s0,8(sp)
+ 330              		.cfi_offset 8, -8
+ 331 0008 13040101 		addi	s0,sp,16
+ 332              		.cfi_def_cfa 8, 0
+ 110:src/../h/list.hpp **** {
+ 111:src/../h/list.hpp ****     if (this->head == nullptr)
+ 333              		.loc 2 111 15 is_stmt 0
+ 334 000c 03350500 		ld	a0,0(a0)
+ 335              	.LVL20:
+ 336              		.loc 2 111 5
+ 337 0010 63040500 		beqz	a0,.L20
+ 112:src/../h/list.hpp ****         return nullptr;
+ 113:src/../h/list.hpp ****     else
+ 114:src/../h/list.hpp ****         return this->head->data;
+GAS LISTING /tmp/ccWvKAgW.s 			page 10
+
+
+ 338              		.loc 2 114 28
+ 339 0014 03358500 		ld	a0,8(a0)
+ 340              	.L20:
+ 115:src/../h/list.hpp **** }
+ 341              		.loc 2 115 1
+ 342 0018 03348100 		ld	s0,8(sp)
+ 343              		.cfi_restore 8
+ 344              		.cfi_def_cfa 2, 16
+ 345 001c 13010101 		addi	sp,sp,16
+ 346              		.cfi_def_cfa_offset 0
+ 347 0020 67800000 		jr	ra
+ 348              		.cfi_endproc
+ 349              	.LFE60:
+ 351              		.text
+ 352              		.align	2
+ 353              		.globl	_ZN9Scheduler7isEmptyEv
+ 355              	_ZN9Scheduler7isEmptyEv:
+ 356              	.LFB56:
+  27:src/scheduler.cpp ****     return readyThreadQueue.front()==nullptr;
+ 357              		.loc 1 27 27 is_stmt 1
+ 358              		.cfi_startproc
+ 359 00ec 130101FF 		addi	sp,sp,-16
+ 360              		.cfi_def_cfa_offset 16
+ 361 00f0 23341100 		sd	ra,8(sp)
+ 362 00f4 23308100 		sd	s0,0(sp)
+ 363              		.cfi_offset 1, -8
+ 364              		.cfi_offset 8, -16
+ 365 00f8 13040101 		addi	s0,sp,16
+ 366              		.cfi_def_cfa 8, 0
+  28:src/scheduler.cpp **** }
+ 367              		.loc 1 28 5
+  28:src/scheduler.cpp **** }
+ 368              		.loc 1 28 34 is_stmt 0
+ 369 00fc 17050000 		lla	a0,.LANCHOR0+16
+ 369      13050500 
+ 370 0104 97000000 		call	_ZNK7DequeueI7_threadE5frontEv
+ 370      E7800000 
+ 371              	.LVL21:
+  29:src/scheduler.cpp **** 
+ 372              		.loc 1 29 1
+ 373 010c 13351500 		seqz	a0,a0
+ 374 0110 83308100 		ld	ra,8(sp)
+ 375              		.cfi_restore 1
+ 376 0114 03340100 		ld	s0,0(sp)
+ 377              		.cfi_restore 8
+ 378              		.cfi_def_cfa 2, 16
+ 379 0118 13010101 		addi	sp,sp,16
+ 380              		.cfi_def_cfa_offset 0
+ 381 011c 67800000 		jr	ra
+ 382              		.cfi_endproc
+ 383              	.LFE56:
+ 385              		.globl	_ZN9Scheduler5countE
+ 386              		.globl	_ZN9Scheduler16readyThreadQueueE
+ 387              		.bss
+ 388              		.align	3
+ 389              		.set	.LANCHOR0,. + 0
+ 392              	_ZGVZN9Scheduler11getInstanceEvE1s:
+GAS LISTING /tmp/ccWvKAgW.s 			page 11
+
+
+ 393 0000 00000000 		.zero	8
+ 393      00000000 
+ 396              	_ZZN9Scheduler11getInstanceEvE1s:
+ 397 0008 00       		.zero	1
+ 398 0009 000000   		.zero	3
+ 401              	_ZN9Scheduler5countE:
+ 402 000c 00000000 		.zero	4
+ 405              	_ZN9Scheduler16readyThreadQueueE:
+ 406 0010 00000000 		.zero	16
+ 406      00000000 
+ 406      00000000 
+ 406      00000000 
+ 407              		.text
+ 408              	.Letext0:
+ 409              		.file 3 "src/../h/../lib/hw.h"
+ 410              		.file 4 "src/../h/MemoryAllocator.hpp"
+ 411              		.file 5 "src/../h/_thread.hpp"
+ 412              		.file 6 "src/../h/scheduler.hpp"
+ 413              		.file 7 "src/../h/syscall_c.hpp"
+ 3604              		.align	3
+ 3607              	DW.ref.__gxx_personality_v0:
+ 3608 0000 00000000 		.dword	__gxx_personality_v0
+ 3608      00000000 
+ 3609              		.ident	"GCC: (Ubuntu 9.3.0-17ubuntu1~20.04) 9.3.0"
+ 3610              		.section	.note.GNU-stack,"",@progbits
+GAS LISTING /tmp/ccWvKAgW.s 			page 12
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 scheduler.cpp
+     /tmp/ccWvKAgW.s:9      .text:0000000000000000 _ZN9Scheduler11getInstanceEv
+     /tmp/ccWvKAgW.s:13     .text:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:14     .text:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:15     .text:0000000000000004 .L0 
+     /tmp/ccWvKAgW.s:17     .text:0000000000000008 .L0 
+     /tmp/ccWvKAgW.s:19     .text:000000000000000c .L0 
+     /tmp/ccWvKAgW.s:21     .text:000000000000000c .L0 
+     /tmp/ccWvKAgW.s:22     .text:000000000000000c .L0 
+     /tmp/ccWvKAgW.s:25     .text:0000000000000018 .L0 
+     /tmp/ccWvKAgW.s:29     .text:0000000000000024 .L0 
+     /tmp/ccWvKAgW.s:30     .text:0000000000000024 .L0 
+     /tmp/ccWvKAgW.s:32     .text:0000000000000030 .L0 
+     /tmp/ccWvKAgW.s:33     .text:0000000000000030 .L0 
+     /tmp/ccWvKAgW.s:35     .text:0000000000000034 .L0 
+     /tmp/ccWvKAgW.s:37     .text:0000000000000038 .L0 
+     /tmp/ccWvKAgW.s:43     .text:0000000000000038 _ZN9Scheduler13numOfElementsEv
+     /tmp/ccWvKAgW.s:46     .text:0000000000000038 .L0 
+     /tmp/ccWvKAgW.s:47     .text:0000000000000038 .L0 
+     /tmp/ccWvKAgW.s:48     .text:000000000000003c .L0 
+     /tmp/ccWvKAgW.s:50     .text:0000000000000040 .L0 
+     /tmp/ccWvKAgW.s:52     .text:0000000000000044 .L0 
+     /tmp/ccWvKAgW.s:54     .text:0000000000000044 .L0 
+     /tmp/ccWvKAgW.s:55     .text:0000000000000044 .L0 
+     /tmp/ccWvKAgW.s:57     .text:0000000000000050 .L0 
+     /tmp/ccWvKAgW.s:58     .text:0000000000000050 .L0 
+     /tmp/ccWvKAgW.s:60     .text:0000000000000054 .L0 
+     /tmp/ccWvKAgW.s:62     .text:0000000000000058 .L0 
+     /tmp/ccWvKAgW.s:69     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000000 _ZN7DequeueI7_threadE9pop_frontEv
+     /tmp/ccWvKAgW.s:73     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:3607   .data.rel.local.DW.ref.__gxx_personality_v0:0000000000000000 DW.ref.__gxx_personality_v0
+     /tmp/ccWvKAgW.s:77     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:78     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000004 .L0 
+     /tmp/ccWvKAgW.s:83     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:84     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:85     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:86     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:88     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000018 .L0 
+     /tmp/ccWvKAgW.s:90     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000018 .L0 
+     /tmp/ccWvKAgW.s:92     .text._ZN7DequeueI7_threadE9pop_frontEv:000000000000001c .L0 
+     /tmp/ccWvKAgW.s:95     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000020 .L0 
+     /tmp/ccWvKAgW.s:97     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000024 .L0 
+     /tmp/ccWvKAgW.s:99     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000028 .L0 
+     /tmp/ccWvKAgW.s:102    .text._ZN7DequeueI7_threadE9pop_frontEv:000000000000002c .L0 
+     /tmp/ccWvKAgW.s:107    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000030 .L0 
+     /tmp/ccWvKAgW.s:110    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000038 .L0 
+     /tmp/ccWvKAgW.s:117    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000044 .L0 
+     /tmp/ccWvKAgW.s:119    .text._ZN7DequeueI7_threadE9pop_frontEv:000000000000004c .L0 
+     /tmp/ccWvKAgW.s:120    .text._ZN7DequeueI7_threadE9pop_frontEv:000000000000004c .L0 
+     /tmp/ccWvKAgW.s:122    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000050 .L0 
+     /tmp/ccWvKAgW.s:123    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000050 .L0 
+     /tmp/ccWvKAgW.s:125    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000054 .L0 
+     /tmp/ccWvKAgW.s:127    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000058 .L0 
+     /tmp/ccWvKAgW.s:129    .text._ZN7DequeueI7_threadE9pop_frontEv:000000000000005c .L0 
+     /tmp/ccWvKAgW.s:133    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000060 .L0 
+     /tmp/ccWvKAgW.s:135    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000060 .L0 
+GAS LISTING /tmp/ccWvKAgW.s 			page 13
+
+
+     /tmp/ccWvKAgW.s:140    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000068 .L0 
+     /tmp/ccWvKAgW.s:142    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000070 .L0 
+     /tmp/ccWvKAgW.s:157    .text:0000000000000058 _ZN9Scheduler3getEv
+     /tmp/ccWvKAgW.s:160    .text:0000000000000058 .L0 
+     /tmp/ccWvKAgW.s:161    .text:0000000000000058 .L0 
+     /tmp/ccWvKAgW.s:162    .text:000000000000005c .L0 
+     /tmp/ccWvKAgW.s:165    .text:0000000000000064 .L0 
+     /tmp/ccWvKAgW.s:166    .text:0000000000000064 .L0 
+     /tmp/ccWvKAgW.s:168    .text:0000000000000068 .L0 
+     /tmp/ccWvKAgW.s:170    .text:0000000000000068 .L0 
+     /tmp/ccWvKAgW.s:171    .text:0000000000000068 .L0 
+     /tmp/ccWvKAgW.s:176    .text:000000000000007c .L0 
+     /tmp/ccWvKAgW.s:177    .text:000000000000007c .L0 
+     /tmp/ccWvKAgW.s:181    .text:000000000000008c .L0 
+     /tmp/ccWvKAgW.s:182    .text:0000000000000090 .L0 
+     /tmp/ccWvKAgW.s:184    .text:0000000000000094 .L0 
+     /tmp/ccWvKAgW.s:185    .text:0000000000000094 .L0 
+     /tmp/ccWvKAgW.s:187    .text:0000000000000098 .L0 
+     /tmp/ccWvKAgW.s:189    .text:000000000000009c .L0 
+     /tmp/ccWvKAgW.s:196    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000000 _ZN7DequeueI7_threadE9push_backEPS0_
+     /tmp/ccWvKAgW.s:199    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:201    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:202    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000004 .L0 
+     /tmp/ccWvKAgW.s:207    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:208    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:209    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:210    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:212    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000018 .L0 
+     /tmp/ccWvKAgW.s:219    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000020 .L0 
+     /tmp/ccWvKAgW.s:222    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000028 .L0 
+     /tmp/ccWvKAgW.s:230    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000034 .L0 
+     /tmp/ccWvKAgW.s:232    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000038 .L0 
+     /tmp/ccWvKAgW.s:237    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000003c .L0 
+     /tmp/ccWvKAgW.s:239    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000040 .L0 
+     /tmp/ccWvKAgW.s:241    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000044 .L0 
+     /tmp/ccWvKAgW.s:243    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000048 .L0 
+     /tmp/ccWvKAgW.s:246    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000004c .L0 
+     /tmp/ccWvKAgW.s:247    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000050 .L0 
+     /tmp/ccWvKAgW.s:248    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000050 .L0 
+     /tmp/ccWvKAgW.s:250    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000054 .L0 
+     /tmp/ccWvKAgW.s:251    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000054 .L0 
+     /tmp/ccWvKAgW.s:253    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000058 .L0 
+     /tmp/ccWvKAgW.s:256    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000005c .L0 
+     /tmp/ccWvKAgW.s:259    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000060 .L0 
+     /tmp/ccWvKAgW.s:263    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000064 .L0 
+     /tmp/ccWvKAgW.s:265    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000064 .L0 
+     /tmp/ccWvKAgW.s:268    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000006c .L0 
+     /tmp/ccWvKAgW.s:269    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000070 .L0 
+     /tmp/ccWvKAgW.s:276    .text:000000000000009c _ZN9Scheduler3putEP7_thread
+     /tmp/ccWvKAgW.s:279    .text:000000000000009c .L0 
+     /tmp/ccWvKAgW.s:281    .text:000000000000009c .L0 
+     /tmp/ccWvKAgW.s:282    .text:00000000000000a0 .L0 
+     /tmp/ccWvKAgW.s:286    .text:00000000000000ac .L0 
+     /tmp/ccWvKAgW.s:287    .text:00000000000000ac .L0 
+     /tmp/ccWvKAgW.s:288    .text:00000000000000ac .L0 
+     /tmp/ccWvKAgW.s:290    .text:00000000000000b0 .L0 
+     /tmp/ccWvKAgW.s:293    .text:00000000000000b4 .L0 
+GAS LISTING /tmp/ccWvKAgW.s 			page 14
+
+
+     /tmp/ccWvKAgW.s:294    .text:00000000000000b4 .L0 
+     /tmp/ccWvKAgW.s:300    .text:00000000000000cc .L0 
+     /tmp/ccWvKAgW.s:301    .text:00000000000000cc .L0 
+     /tmp/ccWvKAgW.s:305    .text:00000000000000d8 .L0 
+     /tmp/ccWvKAgW.s:306    .text:00000000000000dc .L0 
+     /tmp/ccWvKAgW.s:308    .text:00000000000000e0 .L0 
+     /tmp/ccWvKAgW.s:309    .text:00000000000000e0 .L0 
+     /tmp/ccWvKAgW.s:311    .text:00000000000000e4 .L0 
+     /tmp/ccWvKAgW.s:313    .text:00000000000000e8 .L0 
+     /tmp/ccWvKAgW.s:315    .text:00000000000000ec .L0 
+     /tmp/ccWvKAgW.s:322    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000000 _ZNK7DequeueI7_threadE5frontEv
+     /tmp/ccWvKAgW.s:325    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:327    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000000 .L0 
+     /tmp/ccWvKAgW.s:328    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000004 .L0 
+     /tmp/ccWvKAgW.s:330    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000008 .L0 
+     /tmp/ccWvKAgW.s:332    .text._ZNK7DequeueI7_threadE5frontEv:000000000000000c .L0 
+     /tmp/ccWvKAgW.s:334    .text._ZNK7DequeueI7_threadE5frontEv:000000000000000c .L0 
+     /tmp/ccWvKAgW.s:337    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000010 .L0 
+     /tmp/ccWvKAgW.s:339    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000014 .L0 
+     /tmp/ccWvKAgW.s:342    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000018 .L0 
+     /tmp/ccWvKAgW.s:343    .text._ZNK7DequeueI7_threadE5frontEv:000000000000001c .L0 
+     /tmp/ccWvKAgW.s:344    .text._ZNK7DequeueI7_threadE5frontEv:000000000000001c .L0 
+     /tmp/ccWvKAgW.s:346    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000020 .L0 
+     /tmp/ccWvKAgW.s:348    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000024 .L0 
+     /tmp/ccWvKAgW.s:355    .text:00000000000000ec _ZN9Scheduler7isEmptyEv
+     /tmp/ccWvKAgW.s:358    .text:00000000000000ec .L0 
+     /tmp/ccWvKAgW.s:359    .text:00000000000000ec .L0 
+     /tmp/ccWvKAgW.s:360    .text:00000000000000f0 .L0 
+     /tmp/ccWvKAgW.s:363    .text:00000000000000f8 .L0 
+     /tmp/ccWvKAgW.s:364    .text:00000000000000f8 .L0 
+     /tmp/ccWvKAgW.s:366    .text:00000000000000fc .L0 
+     /tmp/ccWvKAgW.s:368    .text:00000000000000fc .L0 
+     /tmp/ccWvKAgW.s:369    .text:00000000000000fc .L0 
+     /tmp/ccWvKAgW.s:373    .text:000000000000010c .L0 
+     /tmp/ccWvKAgW.s:375    .text:0000000000000114 .L0 
+     /tmp/ccWvKAgW.s:377    .text:0000000000000118 .L0 
+     /tmp/ccWvKAgW.s:378    .text:0000000000000118 .L0 
+     /tmp/ccWvKAgW.s:380    .text:000000000000011c .L0 
+     /tmp/ccWvKAgW.s:382    .text:0000000000000120 .L0 
+     /tmp/ccWvKAgW.s:401    .bss:000000000000000c _ZN9Scheduler5countE
+     /tmp/ccWvKAgW.s:405    .bss:0000000000000010 _ZN9Scheduler16readyThreadQueueE
+     /tmp/ccWvKAgW.s:389    .bss:0000000000000000 .LANCHOR0
+     /tmp/ccWvKAgW.s:392    .bss:0000000000000000 _ZGVZN9Scheduler11getInstanceEvE1s
+     /tmp/ccWvKAgW.s:396    .bss:0000000000000008 _ZZN9Scheduler11getInstanceEvE1s
+     /tmp/ccWvKAgW.s:414    .text:0000000000000120 .L0 
+     /tmp/ccWvKAgW.s:153    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000070 .L0 
+     /tmp/ccWvKAgW.s:272    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000070 .L0 
+     /tmp/ccWvKAgW.s:351    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000024 .L0 
+     /tmp/ccWvKAgW.s:22     .text:000000000000000c .L0 
+     /tmp/ccWvKAgW.s:26     .text:000000000000001c .L0 
+     /tmp/ccWvKAgW.s:30     .text:0000000000000024 .L0 
+     /tmp/ccWvKAgW.s:55     .text:0000000000000044 .L0 
+     /tmp/ccWvKAgW.s:171    .text:0000000000000068 .L0 
+     /tmp/ccWvKAgW.s:177    .text:000000000000007c .L0 
+     /tmp/ccWvKAgW.s:294    .text:00000000000000b4 .L0 
+     /tmp/ccWvKAgW.s:295    .text:00000000000000bc .L0 
+     /tmp/ccWvKAgW.s:369    .text:00000000000000fc .L0 
+GAS LISTING /tmp/ccWvKAgW.s 			page 15
+
+
+     /tmp/ccWvKAgW.s:27     .text:0000000000000024 .L2
+     /tmp/ccWvKAgW.s:138    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000068 .L9
+     /tmp/ccWvKAgW.s:132    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000060 .L11
+     /tmp/ccWvKAgW.s:100    .text._ZN7DequeueI7_threadE9pop_frontEv:000000000000002c .L8
+     /tmp/ccWvKAgW.s:113    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000044 .L6
+     /tmp/ccWvKAgW.s:262    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000064 .L15
+     /tmp/ccWvKAgW.s:244    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000004c .L14
+     /tmp/ccWvKAgW.s:340    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000018 .L20
+     /tmp/ccWvKAgW.s:1832   .debug_abbrev:0000000000000000 .Ldebug_abbrev0
+     /tmp/ccWvKAgW.s:3541   .debug_str:000000000000084a .LASF138
+     /tmp/ccWvKAgW.s:3493   .debug_str:00000000000006b3 .LASF139
+     /tmp/ccWvKAgW.s:3415   .debug_str:00000000000003c9 .LASF140
+     /tmp/ccWvKAgW.s:3289   .debug_ranges:0000000000000000 .Ldebug_ranges0
+     /tmp/ccWvKAgW.s:3301   .debug_line:0000000000000000 .Ldebug_line0
+     /tmp/ccWvKAgW.s:3409   .debug_str:000000000000039c .LASF0
+     /tmp/ccWvKAgW.s:3439   .debug_str:00000000000004b3 .LASF1
+     /tmp/ccWvKAgW.s:3509   .debug_str:0000000000000724 .LASF2
+     /tmp/ccWvKAgW.s:3519   .debug_str:0000000000000775 .LASF4
+     /tmp/ccWvKAgW.s:3417   .debug_str:00000000000003ee .LASF3
+     /tmp/ccWvKAgW.s:3315   .debug_str:0000000000000062 .LASF5
+     /tmp/ccWvKAgW.s:3487   .debug_str:000000000000068b .LASF6
+     /tmp/ccWvKAgW.s:3429   .debug_str:0000000000000478 .LASF7
+     /tmp/ccWvKAgW.s:3401   .debug_str:000000000000035e .LASF8
+     /tmp/ccWvKAgW.s:3405   .debug_str:0000000000000388 .LASF9
+     /tmp/ccWvKAgW.s:3345   .debug_str:000000000000015e .LASF10
+     /tmp/ccWvKAgW.s:3393   .debug_str:0000000000000304 .LASF11
+     /tmp/ccWvKAgW.s:3357   .debug_str:00000000000001be .LASF12
+     /tmp/ccWvKAgW.s:3343   .debug_str:000000000000014e .LASF13
+     /tmp/ccWvKAgW.s:3545   .debug_str:0000000000000928 .LASF14
+     /tmp/ccWvKAgW.s:3381   .debug_str:0000000000000283 .LASF15
+     /tmp/ccWvKAgW.s:3537   .debug_str:0000000000000826 .LASF16
+     /tmp/ccWvKAgW.s:3483   .debug_str:0000000000000650 .LASF19
+     /tmp/ccWvKAgW.s:3591   .debug_str:0000000000000aa8 .LASF38
+     /tmp/ccWvKAgW.s:3437   .debug_str:00000000000004ae .LASF17
+     /tmp/ccWvKAgW.s:3347   .debug_str:000000000000016d .LASF18
+     /tmp/ccWvKAgW.s:3419   .debug_str:0000000000000400 .LASF21
+     /tmp/ccWvKAgW.s:3513   .debug_str:0000000000000751 .LASF100
+     /tmp/ccWvKAgW.s:3575   .debug_str:0000000000000a2f .LASF121
+     /tmp/ccWvKAgW.s:3583   .debug_str:0000000000000a6c .LASF48
+     /tmp/ccWvKAgW.s:3467   .debug_str:00000000000005d7 .LASF50
+     /tmp/ccWvKAgW.s:3465   .debug_str:00000000000005cd .LASF20
+     /tmp/ccWvKAgW.s:3319   .debug_str:000000000000006e .LASF22
+     /tmp/ccWvKAgW.s:3553   .debug_str:0000000000000962 .LASF23
+     /tmp/ccWvKAgW.s:3389   .debug_str:00000000000002de .LASF24
+     /tmp/ccWvKAgW.s:3411   .debug_str:00000000000003a9 .LASF25
+     /tmp/ccWvKAgW.s:3355   .debug_str:000000000000019a .LASF26
+     /tmp/ccWvKAgW.s:3325   .debug_str:00000000000000ac .LASF67
+     /tmp/ccWvKAgW.s:3539   .debug_str:000000000000083c .LASF27
+     /tmp/ccWvKAgW.s:3589   .debug_str:0000000000000a9c .LASF28
+     /tmp/ccWvKAgW.s:3353   .debug_str:0000000000000191 .LASF29
+     /tmp/ccWvKAgW.s:3391   .debug_str:00000000000002ff .LASF30
+     /tmp/ccWvKAgW.s:3327   .debug_str:00000000000000c5 .LASF31
+     /tmp/ccWvKAgW.s:3469   .debug_str:00000000000005fb .LASF141
+     /tmp/ccWvKAgW.s:3495   .debug_str:00000000000006c5 .LASF32
+     /tmp/ccWvKAgW.s:3337   .debug_str:0000000000000113 .LASF33
+     /tmp/ccWvKAgW.s:3531   .debug_str:00000000000007fa .LASF34
+     /tmp/ccWvKAgW.s:3351   .debug_str:0000000000000187 .LASF35
+GAS LISTING /tmp/ccWvKAgW.s 			page 16
+
+
+     /tmp/ccWvKAgW.s:3455   .debug_str:000000000000055c .LASF36
+     /tmp/ccWvKAgW.s:3331   .debug_str:00000000000000d4 .LASF37
+     /tmp/ccWvKAgW.s:3471   .debug_str:0000000000000607 .LASF39
+     /tmp/ccWvKAgW.s:3581   .debug_str:0000000000000a64 .LASF40
+     /tmp/ccWvKAgW.s:3561   .debug_str:00000000000009c1 .LASF41
+     /tmp/ccWvKAgW.s:3555   .debug_str:000000000000096b .LASF42
+     /tmp/ccWvKAgW.s:3525   .debug_str:00000000000007ac .LASF43
+     /tmp/ccWvKAgW.s:3549   .debug_str:0000000000000945 .LASF44
+     /tmp/ccWvKAgW.s:3431   .debug_str:000000000000048b .LASF46
+     /tmp/ccWvKAgW.s:3577   .debug_str:0000000000000a4b .LASF45
+     /tmp/ccWvKAgW.s:3485   .debug_str:0000000000000660 .LASF47
+     /tmp/ccWvKAgW.s:3317   .debug_str:0000000000000069 .LASF142
+     /tmp/ccWvKAgW.s:3445   .debug_str:00000000000004e9 .LASF49
+     /tmp/ccWvKAgW.s:3457   .debug_str:0000000000000564 .LASF51
+     /tmp/ccWvKAgW.s:3365   .debug_str:00000000000001f1 .LASF54
+     /tmp/ccWvKAgW.s:3361   .debug_str:00000000000001d5 .LASF56
+     /tmp/ccWvKAgW.s:3441   .debug_str:00000000000004c6 .LASF52
+     /tmp/ccWvKAgW.s:3339   .debug_str:0000000000000119 .LASF53
+     /tmp/ccWvKAgW.s:3523   .debug_str:000000000000079b .LASF55
+     /tmp/ccWvKAgW.s:3571   .debug_str:0000000000000a09 .LASF57
+     /tmp/ccWvKAgW.s:3481   .debug_str:0000000000000644 .LASF58
+     /tmp/ccWvKAgW.s:3377   .debug_str:0000000000000245 .LASF59
+     /tmp/ccWvKAgW.s:3579   .debug_str:0000000000000a59 .LASF60
+     /tmp/ccWvKAgW.s:3477   .debug_str:0000000000000621 .LASF61
+     /tmp/ccWvKAgW.s:3593   .debug_str:0000000000000ab2 .LASF62
+     /tmp/ccWvKAgW.s:3505   .debug_str:0000000000000707 .LASF63
+     /tmp/ccWvKAgW.s:3333   .debug_str:00000000000000dd .LASF64
+     /tmp/ccWvKAgW.s:3497   .debug_str:00000000000006cd .LASF65
+     /tmp/ccWvKAgW.s:3311   .debug_str:000000000000003d .LASF66
+     /tmp/ccWvKAgW.s:3547   .debug_str:0000000000000934 .LASF68
+     /tmp/ccWvKAgW.s:3535   .debug_str:0000000000000813 .LASF69
+     /tmp/ccWvKAgW.s:3303   .debug_str:0000000000000000 .LASF70
+     /tmp/ccWvKAgW.s:3425   .debug_str:0000000000000441 .LASF71
+     /tmp/ccWvKAgW.s:3453   .debug_str:000000000000054d .LASF114
+     /tmp/ccWvKAgW.s:3559   .debug_str:000000000000098e .LASF115
+     /tmp/ccWvKAgW.s:3369   .debug_str:000000000000021f .LASF143
+     /tmp/ccWvKAgW.s:3527   .debug_str:00000000000007bd .LASF144
+     /tmp/ccWvKAgW.s:3595   .debug_str:0000000000000abf .LASF72
+     /tmp/ccWvKAgW.s:3397   .debug_str:0000000000000331 .LASF73
+     /tmp/ccWvKAgW.s:3565   .debug_str:00000000000009d4 .LASF74
+     /tmp/ccWvKAgW.s:3585   .debug_str:0000000000000a78 .LASF75
+     /tmp/ccWvKAgW.s:3443   .debug_str:00000000000004d3 .LASF76
+     /tmp/ccWvKAgW.s:3359   .debug_str:00000000000001ce .LASF77
+     /tmp/ccWvKAgW.s:3461   .debug_str:0000000000000599 .LASF78
+     /tmp/ccWvKAgW.s:3407   .debug_str:0000000000000396 .LASF79
+     /tmp/ccWvKAgW.s:3503   .debug_str:00000000000006f3 .LASF80
+     /tmp/ccWvKAgW.s:3489   .debug_str:000000000000069e .LASF81
+     /tmp/ccWvKAgW.s:3543   .debug_str:000000000000090e .LASF82
+     /tmp/ccWvKAgW.s:3507   .debug_str:0000000000000717 .LASF83
+     /tmp/ccWvKAgW.s:3587   .debug_str:0000000000000a80 .LASF84
+     /tmp/ccWvKAgW.s:3329   .debug_str:00000000000000cd .LASF85
+     /tmp/ccWvKAgW.s:3313   .debug_str:000000000000004d .LASF86
+     /tmp/ccWvKAgW.s:3387   .debug_str:00000000000002c9 .LASF96
+     /tmp/ccWvKAgW.s:3371   .debug_str:000000000000022e .LASF87
+     /tmp/ccWvKAgW.s:3433   .debug_str:000000000000049b .LASF88
+     /tmp/ccWvKAgW.s:3569   .debug_str:0000000000000a04 .LASF89
+     /tmp/ccWvKAgW.s:3385   .debug_str:00000000000002b9 .LASF90
+GAS LISTING /tmp/ccWvKAgW.s 			page 17
+
+
+     /tmp/ccWvKAgW.s:3421   .debug_str:000000000000041c .LASF91
+     /tmp/ccWvKAgW.s:3323   .debug_str:0000000000000099 .LASF92
+     /tmp/ccWvKAgW.s:3375   .debug_str:000000000000023c .LASF93
+     /tmp/ccWvKAgW.s:3501   .debug_str:00000000000006ee .LASF94
+     /tmp/ccWvKAgW.s:3399   .debug_str:0000000000000354 .LASF95
+     /tmp/ccWvKAgW.s:3533   .debug_str:0000000000000802 .LASF97
+     /tmp/ccWvKAgW.s:3597   .debug_str:0000000000000ad3 .LASF98
+     /tmp/ccWvKAgW.s:3349   .debug_str:0000000000000172 .LASF99
+     /tmp/ccWvKAgW.s:3517   .debug_str:0000000000000760 .LASF101
+     /tmp/ccWvKAgW.s:3305   .debug_str:0000000000000011 .LASF102
+     /tmp/ccWvKAgW.s:3551   .debug_str:000000000000094e .LASF145
+     /tmp/ccWvKAgW.s:3423   .debug_str:0000000000000425 .LASF146
+     /tmp/ccWvKAgW.s:3427   .debug_str:000000000000045b .LASF103
+     /tmp/ccWvKAgW.s:3373   .debug_str:0000000000000234 .LASF104
+     /tmp/ccWvKAgW.s:3341   .debug_str:0000000000000136 .LASF105
+     /tmp/ccWvKAgW.s:3563   .debug_str:00000000000009c6 .LASF106
+     /tmp/ccWvKAgW.s:3529   .debug_str:00000000000007db .LASF107
+     /tmp/ccWvKAgW.s:3499   .debug_str:00000000000006dd .LASF108
+     /tmp/ccWvKAgW.s:3363   .debug_str:00000000000001ec .LASF110
+     /tmp/ccWvKAgW.s:3435   .debug_str:00000000000004a9 .LASF109
+     /tmp/ccWvKAgW.s:3567   .debug_str:00000000000009de .LASF111
+     /tmp/ccWvKAgW.s:3521   .debug_str:000000000000077c .LASF112
+     /tmp/ccWvKAgW.s:3511   .debug_str:0000000000000732 .LASF113
+     /tmp/ccWvKAgW.s:3383   .debug_str:0000000000000299 .LASF116
+     /tmp/ccWvKAgW.s:3451   .debug_str:000000000000052d .LASF147
+     /tmp/ccWvKAgW.s:3475   .debug_str:000000000000061c .LASF117
+     /tmp/ccWvKAgW.s:3473   .debug_str:0000000000000614 .LASF118
+     /tmp/ccWvKAgW.s:3403   .debug_str:000000000000036e .LASF119
+     /tmp/ccWvKAgW.s:3395   .debug_str:0000000000000313 .LASF120
+     /tmp/ccWvKAgW.s:3449   .debug_str:000000000000050f .LASF122
+     /tmp/ccWvKAgW.s:3321   .debug_str:000000000000008f .LASF123
+     /tmp/ccWvKAgW.s:3367   .debug_str:00000000000001fa .LASF124
+     /tmp/ccWvKAgW.s:3491   .debug_str:00000000000006a9 .LASF125
+     /tmp/ccWvKAgW.s:3379   .debug_str:0000000000000261 .LASF126
+     /tmp/ccWvKAgW.s:3573   .debug_str:0000000000000a29 .LASF127
+     /tmp/ccWvKAgW.s:3463   .debug_str:00000000000005ae .LASF128
+     /tmp/ccWvKAgW.s:3447   .debug_str:00000000000004f5 .LASF129
+     /tmp/ccWvKAgW.s:3459   .debug_str:000000000000057f .LASF130
+     /tmp/ccWvKAgW.s:3557   .debug_str:0000000000000973 .LASF131
+     /tmp/ccWvKAgW.s:3599   .debug_str:0000000000000ae5 .LASF132
+     /tmp/ccWvKAgW.s:3307   .debug_str:0000000000000017 .LASF133
+     /tmp/ccWvKAgW.s:3413   .debug_str:00000000000003b4 .LASF134
+     /tmp/ccWvKAgW.s:3309   .debug_str:0000000000000038 .LASF135
+     /tmp/ccWvKAgW.s:3335   .debug_str:00000000000000ed .LASF148
+     /tmp/ccWvKAgW.s:323    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000000 .LFB60
+     /tmp/ccWvKAgW.s:349    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000024 .LFE60
+     /tmp/ccWvKAgW.s:3121   .debug_loc:0000000000000000 .LLST11
+     /tmp/ccWvKAgW.s:197    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000000 .LFB59
+     /tmp/ccWvKAgW.s:270    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000070 .LFE59
+     /tmp/ccWvKAgW.s:3135   .debug_loc:0000000000000039 .LLST4
+     /tmp/ccWvKAgW.s:3479   .debug_str:000000000000063c .LASF137
+     /tmp/ccWvKAgW.s:3157   .debug_loc:0000000000000098 .LLST5
+     /tmp/ccWvKAgW.s:3515   .debug_str:000000000000075b .LASF136
+     /tmp/ccWvKAgW.s:216    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000020 .LBB11
+     /tmp/ccWvKAgW.s:226    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000034 .LBE11
+     /tmp/ccWvKAgW.s:3179   .debug_loc:00000000000000f7 .LLST6
+     /tmp/ccWvKAgW.s:220    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000028 .LVL10
+GAS LISTING /tmp/ccWvKAgW.s 			page 18
+
+
+     /tmp/ccWvKAgW.s:224    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000034 .LVL11
+     /tmp/ccWvKAgW.s:227    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000034 .LBB13
+     /tmp/ccWvKAgW.s:235    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000003c .LBE13
+     /tmp/ccWvKAgW.s:3187   .debug_loc:000000000000011b .LLST7
+     /tmp/ccWvKAgW.s:3195   .debug_loc:000000000000013f .LLST8
+     /tmp/ccWvKAgW.s:3202   .debug_loc:0000000000000162 .LLST9
+     /tmp/ccWvKAgW.s:70     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000000 .LFB58
+     /tmp/ccWvKAgW.s:143    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000070 .LFE58
+     /tmp/ccWvKAgW.s:3209   .debug_loc:0000000000000185 .LLST0
+     /tmp/ccWvKAgW.s:3227   .debug_loc:00000000000001d1 .LLST1
+     /tmp/ccWvKAgW.s:3238   .debug_loc:0000000000000207 .LLST2
+     /tmp/ccWvKAgW.s:104    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000030 .LBB9
+     /tmp/ccWvKAgW.s:115    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000044 .LBE9
+     /tmp/ccWvKAgW.s:3245   .debug_loc:000000000000022a .LLST3
+     /tmp/ccWvKAgW.s:108    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000038 .LVL3
+     /tmp/ccWvKAgW.s:112    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000044 .LVL4
+     /tmp/ccWvKAgW.s:44     .text:0000000000000038 .LFB57
+     /tmp/ccWvKAgW.s:63     .text:0000000000000058 .LFE57
+     /tmp/ccWvKAgW.s:356    .text:00000000000000ec .LFB56
+     /tmp/ccWvKAgW.s:383    .text:0000000000000120 .LFE56
+     /tmp/ccWvKAgW.s:371    .text:000000000000010c .LVL21
+     /tmp/ccWvKAgW.s:10     .text:0000000000000000 .LFB55
+     /tmp/ccWvKAgW.s:38     .text:0000000000000038 .LFE55
+     /tmp/ccWvKAgW.s:277    .text:000000000000009c .LFB54
+     /tmp/ccWvKAgW.s:316    .text:00000000000000ec .LFE54
+     /tmp/ccWvKAgW.s:3252   .debug_loc:000000000000024d .LLST10
+     /tmp/ccWvKAgW.s:298    .text:00000000000000cc .LVL18
+     /tmp/ccWvKAgW.s:158    .text:0000000000000058 .LFB53
+     /tmp/ccWvKAgW.s:190    .text:000000000000009c .LFE53
+     /tmp/ccWvKAgW.s:179    .text:000000000000008c .LVL7
+     /tmp/ccWvKAgW.s:326    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000000 .LVL19
+     /tmp/ccWvKAgW.s:335    .text._ZNK7DequeueI7_threadE5frontEv:0000000000000010 .LVL20
+     /tmp/ccWvKAgW.s:200    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000000 .LVL8
+     /tmp/ccWvKAgW.s:254    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000058 .LVL13
+     /tmp/ccWvKAgW.s:261    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000064 .LVL15
+     /tmp/ccWvKAgW.s:257    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000005c .LVL14
+     /tmp/ccWvKAgW.s:215    .text._ZN7DequeueI7_threadE9push_backEPS0_:0000000000000020 .LVL9
+     /tmp/ccWvKAgW.s:233    .text._ZN7DequeueI7_threadE9push_backEPS0_:000000000000003c .LVL12
+     /tmp/ccWvKAgW.s:76     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000000 .LVL0
+     /tmp/ccWvKAgW.s:131    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000060 .LVL5
+     /tmp/ccWvKAgW.s:93     .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000020 .LVL1
+     /tmp/ccWvKAgW.s:137    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000068 .LVL6
+     /tmp/ccWvKAgW.s:103    .text._ZN7DequeueI7_threadE9pop_frontEv:0000000000000030 .LVL2
+     /tmp/ccWvKAgW.s:280    .text:000000000000009c .LVL16
+     /tmp/ccWvKAgW.s:296    .text:00000000000000c4 .LVL17
+     /tmp/ccWvKAgW.s:415    .debug_info:0000000000000000 .Ldebug_info0
+     /tmp/ccWvKAgW.s:5      .text:0000000000000000 .Ltext0
+     /tmp/ccWvKAgW.s:408    .text:0000000000000120 .Letext0
+     /tmp/ccWvKAgW.s:146    .gcc_except_table._ZN7DequeueI7_threadE9pop_frontEv:0000000000000000 .LLSDA58
+
+UNDEFINED SYMBOLS
+_ZN15MemoryAllocator11getInstanceEv
+_ZN15MemoryAllocator8mem_freeEPv
+__gxx_personality_v0
+_ZN15MemoryAllocator9mem_allocEm

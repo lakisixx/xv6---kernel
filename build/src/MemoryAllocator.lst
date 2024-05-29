@@ -1,0 +1,854 @@
+GAS LISTING /tmp/ccqTMVv9.s 			page 1
+
+
+   1              		.file	"MemoryAllocator.cpp"
+   2              		.option pic
+   3              		.option norelax
+   4              		.text
+   5              	.Ltext0:
+   6              		.align	2
+   7              		.globl	_ZN15MemoryAllocatorC2Ev
+   9              	_ZN15MemoryAllocatorC2Ev:
+  10              	.LFB2:
+  11              		.file 1 "src/MemoryAllocator.cpp"
+   1:src/MemoryAllocator.cpp **** //
+   2:src/MemoryAllocator.cpp **** // Created by os on 4/20/24.
+   3:src/MemoryAllocator.cpp **** //
+   4:src/MemoryAllocator.cpp **** 
+   5:src/MemoryAllocator.cpp **** #include "../h/MemoryAllocator.hpp"
+   6:src/MemoryAllocator.cpp **** 
+   7:src/MemoryAllocator.cpp **** MemoryAllocator::MemoryAllocator(){
+  12              		.loc 1 7 1
+  13              		.cfi_startproc
+  14              	.LVL0:
+  15 0000 130101FF 		addi	sp,sp,-16
+  16              		.cfi_def_cfa_offset 16
+  17 0004 23348100 		sd	s0,8(sp)
+  18              		.cfi_offset 8, -8
+  19 0008 13040101 		addi	s0,sp,16
+  20              		.cfi_def_cfa 8, 0
+  21              	.LBB2:
+   8:src/MemoryAllocator.cpp ****     start_address = (size_t) HEAP_START_ADDR;
+  22              		.loc 1 8 5
+  23              		.loc 1 8 19 is_stmt 0
+  24 000c 97070000 		la	a5,HEAP_START_ADDR
+  24      83B70700 
+  25 0014 03B70700 		ld	a4,0(a5)
+   9:src/MemoryAllocator.cpp ****     start_address = start_address-start_address%MEM_BLOCK_SIZE+MEM_BLOCK_SIZE;
+  26              		.loc 1 9 5 is_stmt 1
+  27              		.loc 1 9 34 is_stmt 0
+  28 0018 137707FC 		andi	a4,a4,-64
+  29              		.loc 1 9 63
+  30 001c 93060704 		addi	a3,a4,64
+  31              		.loc 1 9 19
+  32 0020 2330D500 		sd	a3,0(a0)
+  10:src/MemoryAllocator.cpp ****     end_address = (size_t) HEAP_END_ADDR;
+  33              		.loc 1 10 5 is_stmt 1
+  34              		.loc 1 10 17 is_stmt 0
+  35 0024 97070000 		la	a5,HEAP_END_ADDR
+  35      83B70700 
+  36 002c 83B70700 		ld	a5,0(a5)
+  37 0030 2334F500 		sd	a5,8(a0)
+  11:src/MemoryAllocator.cpp ****     free_mem =end_address-start_address;
+  38              		.loc 1 11 5 is_stmt 1
+  39              		.loc 1 11 26 is_stmt 0
+  40 0034 B387D740 		sub	a5,a5,a3
+  41              		.loc 1 11 14
+  42 0038 2338F500 		sd	a5,16(a0)
+  12:src/MemoryAllocator.cpp ****     head = (BlockList*) start_address;
+  43              		.loc 1 12 5 is_stmt 1
+  44              		.loc 1 12 10 is_stmt 0
+GAS LISTING /tmp/ccqTMVv9.s 			page 2
+
+
+  45 003c 233CD500 		sd	a3,24(a0)
+  13:src/MemoryAllocator.cpp ****     head->size = this->end_address - this->start_address - sizeof(BlockList);
+  46              		.loc 1 13 5 is_stmt 1
+  47              		.loc 1 13 58 is_stmt 0
+  48 0040 938707FF 		addi	a5,a5,-16
+  49              		.loc 1 13 16
+  50 0044 2330F704 		sd	a5,64(a4)
+  14:src/MemoryAllocator.cpp ****     head->next = nullptr;
+  51              		.loc 1 14 5 is_stmt 1
+  52 0048 83378501 		ld	a5,24(a0)
+  53              		.loc 1 14 16 is_stmt 0
+  54 004c 23B40700 		sd	zero,8(a5)
+  55              	.LBE2:
+  15:src/MemoryAllocator.cpp **** }
+  56              		.loc 1 15 1
+  57 0050 03348100 		ld	s0,8(sp)
+  58              		.cfi_restore 8
+  59              		.cfi_def_cfa 2, 16
+  60 0054 13010101 		addi	sp,sp,16
+  61              		.cfi_def_cfa_offset 0
+  62 0058 67800000 		jr	ra
+  63              		.cfi_endproc
+  64              	.LFE2:
+  66              		.globl	_ZN15MemoryAllocatorC1Ev
+  67              		.set	_ZN15MemoryAllocatorC1Ev,_ZN15MemoryAllocatorC2Ev
+  68              		.align	2
+  69              		.globl	_ZN15MemoryAllocator11getInstanceEv
+  71              	_ZN15MemoryAllocator11getInstanceEv:
+  72              	.LFB4:
+  16:src/MemoryAllocator.cpp **** 
+  17:src/MemoryAllocator.cpp **** MemoryAllocator &MemoryAllocator::getInstance() {
+  73              		.loc 1 17 49 is_stmt 1
+  74              		.cfi_startproc
+  18:src/MemoryAllocator.cpp ****     static MemoryAllocator instance;
+  75              		.loc 1 18 5
+  76              		.loc 1 18 28 is_stmt 0
+  77 005c 97070000 		lbu	a5,.LANCHOR0
+  77      83C70700 
+  78 0064 63880700 		beqz	a5,.L9
+  19:src/MemoryAllocator.cpp ****     return instance;
+  79              		.loc 1 19 5 is_stmt 1
+  20:src/MemoryAllocator.cpp **** }
+  80              		.loc 1 20 1 is_stmt 0
+  81 0068 17050000 		lla	a0,.LANCHOR0+8
+  81      13050500 
+  82 0070 67800000 		ret
+  83              	.L9:
+  17:src/MemoryAllocator.cpp ****     static MemoryAllocator instance;
+  84              		.loc 1 17 49 discriminator 1
+  85 0074 130101FF 		addi	sp,sp,-16
+  86              		.cfi_def_cfa_offset 16
+  87 0078 23341100 		sd	ra,8(sp)
+  88 007c 23308100 		sd	s0,0(sp)
+  89              		.cfi_offset 1, -8
+  90              		.cfi_offset 8, -16
+  91 0080 13040101 		addi	s0,sp,16
+  92              		.cfi_def_cfa 8, 0
+GAS LISTING /tmp/ccqTMVv9.s 			page 3
+
+
+  18:src/MemoryAllocator.cpp ****     return instance;
+  93              		.loc 1 18 28 discriminator 1
+  94 0084 17050000 		lla	a0,.LANCHOR0+8
+  94      13050500 
+  95 008c 97000000 		call	_ZN15MemoryAllocatorC1Ev
+  95      E7800000 
+  96              	.LVL1:
+  97 0094 93071000 		li	a5,1
+  98 0098 17070000 		sb	a5,.LANCHOR0,a4
+  98      2300F700 
+  19:src/MemoryAllocator.cpp **** }
+  99              		.loc 1 19 5 is_stmt 1 discriminator 1
+ 100              		.loc 1 20 1 is_stmt 0 discriminator 1
+ 101 00a0 17050000 		lla	a0,.LANCHOR0+8
+ 101      13050500 
+ 102 00a8 83308100 		ld	ra,8(sp)
+ 103              		.cfi_restore 1
+ 104 00ac 03340100 		ld	s0,0(sp)
+ 105              		.cfi_restore 8
+ 106              		.cfi_def_cfa 2, 16
+ 107 00b0 13010101 		addi	sp,sp,16
+ 108              		.cfi_def_cfa_offset 0
+ 109 00b4 67800000 		jr	ra
+ 110              		.cfi_endproc
+ 111              	.LFE4:
+ 113              		.align	2
+ 114              		.globl	_ZN15MemoryAllocator9mem_allocEm
+ 116              	_ZN15MemoryAllocator9mem_allocEm:
+ 117              	.LFB5:
+  21:src/MemoryAllocator.cpp **** 
+  22:src/MemoryAllocator.cpp **** void *MemoryAllocator::mem_alloc(size_t size) {
+ 118              		.loc 1 22 47 is_stmt 1
+ 119              		.cfi_startproc
+ 120              	.LVL2:
+ 121 00b8 130101FF 		addi	sp,sp,-16
+ 122              		.cfi_def_cfa_offset 16
+ 123 00bc 23348100 		sd	s0,8(sp)
+ 124              		.cfi_offset 8, -8
+ 125 00c0 13040101 		addi	s0,sp,16
+ 126              		.cfi_def_cfa 8, 0
+ 127 00c4 13060500 		mv	a2,a0
+  23:src/MemoryAllocator.cpp ****     if (!head || size <= 0) return nullptr;
+ 128              		.loc 1 23 5
+ 129              		.loc 1 23 10 is_stmt 0
+ 130 00c8 03358501 		ld	a0,24(a0)
+ 131              	.LVL3:
+ 132              		.loc 1 23 5
+ 133 00cc 63060506 		beqz	a0,.L10
+ 134              		.loc 1 23 15 discriminator 2
+ 135 00d0 638C0508 		beqz	a1,.L19
+  24:src/MemoryAllocator.cpp ****     size_t number_of_blocks = (size + MEM_BLOCK_SIZE - 1) / MEM_BLOCK_SIZE;
+ 136              		.loc 1 24 5 is_stmt 1
+ 137              		.loc 1 24 54 is_stmt 0
+ 138 00d4 9386F503 		addi	a3,a1,63
+ 139              	.LVL4:
+  25:src/MemoryAllocator.cpp ****     size_t rounded_number_of_bytes = number_of_blocks * MEM_BLOCK_SIZE;
+ 140              		.loc 1 25 5 is_stmt 1
+GAS LISTING /tmp/ccqTMVv9.s 			page 4
+
+
+ 141              		.loc 1 25 12 is_stmt 0
+ 142 00d8 93F606FC 		andi	a3,a3,-64
+ 143              	.LVL5:
+  26:src/MemoryAllocator.cpp ****     BlockList *current = head, *previous = nullptr;
+ 144              		.loc 1 26 5 is_stmt 1
+ 145              		.loc 1 26 33 is_stmt 0
+ 146 00dc 13070000 		li	a4,0
+ 147 00e0 6F00C000 		j	.L13
+ 148              	.LVL6:
+ 149              	.L21:
+  27:src/MemoryAllocator.cpp **** 
+  28:src/MemoryAllocator.cpp ****     for(;current!=nullptr;previous=current,current=current->next) {
+ 150              		.loc 1 28 5 is_stmt 1
+ 151              		.loc 1 28 35 is_stmt 0
+ 152 00e4 13070500 		mv	a4,a0
+ 153              		.loc 1 28 51
+ 154 00e8 03358500 		ld	a0,8(a0)
+ 155              	.LVL7:
+ 156              	.L13:
+ 157              		.loc 1 28 5 is_stmt 1 discriminator 1
+ 158              		.loc 1 28 17 discriminator 1
+ 159 00ec 63060500 		beqz	a0,.L12
+  29:src/MemoryAllocator.cpp ****         if(current->size>=size) break;
+ 160              		.loc 1 29 9
+ 161              		.loc 1 29 21 is_stmt 0
+ 162 00f0 83370500 		ld	a5,0(a0)
+ 163              		.loc 1 29 9
+ 164 00f4 E3E8B7FE 		bltu	a5,a1,.L21
+ 165              	.L12:
+  30:src/MemoryAllocator.cpp ****     }
+  31:src/MemoryAllocator.cpp **** 
+  32:src/MemoryAllocator.cpp ****     if (!current) return nullptr;
+ 166              		.loc 1 32 5 is_stmt 1
+ 167 00f8 63000504 		beqz	a0,.L10
+  33:src/MemoryAllocator.cpp **** 
+  34:src/MemoryAllocator.cpp ****     size_t remaining_size = current->size- rounded_number_of_bytes;
+ 168              		.loc 1 34 5
+ 169              		.loc 1 34 38 is_stmt 0
+ 170 00fc 83370500 		ld	a5,0(a0)
+ 171              		.loc 1 34 12
+ 172 0100 B387D740 		sub	a5,a5,a3
+ 173              	.LVL8:
+  35:src/MemoryAllocator.cpp ****     if (remaining_size > sizeof(BlockList) + MEM_BLOCK_SIZE) {
+ 174              		.loc 1 35 5 is_stmt 1
+ 175              	.LBB3:
+ 176 0104 93050005 		li	a1,80
+ 177              	.LVL9:
+ 178 0108 63F2F504 		bleu	a5,a1,.L14
+ 179              	.LBB4:
+  36:src/MemoryAllocator.cpp ****         current->size = rounded_number_of_bytes;
+ 180              		.loc 1 36 9
+ 181              		.loc 1 36 23 is_stmt 0
+ 182 010c 2330D500 		sd	a3,0(a0)
+  37:src/MemoryAllocator.cpp ****         auto *new_header = (BlockList*)((char *) current + sizeof(BlockList) + rounded_number_of_by
+ 183              		.loc 1 37 9 is_stmt 1
+ 184              		.loc 1 37 78 is_stmt 0
+ 185 0110 93860601 		addi	a3,a3,16
+GAS LISTING /tmp/ccqTMVv9.s 			page 5
+
+
+ 186              	.LVL10:
+ 187              		.loc 1 37 15
+ 188 0114 B306D500 		add	a3,a0,a3
+ 189              	.LVL11:
+  38:src/MemoryAllocator.cpp ****         if (previous) previous->next = new_header;
+ 190              		.loc 1 38 9 is_stmt 1
+ 191 0118 63060702 		beqz	a4,.L15
+ 192              		.loc 1 38 23 discriminator 1
+ 193              		.loc 1 38 38 is_stmt 0 discriminator 1
+ 194 011c 2334D700 		sd	a3,8(a4)
+ 195              	.LVL12:
+ 196              	.L16:
+  39:src/MemoryAllocator.cpp ****         else this->head = new_header;
+  40:src/MemoryAllocator.cpp ****         new_header->next = current->next;
+ 197              		.loc 1 40 9 is_stmt 1
+ 198              		.loc 1 40 37 is_stmt 0
+ 199 0120 03378500 		ld	a4,8(a0)
+ 200              	.LVL13:
+ 201              		.loc 1 40 26
+ 202 0124 23B4E600 		sd	a4,8(a3)
+  41:src/MemoryAllocator.cpp ****         new_header->size = remaining_size - sizeof(BlockList);
+ 203              		.loc 1 41 9 is_stmt 1
+ 204              		.loc 1 41 43 is_stmt 0
+ 205 0128 938707FF 		addi	a5,a5,-16
+ 206              	.LVL14:
+ 207              		.loc 1 41 26
+ 208 012c 23B0F600 		sd	a5,0(a3)
+ 209              	.LVL15:
+ 210              	.L17:
+ 211              	.LBE4:
+ 212              	.LBE3:
+  42:src/MemoryAllocator.cpp ****     }
+  43:src/MemoryAllocator.cpp ****     else {
+  44:src/MemoryAllocator.cpp ****         if (previous) previous->next = current->next;
+  45:src/MemoryAllocator.cpp ****         else this->head = current->next;
+  46:src/MemoryAllocator.cpp ****     }
+  47:src/MemoryAllocator.cpp ****     current->next = nullptr;
+ 213              		.loc 1 47 5 is_stmt 1
+ 214              		.loc 1 47 19 is_stmt 0
+ 215 0130 23340500 		sd	zero,8(a0)
+  48:src/MemoryAllocator.cpp ****     return (char *) current + sizeof(BlockList);
+ 216              		.loc 1 48 5 is_stmt 1
+ 217              		.loc 1 48 47 is_stmt 0
+ 218 0134 13050501 		addi	a0,a0,16
+ 219              	.LVL16:
+ 220              	.L10:
+  49:src/MemoryAllocator.cpp **** }
+ 221              		.loc 1 49 1
+ 222 0138 03348100 		ld	s0,8(sp)
+ 223              		.cfi_remember_state
+ 224              		.cfi_restore 8
+ 225              		.cfi_def_cfa 2, 16
+ 226 013c 13010101 		addi	sp,sp,16
+ 227              		.cfi_def_cfa_offset 0
+ 228 0140 67800000 		jr	ra
+ 229              	.LVL17:
+ 230              	.L15:
+GAS LISTING /tmp/ccqTMVv9.s 			page 6
+
+
+ 231              		.cfi_restore_state
+ 232              	.LBB6:
+ 233              	.LBB5:
+  39:src/MemoryAllocator.cpp ****         new_header->next = current->next;
+ 234              		.loc 1 39 14 is_stmt 1
+  39:src/MemoryAllocator.cpp ****         new_header->next = current->next;
+ 235              		.loc 1 39 25 is_stmt 0
+ 236 0144 233CD600 		sd	a3,24(a2)
+ 237              	.LVL18:
+ 238 0148 6FF09FFD 		j	.L16
+ 239              	.LVL19:
+ 240              	.L14:
+ 241              	.LBE5:
+  44:src/MemoryAllocator.cpp ****         else this->head = current->next;
+ 242              		.loc 1 44 9 is_stmt 1
+ 243 014c 63080700 		beqz	a4,.L18
+  44:src/MemoryAllocator.cpp ****         else this->head = current->next;
+ 244              		.loc 1 44 23 discriminator 1
+  44:src/MemoryAllocator.cpp ****         else this->head = current->next;
+ 245              		.loc 1 44 49 is_stmt 0 discriminator 1
+ 246 0150 83378500 		ld	a5,8(a0)
+ 247              	.LVL20:
+  44:src/MemoryAllocator.cpp ****         else this->head = current->next;
+ 248              		.loc 1 44 38 discriminator 1
+ 249 0154 2334F700 		sd	a5,8(a4)
+ 250              	.LVL21:
+ 251 0158 6FF09FFD 		j	.L17
+ 252              	.LVL22:
+ 253              	.L18:
+  45:src/MemoryAllocator.cpp ****     }
+ 254              		.loc 1 45 14 is_stmt 1
+  45:src/MemoryAllocator.cpp ****     }
+ 255              		.loc 1 45 36 is_stmt 0
+ 256 015c 83378500 		ld	a5,8(a0)
+ 257              	.LVL23:
+  45:src/MemoryAllocator.cpp ****     }
+ 258              		.loc 1 45 25
+ 259 0160 233CF600 		sd	a5,24(a2)
+ 260              	.LVL24:
+ 261 0164 6FF0DFFC 		j	.L17
+ 262              	.LVL25:
+ 263              	.L19:
+ 264              	.LBE6:
+  23:src/MemoryAllocator.cpp ****     size_t number_of_blocks = (size + MEM_BLOCK_SIZE - 1) / MEM_BLOCK_SIZE;
+ 265              		.loc 1 23 36
+ 266 0168 13050000 		li	a0,0
+ 267 016c 6FF0DFFC 		j	.L10
+ 268              		.cfi_endproc
+ 269              	.LFE5:
+ 271              		.align	2
+ 272              		.globl	_ZN15MemoryAllocator8mem_freeEPv
+ 274              	_ZN15MemoryAllocator8mem_freeEPv:
+ 275              	.LFB6:
+  50:src/MemoryAllocator.cpp **** 
+  51:src/MemoryAllocator.cpp **** 
+  52:src/MemoryAllocator.cpp **** int MemoryAllocator::mem_free(void *ptr) {
+ 276              		.loc 1 52 42 is_stmt 1
+GAS LISTING /tmp/ccqTMVv9.s 			page 7
+
+
+ 277              		.cfi_startproc
+ 278              	.LVL26:
+ 279 0170 130101FF 		addi	sp,sp,-16
+ 280              		.cfi_def_cfa_offset 16
+ 281 0174 23348100 		sd	s0,8(sp)
+ 282              		.cfi_offset 8, -8
+ 283 0178 13040101 		addi	s0,sp,16
+ 284              		.cfi_def_cfa 8, 0
+  53:src/MemoryAllocator.cpp ****     if(ptr == nullptr) return -1;
+ 285              		.loc 1 53 5
+ 286 017c 638A0506 		beqz	a1,.L28
+  54:src/MemoryAllocator.cpp ****     auto address = (size_t) ptr;
+ 287              		.loc 1 54 5
+ 288              	.LVL27:
+  55:src/MemoryAllocator.cpp ****     if(address<start_address or address>=end_address) return -1;
+ 289              		.loc 1 55 5
+ 290              		.loc 1 55 16 is_stmt 0
+ 291 0180 83370500 		ld	a5,0(a0)
+ 292              		.loc 1 55 5
+ 293 0184 63EAF506 		bgtu	a5,a1,.L29
+ 294              		.loc 1 55 42 discriminator 2
+ 295 0188 83378500 		ld	a5,8(a0)
+ 296              		.loc 1 55 30 discriminator 2
+ 297 018c 63FAF506 		bleu	a5,a1,.L30
+  56:src/MemoryAllocator.cpp ****     auto header = (BlockList*)((char *) ptr-sizeof(BlockList));
+ 298              		.loc 1 56 5 is_stmt 1
+ 299              		.loc 1 56 10 is_stmt 0
+ 300 0190 938605FF 		addi	a3,a1,-16
+ 301              	.LVL28:
+  57:src/MemoryAllocator.cpp ****     BlockList *current = head > header ? nullptr: head;
+ 302              		.loc 1 57 5 is_stmt 1
+ 303              		.loc 1 57 26 is_stmt 0
+ 304 0194 03368501 		ld	a2,24(a0)
+ 305              		.loc 1 57 40
+ 306 0198 63F6C600 		bleu	a2,a3,.L31
+ 307 019c 13070000 		li	a4,0
+ 308 01a0 6F000001 		j	.L26
+ 309              	.L31:
+ 310 01a4 13070600 		mv	a4,a2
+ 311 01a8 6F008000 		j	.L26
+ 312              	.LVL29:
+ 313              	.L32:
+  58:src/MemoryAllocator.cpp **** 
+  59:src/MemoryAllocator.cpp ****     while (current && current->next != nullptr && current->next < header){
+  60:src/MemoryAllocator.cpp ****         current = current->next;
+ 314              		.loc 1 60 17
+ 315 01ac 13870700 		mv	a4,a5
+ 316              	.LVL30:
+ 317              	.L26:
+  59:src/MemoryAllocator.cpp ****         current = current->next;
+ 318              		.loc 1 59 5 is_stmt 1
+  59:src/MemoryAllocator.cpp ****         current = current->next;
+ 319              		.loc 1 59 48
+ 320 01b0 63080700 		beqz	a4,.L25
+  59:src/MemoryAllocator.cpp ****         current = current->next;
+ 321              		.loc 1 59 32 is_stmt 0 discriminator 1
+ 322 01b4 83378700 		ld	a5,8(a4)
+GAS LISTING /tmp/ccqTMVv9.s 			page 8
+
+
+  59:src/MemoryAllocator.cpp ****         current = current->next;
+ 323              		.loc 1 59 20 discriminator 1
+ 324 01b8 63840700 		beqz	a5,.L25
+  59:src/MemoryAllocator.cpp ****         current = current->next;
+ 325              		.loc 1 59 48 discriminator 2
+ 326 01bc E3E8D7FE 		bltu	a5,a3,.L32
+ 327              	.L25:
+  61:src/MemoryAllocator.cpp ****     }
+  62:src/MemoryAllocator.cpp ****     if (current == nullptr) {
+ 328              		.loc 1 62 5 is_stmt 1
+ 329 01c0 63000702 		beqz	a4,.L34
+  63:src/MemoryAllocator.cpp ****         header->next = head;
+  64:src/MemoryAllocator.cpp ****         head = header;
+  65:src/MemoryAllocator.cpp ****     }
+  66:src/MemoryAllocator.cpp ****     else {
+  67:src/MemoryAllocator.cpp ****         header->next = current->next;
+ 330              		.loc 1 67 9
+ 331              		.loc 1 67 33 is_stmt 0
+ 332 01c4 83378700 		ld	a5,8(a4)
+ 333              		.loc 1 67 22
+ 334 01c8 23BCF5FE 		sd	a5,-8(a1)
+  68:src/MemoryAllocator.cpp ****         current->next = header;
+ 335              		.loc 1 68 9 is_stmt 1
+ 336              		.loc 1 68 23 is_stmt 0
+ 337 01cc 2334D700 		sd	a3,8(a4)
+  69:src/MemoryAllocator.cpp ****     }
+  70:src/MemoryAllocator.cpp ****     return 0;
+ 338              		.loc 1 70 12
+ 339 01d0 13050000 		li	a0,0
+ 340              	.LVL31:
+ 341              	.L23:
+  71:src/MemoryAllocator.cpp **** }
+ 342              		.loc 1 71 1
+ 343 01d4 03348100 		ld	s0,8(sp)
+ 344              		.cfi_remember_state
+ 345              		.cfi_restore 8
+ 346              		.cfi_def_cfa 2, 16
+ 347 01d8 13010101 		addi	sp,sp,16
+ 348              		.cfi_def_cfa_offset 0
+ 349 01dc 67800000 		jr	ra
+ 350              	.LVL32:
+ 351              	.L34:
+ 352              		.cfi_restore_state
+  63:src/MemoryAllocator.cpp ****         head = header;
+ 353              		.loc 1 63 9 is_stmt 1
+  63:src/MemoryAllocator.cpp ****         head = header;
+ 354              		.loc 1 63 22 is_stmt 0
+ 355 01e0 23BCC5FE 		sd	a2,-8(a1)
+  64:src/MemoryAllocator.cpp ****     }
+ 356              		.loc 1 64 9 is_stmt 1
+  64:src/MemoryAllocator.cpp ****     }
+ 357              		.loc 1 64 14 is_stmt 0
+ 358 01e4 233CD500 		sd	a3,24(a0)
+  70:src/MemoryAllocator.cpp **** }
+ 359              		.loc 1 70 12
+ 360 01e8 13050000 		li	a0,0
+ 361              	.LVL33:
+GAS LISTING /tmp/ccqTMVv9.s 			page 9
+
+
+ 362 01ec 6FF09FFE 		j	.L23
+ 363              	.LVL34:
+ 364              	.L28:
+  53:src/MemoryAllocator.cpp ****     auto address = (size_t) ptr;
+ 365              		.loc 1 53 32
+ 366 01f0 1305F0FF 		li	a0,-1
+ 367              	.LVL35:
+ 368 01f4 6FF01FFE 		j	.L23
+ 369              	.LVL36:
+ 370              	.L29:
+  55:src/MemoryAllocator.cpp ****     auto header = (BlockList*)((char *) ptr-sizeof(BlockList));
+ 371              		.loc 1 55 63
+ 372 01f8 1305F0FF 		li	a0,-1
+ 373              	.LVL37:
+ 374 01fc 6FF09FFD 		j	.L23
+ 375              	.LVL38:
+ 376              	.L30:
+ 377 0200 1305F0FF 		li	a0,-1
+ 378              	.LVL39:
+ 379 0204 6FF01FFD 		j	.L23
+ 380              		.cfi_endproc
+ 381              	.LFE6:
+ 383              		.bss
+ 384              		.align	3
+ 385              		.set	.LANCHOR0,. + 0
+ 388              	_ZGVZN15MemoryAllocator11getInstanceEvE8instance:
+ 389 0000 00000000 		.zero	8
+ 389      00000000 
+ 392              	_ZZN15MemoryAllocator11getInstanceEvE8instance:
+ 393 0008 00000000 		.zero	32
+ 393      00000000 
+ 393      00000000 
+ 393      00000000 
+ 393      00000000 
+ 394              		.text
+ 395              	.Letext0:
+ 396              		.file 2 "src/../h/../lib/hw.h"
+ 397              		.file 3 "src/../h/MemoryAllocator.hpp"
+GAS LISTING /tmp/ccqTMVv9.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 MemoryAllocator.cpp
+     /tmp/ccqTMVv9.s:9      .text:0000000000000000 _ZN15MemoryAllocatorC2Ev
+     /tmp/ccqTMVv9.s:13     .text:0000000000000000 .L0 
+     /tmp/ccqTMVv9.s:15     .text:0000000000000000 .L0 
+     /tmp/ccqTMVv9.s:16     .text:0000000000000004 .L0 
+     /tmp/ccqTMVv9.s:18     .text:0000000000000008 .L0 
+     /tmp/ccqTMVv9.s:20     .text:000000000000000c .L0 
+     /tmp/ccqTMVv9.s:23     .text:000000000000000c .L0 
+     /tmp/ccqTMVv9.s:24     .text:000000000000000c .L0 
+     /tmp/ccqTMVv9.s:27     .text:0000000000000018 .L0 
+     /tmp/ccqTMVv9.s:28     .text:0000000000000018 .L0 
+     /tmp/ccqTMVv9.s:30     .text:000000000000001c .L0 
+     /tmp/ccqTMVv9.s:32     .text:0000000000000020 .L0 
+     /tmp/ccqTMVv9.s:34     .text:0000000000000024 .L0 
+     /tmp/ccqTMVv9.s:35     .text:0000000000000024 .L0 
+     /tmp/ccqTMVv9.s:39     .text:0000000000000034 .L0 
+     /tmp/ccqTMVv9.s:40     .text:0000000000000034 .L0 
+     /tmp/ccqTMVv9.s:42     .text:0000000000000038 .L0 
+     /tmp/ccqTMVv9.s:44     .text:000000000000003c .L0 
+     /tmp/ccqTMVv9.s:45     .text:000000000000003c .L0 
+     /tmp/ccqTMVv9.s:47     .text:0000000000000040 .L0 
+     /tmp/ccqTMVv9.s:48     .text:0000000000000040 .L0 
+     /tmp/ccqTMVv9.s:50     .text:0000000000000044 .L0 
+     /tmp/ccqTMVv9.s:52     .text:0000000000000048 .L0 
+     /tmp/ccqTMVv9.s:54     .text:000000000000004c .L0 
+     /tmp/ccqTMVv9.s:57     .text:0000000000000050 .L0 
+     /tmp/ccqTMVv9.s:58     .text:0000000000000054 .L0 
+     /tmp/ccqTMVv9.s:59     .text:0000000000000054 .L0 
+     /tmp/ccqTMVv9.s:61     .text:0000000000000058 .L0 
+     /tmp/ccqTMVv9.s:63     .text:000000000000005c .L0 
+     /tmp/ccqTMVv9.s:9      .text:0000000000000000 _ZN15MemoryAllocatorC1Ev
+     /tmp/ccqTMVv9.s:71     .text:000000000000005c _ZN15MemoryAllocator11getInstanceEv
+     /tmp/ccqTMVv9.s:74     .text:000000000000005c .L0 
+     /tmp/ccqTMVv9.s:75     .text:000000000000005c .L0 
+     /tmp/ccqTMVv9.s:76     .text:000000000000005c .L0 
+     /tmp/ccqTMVv9.s:77     .text:000000000000005c .L0 
+     /tmp/ccqTMVv9.s:80     .text:0000000000000068 .L0 
+     /tmp/ccqTMVv9.s:81     .text:0000000000000068 .L0 
+     /tmp/ccqTMVv9.s:85     .text:0000000000000074 .L0 
+     /tmp/ccqTMVv9.s:86     .text:0000000000000078 .L0 
+     /tmp/ccqTMVv9.s:89     .text:0000000000000080 .L0 
+     /tmp/ccqTMVv9.s:90     .text:0000000000000080 .L0 
+     /tmp/ccqTMVv9.s:92     .text:0000000000000084 .L0 
+     /tmp/ccqTMVv9.s:94     .text:0000000000000084 .L0 
+     /tmp/ccqTMVv9.s:100    .text:00000000000000a0 .L0 
+     /tmp/ccqTMVv9.s:101    .text:00000000000000a0 .L0 
+     /tmp/ccqTMVv9.s:103    .text:00000000000000ac .L0 
+     /tmp/ccqTMVv9.s:105    .text:00000000000000b0 .L0 
+     /tmp/ccqTMVv9.s:106    .text:00000000000000b0 .L0 
+     /tmp/ccqTMVv9.s:108    .text:00000000000000b4 .L0 
+     /tmp/ccqTMVv9.s:110    .text:00000000000000b8 .L0 
+     /tmp/ccqTMVv9.s:116    .text:00000000000000b8 _ZN15MemoryAllocator9mem_allocEm
+     /tmp/ccqTMVv9.s:119    .text:00000000000000b8 .L0 
+     /tmp/ccqTMVv9.s:121    .text:00000000000000b8 .L0 
+     /tmp/ccqTMVv9.s:122    .text:00000000000000bc .L0 
+     /tmp/ccqTMVv9.s:124    .text:00000000000000c0 .L0 
+GAS LISTING /tmp/ccqTMVv9.s 			page 11
+
+
+     /tmp/ccqTMVv9.s:126    .text:00000000000000c4 .L0 
+     /tmp/ccqTMVv9.s:129    .text:00000000000000c8 .L0 
+     /tmp/ccqTMVv9.s:130    .text:00000000000000c8 .L0 
+     /tmp/ccqTMVv9.s:133    .text:00000000000000cc .L0 
+     /tmp/ccqTMVv9.s:135    .text:00000000000000d0 .L0 
+     /tmp/ccqTMVv9.s:137    .text:00000000000000d4 .L0 
+     /tmp/ccqTMVv9.s:138    .text:00000000000000d4 .L0 
+     /tmp/ccqTMVv9.s:141    .text:00000000000000d8 .L0 
+     /tmp/ccqTMVv9.s:142    .text:00000000000000d8 .L0 
+     /tmp/ccqTMVv9.s:145    .text:00000000000000dc .L0 
+     /tmp/ccqTMVv9.s:146    .text:00000000000000dc .L0 
+     /tmp/ccqTMVv9.s:151    .text:00000000000000e4 .L0 
+     /tmp/ccqTMVv9.s:152    .text:00000000000000e4 .L0 
+     /tmp/ccqTMVv9.s:154    .text:00000000000000e8 .L0 
+     /tmp/ccqTMVv9.s:158    .text:00000000000000ec .L0 
+     /tmp/ccqTMVv9.s:159    .text:00000000000000ec .L0 
+     /tmp/ccqTMVv9.s:161    .text:00000000000000f0 .L0 
+     /tmp/ccqTMVv9.s:162    .text:00000000000000f0 .L0 
+     /tmp/ccqTMVv9.s:164    .text:00000000000000f4 .L0 
+     /tmp/ccqTMVv9.s:167    .text:00000000000000f8 .L0 
+     /tmp/ccqTMVv9.s:169    .text:00000000000000fc .L0 
+     /tmp/ccqTMVv9.s:170    .text:00000000000000fc .L0 
+     /tmp/ccqTMVv9.s:172    .text:0000000000000100 .L0 
+     /tmp/ccqTMVv9.s:176    .text:0000000000000104 .L0 
+     /tmp/ccqTMVv9.s:181    .text:000000000000010c .L0 
+     /tmp/ccqTMVv9.s:182    .text:000000000000010c .L0 
+     /tmp/ccqTMVv9.s:184    .text:0000000000000110 .L0 
+     /tmp/ccqTMVv9.s:185    .text:0000000000000110 .L0 
+     /tmp/ccqTMVv9.s:188    .text:0000000000000114 .L0 
+     /tmp/ccqTMVv9.s:191    .text:0000000000000118 .L0 
+     /tmp/ccqTMVv9.s:193    .text:000000000000011c .L0 
+     /tmp/ccqTMVv9.s:194    .text:000000000000011c .L0 
+     /tmp/ccqTMVv9.s:198    .text:0000000000000120 .L0 
+     /tmp/ccqTMVv9.s:199    .text:0000000000000120 .L0 
+     /tmp/ccqTMVv9.s:202    .text:0000000000000124 .L0 
+     /tmp/ccqTMVv9.s:204    .text:0000000000000128 .L0 
+     /tmp/ccqTMVv9.s:205    .text:0000000000000128 .L0 
+     /tmp/ccqTMVv9.s:208    .text:000000000000012c .L0 
+     /tmp/ccqTMVv9.s:214    .text:0000000000000130 .L0 
+     /tmp/ccqTMVv9.s:215    .text:0000000000000130 .L0 
+     /tmp/ccqTMVv9.s:217    .text:0000000000000134 .L0 
+     /tmp/ccqTMVv9.s:218    .text:0000000000000134 .L0 
+     /tmp/ccqTMVv9.s:222    .text:0000000000000138 .L0 
+     /tmp/ccqTMVv9.s:223    .text:000000000000013c .L0 
+     /tmp/ccqTMVv9.s:224    .text:000000000000013c .L0 
+     /tmp/ccqTMVv9.s:225    .text:000000000000013c .L0 
+     /tmp/ccqTMVv9.s:227    .text:0000000000000140 .L0 
+     /tmp/ccqTMVv9.s:231    .text:0000000000000144 .L0 
+     /tmp/ccqTMVv9.s:235    .text:0000000000000144 .L0 
+     /tmp/ccqTMVv9.s:236    .text:0000000000000144 .L0 
+     /tmp/ccqTMVv9.s:243    .text:000000000000014c .L0 
+     /tmp/ccqTMVv9.s:245    .text:0000000000000150 .L0 
+     /tmp/ccqTMVv9.s:246    .text:0000000000000150 .L0 
+     /tmp/ccqTMVv9.s:249    .text:0000000000000154 .L0 
+     /tmp/ccqTMVv9.s:255    .text:000000000000015c .L0 
+     /tmp/ccqTMVv9.s:256    .text:000000000000015c .L0 
+     /tmp/ccqTMVv9.s:259    .text:0000000000000160 .L0 
+GAS LISTING /tmp/ccqTMVv9.s 			page 12
+
+
+     /tmp/ccqTMVv9.s:266    .text:0000000000000168 .L0 
+     /tmp/ccqTMVv9.s:268    .text:0000000000000170 .L0 
+     /tmp/ccqTMVv9.s:274    .text:0000000000000170 _ZN15MemoryAllocator8mem_freeEPv
+     /tmp/ccqTMVv9.s:277    .text:0000000000000170 .L0 
+     /tmp/ccqTMVv9.s:279    .text:0000000000000170 .L0 
+     /tmp/ccqTMVv9.s:280    .text:0000000000000174 .L0 
+     /tmp/ccqTMVv9.s:282    .text:0000000000000178 .L0 
+     /tmp/ccqTMVv9.s:284    .text:000000000000017c .L0 
+     /tmp/ccqTMVv9.s:286    .text:000000000000017c .L0 
+     /tmp/ccqTMVv9.s:289    .text:0000000000000180 .L0 
+     /tmp/ccqTMVv9.s:290    .text:0000000000000180 .L0 
+     /tmp/ccqTMVv9.s:291    .text:0000000000000180 .L0 
+     /tmp/ccqTMVv9.s:293    .text:0000000000000184 .L0 
+     /tmp/ccqTMVv9.s:295    .text:0000000000000188 .L0 
+     /tmp/ccqTMVv9.s:297    .text:000000000000018c .L0 
+     /tmp/ccqTMVv9.s:299    .text:0000000000000190 .L0 
+     /tmp/ccqTMVv9.s:300    .text:0000000000000190 .L0 
+     /tmp/ccqTMVv9.s:303    .text:0000000000000194 .L0 
+     /tmp/ccqTMVv9.s:304    .text:0000000000000194 .L0 
+     /tmp/ccqTMVv9.s:306    .text:0000000000000198 .L0 
+     /tmp/ccqTMVv9.s:315    .text:00000000000001ac .L0 
+     /tmp/ccqTMVv9.s:319    .text:00000000000001b0 .L0 
+     /tmp/ccqTMVv9.s:320    .text:00000000000001b0 .L0 
+     /tmp/ccqTMVv9.s:322    .text:00000000000001b4 .L0 
+     /tmp/ccqTMVv9.s:324    .text:00000000000001b8 .L0 
+     /tmp/ccqTMVv9.s:326    .text:00000000000001bc .L0 
+     /tmp/ccqTMVv9.s:329    .text:00000000000001c0 .L0 
+     /tmp/ccqTMVv9.s:331    .text:00000000000001c4 .L0 
+     /tmp/ccqTMVv9.s:332    .text:00000000000001c4 .L0 
+     /tmp/ccqTMVv9.s:334    .text:00000000000001c8 .L0 
+     /tmp/ccqTMVv9.s:336    .text:00000000000001cc .L0 
+     /tmp/ccqTMVv9.s:337    .text:00000000000001cc .L0 
+     /tmp/ccqTMVv9.s:339    .text:00000000000001d0 .L0 
+     /tmp/ccqTMVv9.s:343    .text:00000000000001d4 .L0 
+     /tmp/ccqTMVv9.s:344    .text:00000000000001d8 .L0 
+     /tmp/ccqTMVv9.s:345    .text:00000000000001d8 .L0 
+     /tmp/ccqTMVv9.s:346    .text:00000000000001d8 .L0 
+     /tmp/ccqTMVv9.s:348    .text:00000000000001dc .L0 
+     /tmp/ccqTMVv9.s:352    .text:00000000000001e0 .L0 
+     /tmp/ccqTMVv9.s:354    .text:00000000000001e0 .L0 
+     /tmp/ccqTMVv9.s:355    .text:00000000000001e0 .L0 
+     /tmp/ccqTMVv9.s:357    .text:00000000000001e4 .L0 
+     /tmp/ccqTMVv9.s:358    .text:00000000000001e4 .L0 
+     /tmp/ccqTMVv9.s:360    .text:00000000000001e8 .L0 
+     /tmp/ccqTMVv9.s:366    .text:00000000000001f0 .L0 
+     /tmp/ccqTMVv9.s:372    .text:00000000000001f8 .L0 
+     /tmp/ccqTMVv9.s:380    .text:0000000000000208 .L0 
+     /tmp/ccqTMVv9.s:385    .bss:0000000000000000 .LANCHOR0
+     /tmp/ccqTMVv9.s:388    .bss:0000000000000000 _ZGVZN15MemoryAllocator11getInstanceEvE8instance
+     /tmp/ccqTMVv9.s:392    .bss:0000000000000008 _ZZN15MemoryAllocator11getInstanceEvE8instance
+     /tmp/ccqTMVv9.s:398    .text:0000000000000208 .L0 
+     /tmp/ccqTMVv9.s:24     .text:000000000000000c .L0 
+     /tmp/ccqTMVv9.s:35     .text:0000000000000024 .L0 
+     /tmp/ccqTMVv9.s:77     .text:000000000000005c .L0 
+     /tmp/ccqTMVv9.s:81     .text:0000000000000068 .L0 
+     /tmp/ccqTMVv9.s:94     .text:0000000000000084 .L0 
+     /tmp/ccqTMVv9.s:98     .text:0000000000000098 .L0 
+GAS LISTING /tmp/ccqTMVv9.s 			page 13
+
+
+     /tmp/ccqTMVv9.s:101    .text:00000000000000a0 .L0 
+     /tmp/ccqTMVv9.s:83     .text:0000000000000074 .L9
+     /tmp/ccqTMVv9.s:220    .text:0000000000000138 .L10
+     /tmp/ccqTMVv9.s:263    .text:0000000000000168 .L19
+     /tmp/ccqTMVv9.s:156    .text:00000000000000ec .L13
+     /tmp/ccqTMVv9.s:165    .text:00000000000000f8 .L12
+     /tmp/ccqTMVv9.s:149    .text:00000000000000e4 .L21
+     /tmp/ccqTMVv9.s:240    .text:000000000000014c .L14
+     /tmp/ccqTMVv9.s:230    .text:0000000000000144 .L15
+     /tmp/ccqTMVv9.s:196    .text:0000000000000120 .L16
+     /tmp/ccqTMVv9.s:253    .text:000000000000015c .L18
+     /tmp/ccqTMVv9.s:210    .text:0000000000000130 .L17
+     /tmp/ccqTMVv9.s:364    .text:00000000000001f0 .L28
+     /tmp/ccqTMVv9.s:370    .text:00000000000001f8 .L29
+     /tmp/ccqTMVv9.s:376    .text:0000000000000200 .L30
+     /tmp/ccqTMVv9.s:309    .text:00000000000001a4 .L31
+     /tmp/ccqTMVv9.s:317    .text:00000000000001b0 .L26
+     /tmp/ccqTMVv9.s:327    .text:00000000000001c0 .L25
+     /tmp/ccqTMVv9.s:313    .text:00000000000001ac .L32
+     /tmp/ccqTMVv9.s:351    .text:00000000000001e0 .L34
+     /tmp/ccqTMVv9.s:341    .text:00000000000001d4 .L23
+     /tmp/ccqTMVv9.s:864    .debug_abbrev:0000000000000000 .Ldebug_abbrev0
+     /tmp/ccqTMVv9.s:1784   .debug_str:0000000000000050 .LASF41
+     /tmp/ccqTMVv9.s:1846   .debug_str:000000000000030c .LASF42
+     /tmp/ccqTMVv9.s:1844   .debug_str:00000000000002e7 .LASF43
+     /tmp/ccqTMVv9.s:5      .text:0000000000000000 .Ltext0
+     /tmp/ccqTMVv9.s:395    .text:0000000000000208 .Letext0
+     /tmp/ccqTMVv9.s:1770   .debug_line:0000000000000000 .Ldebug_line0
+     /tmp/ccqTMVv9.s:1824   .debug_str:000000000000024b .LASF0
+     /tmp/ccqTMVv9.s:1814   .debug_str:0000000000000205 .LASF1
+     /tmp/ccqTMVv9.s:1804   .debug_str:00000000000001ae .LASF2
+     /tmp/ccqTMVv9.s:1788   .debug_str:0000000000000122 .LASF4
+     /tmp/ccqTMVv9.s:1812   .debug_str:00000000000001f3 .LASF3
+     /tmp/ccqTMVv9.s:1778   .debug_str:000000000000002c .LASF5
+     /tmp/ccqTMVv9.s:1774   .debug_str:0000000000000009 .LASF6
+     /tmp/ccqTMVv9.s:1798   .debug_str:000000000000016b .LASF7
+     /tmp/ccqTMVv9.s:1840   .debug_str:00000000000002c1 .LASF8
+     /tmp/ccqTMVv9.s:1786   .debug_str:0000000000000114 .LASF9
+     /tmp/ccqTMVv9.s:1872   .debug_str:00000000000003df .LASF10
+     /tmp/ccqTMVv9.s:1800   .debug_str:000000000000017e .LASF11
+     /tmp/ccqTMVv9.s:1862   .debug_str:00000000000003aa .LASF12
+     /tmp/ccqTMVv9.s:1848   .debug_str:0000000000000324 .LASF13
+     /tmp/ccqTMVv9.s:1816   .debug_str:0000000000000218 .LASF14
+     /tmp/ccqTMVv9.s:1794   .debug_str:000000000000014a .LASF15
+     /tmp/ccqTMVv9.s:1842   .debug_str:00000000000002d1 .LASF16
+     /tmp/ccqTMVv9.s:1776   .debug_str:000000000000001c .LASF19
+     /tmp/ccqTMVv9.s:1806   .debug_str:00000000000001bc .LASF44
+     /tmp/ccqTMVv9.s:1868   .debug_str:00000000000003ce .LASF17
+     /tmp/ccqTMVv9.s:1780   .debug_str:0000000000000033 .LASF18
+     /tmp/ccqTMVv9.s:1792   .debug_str:000000000000012e .LASF21
+     /tmp/ccqTMVv9.s:1864   .debug_str:00000000000003ba .LASF45
+     /tmp/ccqTMVv9.s:1808   .debug_str:00000000000001c6 .LASF46
+     /tmp/ccqTMVv9.s:1834   .debug_str:0000000000000282 .LASF47
+     /tmp/ccqTMVv9.s:1836   .debug_str:000000000000028e .LASF48
+     /tmp/ccqTMVv9.s:1866   .debug_str:00000000000003c4 .LASF20
+     /tmp/ccqTMVv9.s:1858   .debug_str:0000000000000382 .LASF22
+     /tmp/ccqTMVv9.s:1850   .debug_str:0000000000000334 .LASF23
+GAS LISTING /tmp/ccqTMVv9.s 			page 14
+
+
+     /tmp/ccqTMVv9.s:1802   .debug_str:000000000000018d .LASF24
+     /tmp/ccqTMVv9.s:1826   .debug_str:0000000000000258 .LASF25
+     /tmp/ccqTMVv9.s:1852   .debug_str:000000000000033d .LASF26
+     /tmp/ccqTMVv9.s:1820   .debug_str:000000000000022d .LASF49
+     /tmp/ccqTMVv9.s:1828   .debug_str:0000000000000263 .LASF27
+     /tmp/ccqTMVv9.s:1870   .debug_str:00000000000003d3 .LASF28
+     /tmp/ccqTMVv9.s:1772   .debug_str:0000000000000000 .LASF29
+     /tmp/ccqTMVv9.s:1822   .debug_str:0000000000000246 .LASF30
+     /tmp/ccqTMVv9.s:275    .text:0000000000000170 .LFB6
+     /tmp/ccqTMVv9.s:381    .text:0000000000000208 .LFE6
+     /tmp/ccqTMVv9.s:1790   .debug_str:0000000000000129 .LASF34
+     /tmp/ccqTMVv9.s:1447   .debug_loc:0000000000000000 .LLST8
+     /tmp/ccqTMVv9.s:1830   .debug_str:0000000000000271 .LASF31
+     /tmp/ccqTMVv9.s:1505   .debug_loc:00000000000000dd .LLST9
+     /tmp/ccqTMVv9.s:1860   .debug_str:00000000000003a3 .LASF32
+     /tmp/ccqTMVv9.s:1520   .debug_loc:0000000000000126 .LLST10
+     /tmp/ccqTMVv9.s:1856   .debug_str:000000000000037a .LASF33
+     /tmp/ccqTMVv9.s:1531   .debug_loc:000000000000015c .LLST11
+     /tmp/ccqTMVv9.s:117    .text:00000000000000b8 .LFB5
+     /tmp/ccqTMVv9.s:269    .text:0000000000000170 .LFE5
+     /tmp/ccqTMVv9.s:1542   .debug_loc:0000000000000192 .LLST0
+     /tmp/ccqTMVv9.s:1553   .debug_loc:00000000000001c8 .LLST1
+     /tmp/ccqTMVv9.s:1810   .debug_str:00000000000001e2 .LASF35
+     /tmp/ccqTMVv9.s:1571   .debug_loc:0000000000000214 .LLST2
+     /tmp/ccqTMVv9.s:1782   .debug_str:0000000000000038 .LASF36
+     /tmp/ccqTMVv9.s:1612   .debug_loc:0000000000000286 .LLST3
+     /tmp/ccqTMVv9.s:1657   .debug_loc:000000000000031a .LLST4
+     /tmp/ccqTMVv9.s:1818   .debug_str:0000000000000224 .LASF37
+     /tmp/ccqTMVv9.s:1677   .debug_loc:0000000000000377 .LLST5
+     /tmp/ccqTMVv9.s:1838   .debug_str:00000000000002b2 .LASF38
+     /tmp/ccqTMVv9.s:1697   .debug_loc:00000000000003d4 .LLST6
+     /tmp/ccqTMVv9.s:1762   .debug_ranges:0000000000000000 .Ldebug_ranges0
+     /tmp/ccqTMVv9.s:1796   .debug_str:0000000000000160 .LASF39
+     /tmp/ccqTMVv9.s:1738   .debug_loc:0000000000000464 .LLST7
+     /tmp/ccqTMVv9.s:72     .text:000000000000005c .LFB4
+     /tmp/ccqTMVv9.s:111    .text:00000000000000b8 .LFE4
+     /tmp/ccqTMVv9.s:1832   .debug_str:0000000000000279 .LASF40
+     /tmp/ccqTMVv9.s:96     .text:0000000000000094 .LVL1
+     /tmp/ccqTMVv9.s:1854   .debug_str:0000000000000361 .LASF50
+     /tmp/ccqTMVv9.s:10     .text:0000000000000000 .LFB2
+     /tmp/ccqTMVv9.s:64     .text:000000000000005c .LFE2
+     /tmp/ccqTMVv9.s:278    .text:0000000000000170 .LVL26
+     /tmp/ccqTMVv9.s:340    .text:00000000000001d4 .LVL31
+     /tmp/ccqTMVv9.s:350    .text:00000000000001e0 .LVL32
+     /tmp/ccqTMVv9.s:361    .text:00000000000001ec .LVL33
+     /tmp/ccqTMVv9.s:363    .text:00000000000001f0 .LVL34
+     /tmp/ccqTMVv9.s:367    .text:00000000000001f4 .LVL35
+     /tmp/ccqTMVv9.s:369    .text:00000000000001f8 .LVL36
+     /tmp/ccqTMVv9.s:373    .text:00000000000001fc .LVL37
+     /tmp/ccqTMVv9.s:375    .text:0000000000000200 .LVL38
+     /tmp/ccqTMVv9.s:378    .text:0000000000000204 .LVL39
+     /tmp/ccqTMVv9.s:288    .text:0000000000000180 .LVL27
+     /tmp/ccqTMVv9.s:301    .text:0000000000000194 .LVL28
+     /tmp/ccqTMVv9.s:312    .text:00000000000001ac .LVL29
+     /tmp/ccqTMVv9.s:120    .text:00000000000000b8 .LVL2
+     /tmp/ccqTMVv9.s:131    .text:00000000000000cc .LVL3
+     /tmp/ccqTMVv9.s:177    .text:0000000000000108 .LVL9
+GAS LISTING /tmp/ccqTMVv9.s 			page 15
+
+
+     /tmp/ccqTMVv9.s:262    .text:0000000000000168 .LVL25
+     /tmp/ccqTMVv9.s:139    .text:00000000000000d8 .LVL4
+     /tmp/ccqTMVv9.s:143    .text:00000000000000dc .LVL5
+     /tmp/ccqTMVv9.s:219    .text:0000000000000138 .LVL16
+     /tmp/ccqTMVv9.s:229    .text:0000000000000144 .LVL17
+     /tmp/ccqTMVv9.s:186    .text:0000000000000114 .LVL10
+     /tmp/ccqTMVv9.s:195    .text:0000000000000120 .LVL12
+     /tmp/ccqTMVv9.s:237    .text:0000000000000148 .LVL18
+     /tmp/ccqTMVv9.s:239    .text:000000000000014c .LVL19
+     /tmp/ccqTMVv9.s:148    .text:00000000000000e4 .LVL6
+     /tmp/ccqTMVv9.s:155    .text:00000000000000ec .LVL7
+     /tmp/ccqTMVv9.s:200    .text:0000000000000124 .LVL13
+     /tmp/ccqTMVv9.s:173    .text:0000000000000104 .LVL8
+     /tmp/ccqTMVv9.s:206    .text:000000000000012c .LVL14
+     /tmp/ccqTMVv9.s:209    .text:0000000000000130 .LVL15
+     /tmp/ccqTMVv9.s:247    .text:0000000000000154 .LVL20
+     /tmp/ccqTMVv9.s:250    .text:0000000000000158 .LVL21
+     /tmp/ccqTMVv9.s:252    .text:000000000000015c .LVL22
+     /tmp/ccqTMVv9.s:257    .text:0000000000000160 .LVL23
+     /tmp/ccqTMVv9.s:260    .text:0000000000000164 .LVL24
+     /tmp/ccqTMVv9.s:189    .text:0000000000000118 .LVL11
+     /tmp/ccqTMVv9.s:399    .debug_info:0000000000000000 .Ldebug_info0
+     /tmp/ccqTMVv9.s:179    .text:000000000000010c .LBB4
+     /tmp/ccqTMVv9.s:211    .text:0000000000000130 .LBE4
+     /tmp/ccqTMVv9.s:233    .text:0000000000000144 .LBB5
+     /tmp/ccqTMVv9.s:241    .text:000000000000014c .LBE5
+
+UNDEFINED SYMBOLS
+HEAP_START_ADDR
+HEAP_END_ADDR
