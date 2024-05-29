@@ -68,6 +68,14 @@ int Semaphore::signal()
     return sem_signal(this->myHandle);
 }
 
+int Semaphore::timedWait(time_t t) {
+    return sem_timedwait(myHandle, t);
+}
+
+int Semaphore::tryWait() {
+    return sem_trywait(myHandle);
+}
+
 char Console::getc()
 {
     return ::getc();
@@ -79,8 +87,10 @@ void Console::putc(char c)
 }
 
 void PeriodicThread::terminate() {
-    thread_exit();
+    period = 0
 }
+
+
 
 PeriodicThread::PeriodicThread(time_t period) {
     this->period = period;

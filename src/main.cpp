@@ -1,17 +1,12 @@
 
 
 #include "../h/_thread.hpp"
-#include "../h/workers.hpp"
 #include "../h/print.hpp"
 #include "../h/riscv.hpp"
 #include "../h/syscall_cpp.hpp"
-#include "../test/ThreadSleep_C_API_test.hpp"
-#include "../test/ConsumerProducer_CPP_API_test.hpp"
 #include "../h/_console.hpp"
-#include "../test/Threads_C_API_test.hpp"
 
 extern void userMain();
-extern void testConsumerProducer();
 
 void idle_thread_wrapper(void*){
     while(true){

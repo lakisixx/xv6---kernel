@@ -44,6 +44,12 @@ private:
 class PeriodicThread : public Thread {
 public:
     void terminate();
+    void run() override{
+        while(period!=0){
+            this->periodicActivation();
+            Thread::sleep(period);
+        }
+    }
 protected:
     PeriodicThread(time_t period);
     virtual void periodicActivation() {}
