@@ -87,7 +87,7 @@ void Console::putc(char c)
 }
 
 void PeriodicThread::terminate() {
-    period = 0
+    period = 0;
 }
 
 

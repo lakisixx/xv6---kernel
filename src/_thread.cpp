@@ -45,9 +45,9 @@ int _thread::create_thread(_thread** handle, _thread::Task task, void* argument,
 
 void _thread::thread_wrapper() {
     Riscv::popSppSpie();
-    if (is_user_mode_enabled){
+    /*if (is_user_mode_enabled){
         _thread::switch_to_user_mode();
-    }
+    }*/
     _thread::running->task(_thread::running->argument);
     thread_exit();
 }

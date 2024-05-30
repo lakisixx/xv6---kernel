@@ -6,13 +6,13 @@ Disassembly of section .text:
 
 0000000080000000 <_entry>:
     80000000:	0000c117          	auipc	sp,0xc
-    80000004:	a2013103          	ld	sp,-1504(sp) # 8000ba20 <_GLOBAL_OFFSET_TABLE_+0x48>
+    80000004:	ac013103          	ld	sp,-1344(sp) # 8000bac0 <_GLOBAL_OFFSET_TABLE_+0x48>
     80000008:	00001537          	lui	a0,0x1
     8000000c:	f14025f3          	csrr	a1,mhartid
     80000010:	00158593          	addi	a1,a1,1
     80000014:	02b50533          	mul	a0,a0,a1
     80000018:	00a10133          	add	sp,sp,a0
-    8000001c:	5a1060ef          	jal	ra,80006dbc <start>
+    8000001c:	46d060ef          	jal	ra,80006c88 <start>
 
 0000000080000020 <spin>:
     80000020:	0000006f          	j	80000020 <spin>
@@ -152,7 +152,7 @@ _ZN5Riscv14supervisorTrapEv:
     80001188:	00513023          	sd	t0,0(sp)
 
     call handleSupervisorTrap
-    8000118c:	51c010ef          	jal	ra,800026a8 <handleSupervisorTrap>
+    8000118c:	2c8010ef          	jal	ra,80002454 <handleSupervisorTrap>
 
     csrr t1, sepc
     80001190:	14102373          	csrr	t1,sepc
@@ -661,10061 +661,9948 @@ void putc(char c) {
     800016c8:	01010113          	addi	sp,sp,16
     800016cc:	00008067          	ret
 
-00000000800016d0 <_ZN7_threadC1EPFvPvES0_Pm>:
-uint64 _thread::timeSliceCounter = 0;
-
-extern _thread* idle_thread;
-extern void idle_thread_wrapper(void*);
-
-_thread::_thread(_thread::Task task, void* argument, uint64* allocated_stack) {
-    800016d0:	00052423          	sw	zero,8(a0) # 8008 <_entry-0x7fff7ff8>
-    800016d4:	00053823          	sd	zero,16(a0)
-    800016d8:	00053c23          	sd	zero,24(a0)
-    800016dc:	02053023          	sd	zero,32(a0)
-    800016e0:	02053423          	sd	zero,40(a0)
-    800016e4:	02053823          	sd	zero,48(a0)
-    800016e8:	02053c23          	sd	zero,56(a0)
-    800016ec:	04050423          	sb	zero,72(a0)
-    if (task == nullptr) return;
-    800016f0:	06058c63          	beqz	a1,80001768 <_ZN7_threadC1EPFvPvES0_Pm+0x98>
-_thread::_thread(_thread::Task task, void* argument, uint64* allocated_stack) {
-    800016f4:	fe010113          	addi	sp,sp,-32
-    800016f8:	00113c23          	sd	ra,24(sp)
-    800016fc:	00813823          	sd	s0,16(sp)
-    80001700:	00913423          	sd	s1,8(sp)
-    80001704:	02010413          	addi	s0,sp,32
-    80001708:	00050493          	mv	s1,a0
-
-    this->timeSlice = DEFAULT_TIME_SLICE;
-    8000170c:	00200793          	li	a5,2
-    80001710:	00f53023          	sd	a5,0(a0)
-    this->task = task;
-    80001714:	02b53823          	sd	a1,48(a0)
-    this->argument = argument;
-    80001718:	04c53023          	sd	a2,64(a0)
-    this->allocated_stack = allocated_stack;
-    8000171c:	02d53c23          	sd	a3,56(a0)
-    this->saved_context.sp = (uint64) (&allocated_stack[DEFAULT_STACK_SIZE]);
-    80001720:	000087b7          	lui	a5,0x8
-    80001724:	00f686b3          	add	a3,a3,a5
-    80001728:	00d53c23          	sd	a3,24(a0)
-    this->saved_context.ra = (uint64) _thread::thread_wrapper;
-    8000172c:	00000797          	auipc	a5,0x0
-    80001730:	23478793          	addi	a5,a5,564 # 80001960 <_ZN7_thread14thread_wrapperEv>
-    80001734:	00f53823          	sd	a5,16(a0)
-    this->state = ThreadState::READY;
-    80001738:	00100793          	li	a5,1
-    8000173c:	00f52423          	sw	a5,8(a0)
-    Scheduler::getInstance().put(this);
-    80001740:	00001097          	auipc	ra,0x1
-    80001744:	7dc080e7          	jalr	2012(ra) # 80002f1c <_ZN9Scheduler11getInstanceEv>
-    80001748:	00048513          	mv	a0,s1
-    8000174c:	00002097          	auipc	ra,0x2
-    80001750:	86c080e7          	jalr	-1940(ra) # 80002fb8 <_ZN9Scheduler3putEP7_thread>
+00000000800016d0 <_ZN7_thread14thread_wrapperEv>:
+    if (handle != nullptr) *handle = created_thread;
+    if (created_thread == nullptr) return -1;
+    return 0;
 }
-    80001754:	01813083          	ld	ra,24(sp)
-    80001758:	01013403          	ld	s0,16(sp)
-    8000175c:	00813483          	ld	s1,8(sp)
-    80001760:	02010113          	addi	sp,sp,32
-    80001764:	00008067          	ret
-    80001768:	00008067          	ret
 
-000000008000176c <_ZN7_thread8dispatchEv>:
+void _thread::thread_wrapper() {
+    800016d0:	ff010113          	addi	sp,sp,-16
+    800016d4:	00113423          	sd	ra,8(sp)
+    800016d8:	00813023          	sd	s0,0(sp)
+    800016dc:	01010413          	addi	s0,sp,16
+    Riscv::popSppSpie();
+    800016e0:	00001097          	auipc	ra,0x1
+    800016e4:	bf8080e7          	jalr	-1032(ra) # 800022d8 <_ZN5Riscv10popSppSpieEv>
+    /*if (is_user_mode_enabled){
+        _thread::switch_to_user_mode();
+    }*/
+    _thread::running->task(_thread::running->argument);
+    800016e8:	0000a797          	auipc	a5,0xa
+    800016ec:	4387b783          	ld	a5,1080(a5) # 8000bb20 <_ZN7_thread7runningE>
+    800016f0:	0307b703          	ld	a4,48(a5)
+    800016f4:	0407b503          	ld	a0,64(a5)
+    800016f8:	000700e7          	jalr	a4
+    thread_exit();
+    800016fc:	00000097          	auipc	ra,0x0
+    80001700:	d18080e7          	jalr	-744(ra) # 80001414 <thread_exit>
+}
+    80001704:	00813083          	ld	ra,8(sp)
+    80001708:	00013403          	ld	s0,0(sp)
+    8000170c:	01010113          	addi	sp,sp,16
+    80001710:	00008067          	ret
 
+0000000080001714 <_ZN7_threadC1EPFvPvES0_Pm>:
+_thread::_thread(_thread::Task task, void* argument, uint64* allocated_stack) {
+    80001714:	00052423          	sw	zero,8(a0) # 8008 <_entry-0x7fff7ff8>
+    80001718:	00053823          	sd	zero,16(a0)
+    8000171c:	00053c23          	sd	zero,24(a0)
+    80001720:	02053023          	sd	zero,32(a0)
+    80001724:	02053423          	sd	zero,40(a0)
+    80001728:	02053823          	sd	zero,48(a0)
+    8000172c:	02053c23          	sd	zero,56(a0)
+    80001730:	04050423          	sb	zero,72(a0)
+    if (task == nullptr) return;
+    80001734:	06058c63          	beqz	a1,800017ac <_ZN7_threadC1EPFvPvES0_Pm+0x98>
+_thread::_thread(_thread::Task task, void* argument, uint64* allocated_stack) {
+    80001738:	fe010113          	addi	sp,sp,-32
+    8000173c:	00113c23          	sd	ra,24(sp)
+    80001740:	00813823          	sd	s0,16(sp)
+    80001744:	00913423          	sd	s1,8(sp)
+    80001748:	02010413          	addi	s0,sp,32
+    8000174c:	00050493          	mv	s1,a0
+    this->timeSlice = DEFAULT_TIME_SLICE;
+    80001750:	00200793          	li	a5,2
+    80001754:	00f53023          	sd	a5,0(a0)
+    this->task = task;
+    80001758:	02b53823          	sd	a1,48(a0)
+    this->argument = argument;
+    8000175c:	04c53023          	sd	a2,64(a0)
+    this->allocated_stack = allocated_stack;
+    80001760:	02d53c23          	sd	a3,56(a0)
+    this->saved_context.sp = (uint64) (&allocated_stack[DEFAULT_STACK_SIZE]);
+    80001764:	000087b7          	lui	a5,0x8
+    80001768:	00f686b3          	add	a3,a3,a5
+    8000176c:	00d53c23          	sd	a3,24(a0)
+    this->saved_context.ra = (uint64) _thread::thread_wrapper;
+    80001770:	00000797          	auipc	a5,0x0
+    80001774:	f6078793          	addi	a5,a5,-160 # 800016d0 <_ZN7_thread14thread_wrapperEv>
+    80001778:	00f53823          	sd	a5,16(a0)
+    this->state = ThreadState::READY;
+    8000177c:	00100793          	li	a5,1
+    80001780:	00f52423          	sw	a5,8(a0)
+    Scheduler::getInstance().put(this);
+    80001784:	00001097          	auipc	ra,0x1
+    80001788:	664080e7          	jalr	1636(ra) # 80002de8 <_ZN9Scheduler11getInstanceEv>
+    8000178c:	00048513          	mv	a0,s1
+    80001790:	00001097          	auipc	ra,0x1
+    80001794:	6f4080e7          	jalr	1780(ra) # 80002e84 <_ZN9Scheduler3putEP7_thread>
+}
+    80001798:	01813083          	ld	ra,24(sp)
+    8000179c:	01013403          	ld	s0,16(sp)
+    800017a0:	00813483          	ld	s1,8(sp)
+    800017a4:	02010113          	addi	sp,sp,32
+    800017a8:	00008067          	ret
+    800017ac:	00008067          	ret
+
+00000000800017b0 <_ZN7_thread8dispatchEv>:
 void _thread::dispatch(){
-    8000176c:	fe010113          	addi	sp,sp,-32
-    80001770:	00113c23          	sd	ra,24(sp)
-    80001774:	00813823          	sd	s0,16(sp)
-    80001778:	00913423          	sd	s1,8(sp)
-    8000177c:	02010413          	addi	s0,sp,32
+    800017b0:	fe010113          	addi	sp,sp,-32
+    800017b4:	00113c23          	sd	ra,24(sp)
+    800017b8:	00813823          	sd	s0,16(sp)
+    800017bc:	00913423          	sd	s1,8(sp)
+    800017c0:	02010413          	addi	s0,sp,32
     Riscv::pushRegisters();
-    80001780:	00000097          	auipc	ra,0x0
-    80001784:	880080e7          	jalr	-1920(ra) # 80001000 <_ZN5Riscv13pushRegistersEv>
+    800017c4:	00000097          	auipc	ra,0x0
+    800017c8:	83c080e7          	jalr	-1988(ra) # 80001000 <_ZN5Riscv13pushRegistersEv>
     _thread* old_running = _thread::running;
-    80001788:	0000a497          	auipc	s1,0xa
-    8000178c:	2f84b483          	ld	s1,760(s1) # 8000ba80 <_ZN7_thread7runningE>
+    800017cc:	0000a497          	auipc	s1,0xa
+    800017d0:	3544b483          	ld	s1,852(s1) # 8000bb20 <_ZN7_thread7runningE>
     {
         is_user_mode_enabled = true;
     }
     bool is_finished() const
     {
         return this->state == ThreadState::FINISHED;
-    80001790:	0084a783          	lw	a5,8(s1)
+    800017d4:	0084a783          	lw	a5,8(s1)
     if (!old_running->is_finished() && !old_running->is_suspended() && !old_running->is_blocked()){
-    80001794:	00500713          	li	a4,5
-    80001798:	00e78a63          	beq	a5,a4,800017ac <_ZN7_thread8dispatchEv+0x40>
-    8000179c:	00300713          	li	a4,3
-    800017a0:	00e78663          	beq	a5,a4,800017ac <_ZN7_thread8dispatchEv+0x40>
-    800017a4:	00400713          	li	a4,4
-    800017a8:	06e79063          	bne	a5,a4,80001808 <_ZN7_thread8dispatchEv+0x9c>
-        Scheduler::getInstance().put(old_running);
-        old_running->resume();
-    }
+    800017d8:	00500713          	li	a4,5
+    800017dc:	00e78a63          	beq	a5,a4,800017f0 <_ZN7_thread8dispatchEv+0x40>
+    800017e0:	00300713          	li	a4,3
+    800017e4:	00e78663          	beq	a5,a4,800017f0 <_ZN7_thread8dispatchEv+0x40>
+    800017e8:	00400713          	li	a4,4
+    800017ec:	06e79063          	bne	a5,a4,8000184c <_ZN7_thread8dispatchEv+0x9c>
     _thread::running = Scheduler::getInstance().get();
-    800017ac:	00001097          	auipc	ra,0x1
-    800017b0:	770080e7          	jalr	1904(ra) # 80002f1c <_ZN9Scheduler11getInstanceEv>
-    800017b4:	00001097          	auipc	ra,0x1
-    800017b8:	7c0080e7          	jalr	1984(ra) # 80002f74 <_ZN9Scheduler3getEv>
-    800017bc:	0000a797          	auipc	a5,0xa
-    800017c0:	2ca7b223          	sd	a0,708(a5) # 8000ba80 <_ZN7_thread7runningE>
-
+    800017f0:	00001097          	auipc	ra,0x1
+    800017f4:	5f8080e7          	jalr	1528(ra) # 80002de8 <_ZN9Scheduler11getInstanceEv>
+    800017f8:	00001097          	auipc	ra,0x1
+    800017fc:	648080e7          	jalr	1608(ra) # 80002e40 <_ZN9Scheduler3getEv>
+    80001800:	0000a797          	auipc	a5,0xa
+    80001804:	32a7b023          	sd	a0,800(a5) # 8000bb20 <_ZN7_thread7runningE>
     _thread::running->state = ThreadState::RUNNING;
-    800017c4:	00200793          	li	a5,2
-    800017c8:	00f52423          	sw	a5,8(a0)
+    80001808:	00200793          	li	a5,2
+    8000180c:	00f52423          	sw	a5,8(a0)
     Riscv::w_sstatus(_thread::running->saved_context.sstatus);
-    800017cc:	02053783          	ld	a5,32(a0)
+    80001810:	02053783          	ld	a5,32(a0)
     __asm__ volatile ("csrw sstatus, %[sstatus]" : : [sstatus] "r"(sstatus));
-    800017d0:	10079073          	csrw	sstatus,a5
+    80001814:	10079073          	csrw	sstatus,a5
     Riscv::w_sepc(_thread::running->saved_context.sepc);
-    800017d4:	02853783          	ld	a5,40(a0)
+    80001818:	02853783          	ld	a5,40(a0)
     __asm__ volatile ("csrw sepc, %[sepc]" : : [sepc] "r"(sepc));
-    800017d8:	14179073          	csrw	sepc,a5
+    8000181c:	14179073          	csrw	sepc,a5
     context_switch(&old_running->saved_context, &_thread::running->saved_context);
-    800017dc:	01050593          	addi	a1,a0,16
-    800017e0:	01048513          	addi	a0,s1,16
-    800017e4:	00000097          	auipc	ra,0x0
-    800017e8:	acc080e7          	jalr	-1332(ra) # 800012b0 <_ZN7_thread14context_switchEPNS_12SavedContextES1_>
+    80001820:	01050593          	addi	a1,a0,16
+    80001824:	01048513          	addi	a0,s1,16
+    80001828:	00000097          	auipc	ra,0x0
+    8000182c:	a88080e7          	jalr	-1400(ra) # 800012b0 <_ZN7_thread14context_switchEPNS_12SavedContextES1_>
     Riscv::popRegisters();
-    800017ec:	00000097          	auipc	ra,0x0
-    800017f0:	890080e7          	jalr	-1904(ra) # 8000107c <_ZN5Riscv12popRegistersEv>
+    80001830:	00000097          	auipc	ra,0x0
+    80001834:	84c080e7          	jalr	-1972(ra) # 8000107c <_ZN5Riscv12popRegistersEv>
 }
-    800017f4:	01813083          	ld	ra,24(sp)
-    800017f8:	01013403          	ld	s0,16(sp)
-    800017fc:	00813483          	ld	s1,8(sp)
-    80001800:	02010113          	addi	sp,sp,32
-    80001804:	00008067          	ret
+    80001838:	01813083          	ld	ra,24(sp)
+    8000183c:	01013403          	ld	s0,16(sp)
+    80001840:	00813483          	ld	s1,8(sp)
+    80001844:	02010113          	addi	sp,sp,32
+    80001848:	00008067          	ret
         Scheduler::getInstance().put(old_running);
-    80001808:	00001097          	auipc	ra,0x1
-    8000180c:	714080e7          	jalr	1812(ra) # 80002f1c <_ZN9Scheduler11getInstanceEv>
-    80001810:	00048513          	mv	a0,s1
-    80001814:	00001097          	auipc	ra,0x1
-    80001818:	7a4080e7          	jalr	1956(ra) # 80002fb8 <_ZN9Scheduler3putEP7_thread>
+    8000184c:	00001097          	auipc	ra,0x1
+    80001850:	59c080e7          	jalr	1436(ra) # 80002de8 <_ZN9Scheduler11getInstanceEv>
+    80001854:	00048513          	mv	a0,s1
+    80001858:	00001097          	auipc	ra,0x1
+    8000185c:	62c080e7          	jalr	1580(ra) # 80002e84 <_ZN9Scheduler3putEP7_thread>
     {
         return this->state == ThreadState::SUSPENDED;
     }
     void resume()
     {
         this->state = ThreadState::READY;
-    8000181c:	00100793          	li	a5,1
-    80001820:	00f4a423          	sw	a5,8(s1)
+    80001860:	00100793          	li	a5,1
+    80001864:	00f4a423          	sw	a5,8(s1)
     }
-    80001824:	f89ff06f          	j	800017ac <_ZN7_thread8dispatchEv+0x40>
+    80001868:	f89ff06f          	j	800017f0 <_ZN7_thread8dispatchEv+0x40>
 
-0000000080001828 <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm>:
-
+000000008000186c <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm>:
 int _thread::create_thread(_thread** handle, _thread::Task task, void* argument, uint64* allocatedStack){
-    80001828:	fc010113          	addi	sp,sp,-64
-    8000182c:	02113c23          	sd	ra,56(sp)
-    80001830:	02813823          	sd	s0,48(sp)
-    80001834:	02913423          	sd	s1,40(sp)
-    80001838:	03213023          	sd	s2,32(sp)
-    8000183c:	01313c23          	sd	s3,24(sp)
-    80001840:	01413823          	sd	s4,16(sp)
-    80001844:	01513423          	sd	s5,8(sp)
-    80001848:	04010413          	addi	s0,sp,64
-    8000184c:	00050913          	mv	s2,a0
-    80001850:	00058993          	mv	s3,a1
-    80001854:	00060a13          	mv	s4,a2
-    80001858:	00068a93          	mv	s5,a3
+    8000186c:	fc010113          	addi	sp,sp,-64
+    80001870:	02113c23          	sd	ra,56(sp)
+    80001874:	02813823          	sd	s0,48(sp)
+    80001878:	02913423          	sd	s1,40(sp)
+    8000187c:	03213023          	sd	s2,32(sp)
+    80001880:	01313c23          	sd	s3,24(sp)
+    80001884:	01413823          	sd	s4,16(sp)
+    80001888:	01513423          	sd	s5,8(sp)
+    8000188c:	04010413          	addi	s0,sp,64
+    80001890:	00050913          	mv	s2,a0
+    80001894:	00058993          	mv	s3,a1
+    80001898:	00060a13          	mv	s4,a2
+    8000189c:	00068a93          	mv	s5,a3
         return MemoryAllocator::getInstance().mem_alloc(n);
-    8000185c:	00002097          	auipc	ra,0x2
-    80001860:	bc0080e7          	jalr	-1088(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80001864:	05000593          	li	a1,80
-    80001868:	00002097          	auipc	ra,0x2
-    8000186c:	c10080e7          	jalr	-1008(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
-    80001870:	00050493          	mv	s1,a0
+    800018a0:	00002097          	auipc	ra,0x2
+    800018a4:	a48080e7          	jalr	-1464(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    800018a8:	05000593          	li	a1,80
+    800018ac:	00002097          	auipc	ra,0x2
+    800018b0:	a98080e7          	jalr	-1384(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
+    800018b4:	00050493          	mv	s1,a0
     _thread* created_thread = new _thread(task, argument, allocatedStack);
-    80001874:	000a8693          	mv	a3,s5
-    80001878:	000a0613          	mv	a2,s4
-    8000187c:	00098593          	mv	a1,s3
-    80001880:	00000097          	auipc	ra,0x0
-    80001884:	e50080e7          	jalr	-432(ra) # 800016d0 <_ZN7_threadC1EPFvPvES0_Pm>
+    800018b8:	000a8693          	mv	a3,s5
+    800018bc:	000a0613          	mv	a2,s4
+    800018c0:	00098593          	mv	a1,s3
+    800018c4:	00000097          	auipc	ra,0x0
+    800018c8:	e50080e7          	jalr	-432(ra) # 80001714 <_ZN7_threadC1EPFvPvES0_Pm>
     if (handle != nullptr) *handle = created_thread;
-    80001888:	00090463          	beqz	s2,80001890 <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm+0x68>
-    8000188c:	00993023          	sd	s1,0(s2)
+    800018cc:	00090463          	beqz	s2,800018d4 <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm+0x68>
+    800018d0:	00993023          	sd	s1,0(s2)
     if (created_thread == nullptr) return -1;
-    80001890:	02048663          	beqz	s1,800018bc <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm+0x94>
+    800018d4:	02048663          	beqz	s1,80001900 <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm+0x94>
     return 0;
-    80001894:	00000513          	li	a0,0
+    800018d8:	00000513          	li	a0,0
 }
-    80001898:	03813083          	ld	ra,56(sp)
-    8000189c:	03013403          	ld	s0,48(sp)
-    800018a0:	02813483          	ld	s1,40(sp)
-    800018a4:	02013903          	ld	s2,32(sp)
-    800018a8:	01813983          	ld	s3,24(sp)
-    800018ac:	01013a03          	ld	s4,16(sp)
-    800018b0:	00813a83          	ld	s5,8(sp)
-    800018b4:	04010113          	addi	sp,sp,64
-    800018b8:	00008067          	ret
+    800018dc:	03813083          	ld	ra,56(sp)
+    800018e0:	03013403          	ld	s0,48(sp)
+    800018e4:	02813483          	ld	s1,40(sp)
+    800018e8:	02013903          	ld	s2,32(sp)
+    800018ec:	01813983          	ld	s3,24(sp)
+    800018f0:	01013a03          	ld	s4,16(sp)
+    800018f4:	00813a83          	ld	s5,8(sp)
+    800018f8:	04010113          	addi	sp,sp,64
+    800018fc:	00008067          	ret
     if (created_thread == nullptr) return -1;
-    800018bc:	fff00513          	li	a0,-1
-    800018c0:	fd9ff06f          	j	80001898 <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm+0x70>
-    800018c4:	00050913          	mv	s2,a0
+    80001900:	fff00513          	li	a0,-1
+    80001904:	fd9ff06f          	j	800018dc <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm+0x70>
+    80001908:	00050913          	mv	s2,a0
         MemoryAllocator::getInstance().mem_free(p);
-    800018c8:	00002097          	auipc	ra,0x2
-    800018cc:	b54080e7          	jalr	-1196(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    800018d0:	00048593          	mv	a1,s1
-    800018d4:	00002097          	auipc	ra,0x2
-    800018d8:	c5c080e7          	jalr	-932(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
-    800018dc:	00090513          	mv	a0,s2
-    800018e0:	0000b097          	auipc	ra,0xb
-    800018e4:	388080e7          	jalr	904(ra) # 8000cc68 <_Unwind_Resume>
+    8000190c:	00002097          	auipc	ra,0x2
+    80001910:	9dc080e7          	jalr	-1572(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80001914:	00048593          	mv	a1,s1
+    80001918:	00002097          	auipc	ra,0x2
+    8000191c:	ae4080e7          	jalr	-1308(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
+    80001920:	00090513          	mv	a0,s2
+    80001924:	0000b097          	auipc	ra,0xb
+    80001928:	3e4080e7          	jalr	996(ra) # 8000cd08 <_Unwind_Resume>
 
-00000000800018e8 <_ZN7_thread11exit_threadEv>:
-    _thread::running->task(_thread::running->argument);
-    thread_exit();
-}
+000000008000192c <_ZN7_thread11exit_threadEv>:
 
 int _thread::exit_thread(){
     if (!_thread::running->is_running()) return -1;
-    800018e8:	0000a797          	auipc	a5,0xa
-    800018ec:	1987b783          	ld	a5,408(a5) # 8000ba80 <_ZN7_thread7runningE>
+    8000192c:	0000a797          	auipc	a5,0xa
+    80001930:	1f47b783          	ld	a5,500(a5) # 8000bb20 <_ZN7_thread7runningE>
         return this->state == ThreadState::RUNNING;
-    800018f0:	0087a683          	lw	a3,8(a5)
-    800018f4:	00200713          	li	a4,2
-    800018f8:	02e69c63          	bne	a3,a4,80001930 <_ZN7_thread11exit_threadEv+0x48>
+    80001934:	0087a683          	lw	a3,8(a5)
+    80001938:	00200713          	li	a4,2
+    8000193c:	02e69c63          	bne	a3,a4,80001974 <_ZN7_thread11exit_threadEv+0x48>
 int _thread::exit_thread(){
-    800018fc:	ff010113          	addi	sp,sp,-16
-    80001900:	00113423          	sd	ra,8(sp)
-    80001904:	00813023          	sd	s0,0(sp)
-    80001908:	01010413          	addi	s0,sp,16
+    80001940:	ff010113          	addi	sp,sp,-16
+    80001944:	00113423          	sd	ra,8(sp)
+    80001948:	00813023          	sd	s0,0(sp)
+    8000194c:	01010413          	addi	s0,sp,16
         this->state = ThreadState::FINISHED;
-    8000190c:	00500713          	li	a4,5
-    80001910:	00e7a423          	sw	a4,8(a5)
+    80001950:	00500713          	li	a4,5
+    80001954:	00e7a423          	sw	a4,8(a5)
     _thread::running->finish();
     _thread::dispatch();
-    80001914:	00000097          	auipc	ra,0x0
-    80001918:	e58080e7          	jalr	-424(ra) # 8000176c <_ZN7_thread8dispatchEv>
+    80001958:	00000097          	auipc	ra,0x0
+    8000195c:	e58080e7          	jalr	-424(ra) # 800017b0 <_ZN7_thread8dispatchEv>
     return 0;
-    8000191c:	00000513          	li	a0,0
+    80001960:	00000513          	li	a0,0
 }
-    80001920:	00813083          	ld	ra,8(sp)
-    80001924:	00013403          	ld	s0,0(sp)
-    80001928:	01010113          	addi	sp,sp,16
-    8000192c:	00008067          	ret
+    80001964:	00813083          	ld	ra,8(sp)
+    80001968:	00013403          	ld	s0,0(sp)
+    8000196c:	01010113          	addi	sp,sp,16
+    80001970:	00008067          	ret
     if (!_thread::running->is_running()) return -1;
-    80001930:	fff00513          	li	a0,-1
+    80001974:	fff00513          	li	a0,-1
 }
-    80001934:	00008067          	ret
+    80001978:	00008067          	ret
 
-0000000080001938 <_ZN7_thread19switch_to_user_modeEv>:
+000000008000197c <_ZN7_thread19switch_to_user_modeEv>:
 
 bool _thread::switch_to_user_mode(){
-    80001938:	ff010113          	addi	sp,sp,-16
-    8000193c:	00813423          	sd	s0,8(sp)
-    80001940:	01010413          	addi	s0,sp,16
+    8000197c:	ff010113          	addi	sp,sp,-16
+    80001980:	00813423          	sd	s0,8(sp)
+    80001984:	01010413          	addi	s0,sp,16
 }
 inline void Riscv::w_a0(uint64 val) {
     __asm__ volatile ("mv a0, %[src]": : [src]"r"(val));
-    80001944:	10000793          	li	a5,256
-    80001948:	00078513          	mv	a0,a5
+    80001988:	10000793          	li	a5,256
+    8000198c:	00078513          	mv	a0,a5
     __asm__ volatile ("ecall");
-    8000194c:	00000073          	ecall
+    80001990:	00000073          	ecall
     Riscv::w_a0(SyscallID::SW_USR);
     Riscv::ecall();
     return true;
-    80001950:	00100513          	li	a0,1
-    80001954:	00813403          	ld	s0,8(sp)
-    80001958:	01010113          	addi	sp,sp,16
-    8000195c:	00008067          	ret
+    80001994:	00100513          	li	a0,1
+    80001998:	00813403          	ld	s0,8(sp)
+    8000199c:	01010113          	addi	sp,sp,16
+    800019a0:	00008067          	ret
 
-0000000080001960 <_ZN7_thread14thread_wrapperEv>:
-void _thread::thread_wrapper() {
-    80001960:	ff010113          	addi	sp,sp,-16
-    80001964:	00113423          	sd	ra,8(sp)
-    80001968:	00813023          	sd	s0,0(sp)
-    8000196c:	01010413          	addi	s0,sp,16
-    Riscv::popSppSpie();
-    80001970:	00001097          	auipc	ra,0x1
-    80001974:	bbc080e7          	jalr	-1092(ra) # 8000252c <_ZN5Riscv10popSppSpieEv>
-    if (is_user_mode_enabled){
-    80001978:	0000a797          	auipc	a5,0xa
-    8000197c:	1107c783          	lbu	a5,272(a5) # 8000ba88 <_ZN7_thread20is_user_mode_enabledE>
-    80001980:	02079863          	bnez	a5,800019b0 <_ZN7_thread14thread_wrapperEv+0x50>
-    _thread::running->task(_thread::running->argument);
-    80001984:	0000a797          	auipc	a5,0xa
-    80001988:	0fc7b783          	ld	a5,252(a5) # 8000ba80 <_ZN7_thread7runningE>
-    8000198c:	0307b703          	ld	a4,48(a5)
-    80001990:	0407b503          	ld	a0,64(a5)
-    80001994:	000700e7          	jalr	a4
-    thread_exit();
-    80001998:	00000097          	auipc	ra,0x0
-    8000199c:	a7c080e7          	jalr	-1412(ra) # 80001414 <thread_exit>
-}
-    800019a0:	00813083          	ld	ra,8(sp)
-    800019a4:	00013403          	ld	s0,0(sp)
-    800019a8:	01010113          	addi	sp,sp,16
-    800019ac:	00008067          	ret
-        _thread::switch_to_user_mode();
-    800019b0:	00000097          	auipc	ra,0x0
-    800019b4:	f88080e7          	jalr	-120(ra) # 80001938 <_ZN7_thread19switch_to_user_modeEv>
-    800019b8:	fcdff06f          	j	80001984 <_ZN7_thread14thread_wrapperEv+0x24>
-
-00000000800019bc <_ZL9fibonaccim>:
-        //thread_dispatch();
-    }
-}
-
-static uint64 fibonacci(uint64 n)
-{
-    800019bc:	fe010113          	addi	sp,sp,-32
-    800019c0:	00113c23          	sd	ra,24(sp)
-    800019c4:	00813823          	sd	s0,16(sp)
-    800019c8:	00913423          	sd	s1,8(sp)
-    800019cc:	01213023          	sd	s2,0(sp)
-    800019d0:	02010413          	addi	s0,sp,32
-    800019d4:	00050493          	mv	s1,a0
-    if (n == 0 || n == 1) { return n; }
-    800019d8:	00100793          	li	a5,1
-    800019dc:	02a7f863          	bgeu	a5,a0,80001a0c <_ZL9fibonaccim+0x50>
-    if (n % 10 == 0) { _thread::dispatch(); }
-    800019e0:	00a00793          	li	a5,10
-    800019e4:	02f577b3          	remu	a5,a0,a5
-    800019e8:	02078e63          	beqz	a5,80001a24 <_ZL9fibonaccim+0x68>
-    return fibonacci(n - 1) + fibonacci(n - 2);
-    800019ec:	fff48513          	addi	a0,s1,-1
-    800019f0:	00000097          	auipc	ra,0x0
-    800019f4:	fcc080e7          	jalr	-52(ra) # 800019bc <_ZL9fibonaccim>
-    800019f8:	00050913          	mv	s2,a0
-    800019fc:	ffe48513          	addi	a0,s1,-2
-    80001a00:	00000097          	auipc	ra,0x0
-    80001a04:	fbc080e7          	jalr	-68(ra) # 800019bc <_ZL9fibonaccim>
-    80001a08:	00a90533          	add	a0,s2,a0
-}
-    80001a0c:	01813083          	ld	ra,24(sp)
-    80001a10:	01013403          	ld	s0,16(sp)
-    80001a14:	00813483          	ld	s1,8(sp)
-    80001a18:	00013903          	ld	s2,0(sp)
-    80001a1c:	02010113          	addi	sp,sp,32
-    80001a20:	00008067          	ret
-    if (n % 10 == 0) { _thread::dispatch(); }
-    80001a24:	00000097          	auipc	ra,0x0
-    80001a28:	d48080e7          	jalr	-696(ra) # 8000176c <_ZN7_thread8dispatchEv>
-    80001a2c:	fc1ff06f          	j	800019ec <_ZL9fibonaccim+0x30>
-
-0000000080001a30 <_Z11workerBodyAv>:
-{
-    80001a30:	fe010113          	addi	sp,sp,-32
-    80001a34:	00113c23          	sd	ra,24(sp)
-    80001a38:	00813823          	sd	s0,16(sp)
-    80001a3c:	00913423          	sd	s1,8(sp)
-    80001a40:	02010413          	addi	s0,sp,32
-    for (uint64 i = 0; i < 10; i++)
-    80001a44:	00000493          	li	s1,0
-    80001a48:	0300006f          	j	80001a78 <_Z11workerBodyAv+0x48>
-        for (uint64 j = 0; j < 10000; j++)
-    80001a4c:	00168693          	addi	a3,a3,1
-    80001a50:	000027b7          	lui	a5,0x2
-    80001a54:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80001a58:	00d7ee63          	bltu	a5,a3,80001a74 <_Z11workerBodyAv+0x44>
-            for (uint64 k = 0; k < 30000; k++)
-    80001a5c:	00000713          	li	a4,0
-    80001a60:	000077b7          	lui	a5,0x7
-    80001a64:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80001a68:	fee7e2e3          	bltu	a5,a4,80001a4c <_Z11workerBodyAv+0x1c>
-    80001a6c:	00170713          	addi	a4,a4,1
-    80001a70:	ff1ff06f          	j	80001a60 <_Z11workerBodyAv+0x30>
-    for (uint64 i = 0; i < 10; i++)
-    80001a74:	00148493          	addi	s1,s1,1
-    80001a78:	00900793          	li	a5,9
-    80001a7c:	0297ec63          	bltu	a5,s1,80001ab4 <_Z11workerBodyAv+0x84>
-        printString1("A: i=");
-    80001a80:	00007517          	auipc	a0,0x7
-    80001a84:	5a050513          	addi	a0,a0,1440 # 80009020 <CONSOLE_STATUS+0x10>
-    80001a88:	00002097          	auipc	ra,0x2
-    80001a8c:	b40080e7          	jalr	-1216(ra) # 800035c8 <_Z12printString1PKc>
-        printInteger1(i);
-    80001a90:	00048513          	mv	a0,s1
-    80001a94:	00002097          	auipc	ra,0x2
-    80001a98:	ba4080e7          	jalr	-1116(ra) # 80003638 <_Z13printInteger1m>
-        printString1("\n");
-    80001a9c:	00008517          	auipc	a0,0x8
-    80001aa0:	9ac50513          	addi	a0,a0,-1620 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001aa4:	00002097          	auipc	ra,0x2
-    80001aa8:	b24080e7          	jalr	-1244(ra) # 800035c8 <_Z12printString1PKc>
-        for (uint64 j = 0; j < 10000; j++)
-    80001aac:	00000693          	li	a3,0
-    80001ab0:	fa1ff06f          	j	80001a50 <_Z11workerBodyAv+0x20>
-}
-    80001ab4:	01813083          	ld	ra,24(sp)
-    80001ab8:	01013403          	ld	s0,16(sp)
-    80001abc:	00813483          	ld	s1,8(sp)
-    80001ac0:	02010113          	addi	sp,sp,32
-    80001ac4:	00008067          	ret
-
-0000000080001ac8 <_Z11workerBodyBv>:
-{
-    80001ac8:	fe010113          	addi	sp,sp,-32
-    80001acc:	00113c23          	sd	ra,24(sp)
-    80001ad0:	00813823          	sd	s0,16(sp)
-    80001ad4:	00913423          	sd	s1,8(sp)
-    80001ad8:	02010413          	addi	s0,sp,32
-    for (uint64 i = 0; i < 16; i++)
-    80001adc:	00000493          	li	s1,0
-    80001ae0:	0300006f          	j	80001b10 <_Z11workerBodyBv+0x48>
-        for (uint64 j = 0; j < 10000; j++)
-    80001ae4:	00168693          	addi	a3,a3,1
-    80001ae8:	000027b7          	lui	a5,0x2
-    80001aec:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80001af0:	00d7ee63          	bltu	a5,a3,80001b0c <_Z11workerBodyBv+0x44>
-            for (uint64 k = 0; k < 30000; k++)
-    80001af4:	00000713          	li	a4,0
-    80001af8:	000077b7          	lui	a5,0x7
-    80001afc:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80001b00:	fee7e2e3          	bltu	a5,a4,80001ae4 <_Z11workerBodyBv+0x1c>
-    80001b04:	00170713          	addi	a4,a4,1
-    80001b08:	ff1ff06f          	j	80001af8 <_Z11workerBodyBv+0x30>
-    for (uint64 i = 0; i < 16; i++)
-    80001b0c:	00148493          	addi	s1,s1,1
-    80001b10:	00f00793          	li	a5,15
-    80001b14:	0297ec63          	bltu	a5,s1,80001b4c <_Z11workerBodyBv+0x84>
-        printString1("B: i=");
-    80001b18:	00007517          	auipc	a0,0x7
-    80001b1c:	51050513          	addi	a0,a0,1296 # 80009028 <CONSOLE_STATUS+0x18>
-    80001b20:	00002097          	auipc	ra,0x2
-    80001b24:	aa8080e7          	jalr	-1368(ra) # 800035c8 <_Z12printString1PKc>
-        printInteger1(i);
-    80001b28:	00048513          	mv	a0,s1
-    80001b2c:	00002097          	auipc	ra,0x2
-    80001b30:	b0c080e7          	jalr	-1268(ra) # 80003638 <_Z13printInteger1m>
-        printString1("\n");
-    80001b34:	00008517          	auipc	a0,0x8
-    80001b38:	91450513          	addi	a0,a0,-1772 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001b3c:	00002097          	auipc	ra,0x2
-    80001b40:	a8c080e7          	jalr	-1396(ra) # 800035c8 <_Z12printString1PKc>
-        for (uint64 j = 0; j < 10000; j++)
-    80001b44:	00000693          	li	a3,0
-    80001b48:	fa1ff06f          	j	80001ae8 <_Z11workerBodyBv+0x20>
-}
-    80001b4c:	01813083          	ld	ra,24(sp)
-    80001b50:	01013403          	ld	s0,16(sp)
-    80001b54:	00813483          	ld	s1,8(sp)
-    80001b58:	02010113          	addi	sp,sp,32
-    80001b5c:	00008067          	ret
-
-0000000080001b60 <_Z11workerBodyCv>:
-
-void workerBodyC()
-{
-    80001b60:	fe010113          	addi	sp,sp,-32
-    80001b64:	00113c23          	sd	ra,24(sp)
-    80001b68:	00813823          	sd	s0,16(sp)
-    80001b6c:	00913423          	sd	s1,8(sp)
-    80001b70:	01213023          	sd	s2,0(sp)
-    80001b74:	02010413          	addi	s0,sp,32
-    uint8 i = 0;
-    80001b78:	00000493          	li	s1,0
-    80001b7c:	0380006f          	j	80001bb4 <_Z11workerBodyCv+0x54>
-    for (; i < 3; i++)
-    {
-        printString1("C: i=");
-    80001b80:	00007517          	auipc	a0,0x7
-    80001b84:	4b050513          	addi	a0,a0,1200 # 80009030 <CONSOLE_STATUS+0x20>
-    80001b88:	00002097          	auipc	ra,0x2
-    80001b8c:	a40080e7          	jalr	-1472(ra) # 800035c8 <_Z12printString1PKc>
-        printInteger1(i);
-    80001b90:	00048513          	mv	a0,s1
-    80001b94:	00002097          	auipc	ra,0x2
-    80001b98:	aa4080e7          	jalr	-1372(ra) # 80003638 <_Z13printInteger1m>
-        printString1("\n");
-    80001b9c:	00008517          	auipc	a0,0x8
-    80001ba0:	8ac50513          	addi	a0,a0,-1876 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001ba4:	00002097          	auipc	ra,0x2
-    80001ba8:	a24080e7          	jalr	-1500(ra) # 800035c8 <_Z12printString1PKc>
-    for (; i < 3; i++)
-    80001bac:	0014849b          	addiw	s1,s1,1
-    80001bb0:	0ff4f493          	andi	s1,s1,255
-    80001bb4:	00200793          	li	a5,2
-    80001bb8:	fc97f4e3          	bgeu	a5,s1,80001b80 <_Z11workerBodyCv+0x20>
-    }
-
-    printString1("C: yield\n");
-    80001bbc:	00007517          	auipc	a0,0x7
-    80001bc0:	47c50513          	addi	a0,a0,1148 # 80009038 <CONSOLE_STATUS+0x28>
-    80001bc4:	00002097          	auipc	ra,0x2
-    80001bc8:	a04080e7          	jalr	-1532(ra) # 800035c8 <_Z12printString1PKc>
-    __asm__ ("li t1, 7");
-    80001bcc:	00700313          	li	t1,7
-    _thread::dispatch();
-    80001bd0:	00000097          	auipc	ra,0x0
-    80001bd4:	b9c080e7          	jalr	-1124(ra) # 8000176c <_ZN7_thread8dispatchEv>
-
-    uint64 t1 = 0;
-    __asm__ ("mv %[t1], t1" : [t1] "=r"(t1));
-    80001bd8:	00030913          	mv	s2,t1
-
-    printString1("C: t1=");
-    80001bdc:	00007517          	auipc	a0,0x7
-    80001be0:	46c50513          	addi	a0,a0,1132 # 80009048 <CONSOLE_STATUS+0x38>
-    80001be4:	00002097          	auipc	ra,0x2
-    80001be8:	9e4080e7          	jalr	-1564(ra) # 800035c8 <_Z12printString1PKc>
-    printInteger1(t1);
-    80001bec:	00090513          	mv	a0,s2
-    80001bf0:	00002097          	auipc	ra,0x2
-    80001bf4:	a48080e7          	jalr	-1464(ra) # 80003638 <_Z13printInteger1m>
-    printString1("\n");
-    80001bf8:	00008517          	auipc	a0,0x8
-    80001bfc:	85050513          	addi	a0,a0,-1968 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001c00:	00002097          	auipc	ra,0x2
-    80001c04:	9c8080e7          	jalr	-1592(ra) # 800035c8 <_Z12printString1PKc>
-
-    uint64 result = fibonacci(12);
-    80001c08:	00c00513          	li	a0,12
-    80001c0c:	00000097          	auipc	ra,0x0
-    80001c10:	db0080e7          	jalr	-592(ra) # 800019bc <_ZL9fibonaccim>
-    80001c14:	00050913          	mv	s2,a0
-    printString1("C: fibonaci=");
-    80001c18:	00007517          	auipc	a0,0x7
-    80001c1c:	43850513          	addi	a0,a0,1080 # 80009050 <CONSOLE_STATUS+0x40>
-    80001c20:	00002097          	auipc	ra,0x2
-    80001c24:	9a8080e7          	jalr	-1624(ra) # 800035c8 <_Z12printString1PKc>
-    printInteger1(result);
-    80001c28:	00090513          	mv	a0,s2
-    80001c2c:	00002097          	auipc	ra,0x2
-    80001c30:	a0c080e7          	jalr	-1524(ra) # 80003638 <_Z13printInteger1m>
-    printString1("\n");
-    80001c34:	00008517          	auipc	a0,0x8
-    80001c38:	81450513          	addi	a0,a0,-2028 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001c3c:	00002097          	auipc	ra,0x2
-    80001c40:	98c080e7          	jalr	-1652(ra) # 800035c8 <_Z12printString1PKc>
-    80001c44:	0380006f          	j	80001c7c <_Z11workerBodyCv+0x11c>
-
-    for (; i < 6; i++)
-    {
-        printString1("C: i=");
-    80001c48:	00007517          	auipc	a0,0x7
-    80001c4c:	3e850513          	addi	a0,a0,1000 # 80009030 <CONSOLE_STATUS+0x20>
-    80001c50:	00002097          	auipc	ra,0x2
-    80001c54:	978080e7          	jalr	-1672(ra) # 800035c8 <_Z12printString1PKc>
-        printInteger1(i);
-    80001c58:	00048513          	mv	a0,s1
-    80001c5c:	00002097          	auipc	ra,0x2
-    80001c60:	9dc080e7          	jalr	-1572(ra) # 80003638 <_Z13printInteger1m>
-        printString1("\n");
-    80001c64:	00007517          	auipc	a0,0x7
-    80001c68:	7e450513          	addi	a0,a0,2020 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001c6c:	00002097          	auipc	ra,0x2
-    80001c70:	95c080e7          	jalr	-1700(ra) # 800035c8 <_Z12printString1PKc>
-    for (; i < 6; i++)
-    80001c74:	0014849b          	addiw	s1,s1,1
-    80001c78:	0ff4f493          	andi	s1,s1,255
-    80001c7c:	00500793          	li	a5,5
-    80001c80:	fc97f4e3          	bgeu	a5,s1,80001c48 <_Z11workerBodyCv+0xe8>
-    }
-//    _thread::yield();
-}
-    80001c84:	01813083          	ld	ra,24(sp)
-    80001c88:	01013403          	ld	s0,16(sp)
-    80001c8c:	00813483          	ld	s1,8(sp)
-    80001c90:	00013903          	ld	s2,0(sp)
-    80001c94:	02010113          	addi	sp,sp,32
-    80001c98:	00008067          	ret
-
-0000000080001c9c <_Z11workerBodyDv>:
-
-void workerBodyD()
-{
-    80001c9c:	fe010113          	addi	sp,sp,-32
-    80001ca0:	00113c23          	sd	ra,24(sp)
-    80001ca4:	00813823          	sd	s0,16(sp)
-    80001ca8:	00913423          	sd	s1,8(sp)
-    80001cac:	01213023          	sd	s2,0(sp)
-    80001cb0:	02010413          	addi	s0,sp,32
-    uint8 i = 10;
-    80001cb4:	00a00493          	li	s1,10
-    80001cb8:	0380006f          	j	80001cf0 <_Z11workerBodyDv+0x54>
-    for (; i < 13; i++)
-    {
-        printString1("D: i=");
-    80001cbc:	00007517          	auipc	a0,0x7
-    80001cc0:	3a450513          	addi	a0,a0,932 # 80009060 <CONSOLE_STATUS+0x50>
-    80001cc4:	00002097          	auipc	ra,0x2
-    80001cc8:	904080e7          	jalr	-1788(ra) # 800035c8 <_Z12printString1PKc>
-        printInteger1(i);
-    80001ccc:	00048513          	mv	a0,s1
-    80001cd0:	00002097          	auipc	ra,0x2
-    80001cd4:	968080e7          	jalr	-1688(ra) # 80003638 <_Z13printInteger1m>
-        printString1("\n");
-    80001cd8:	00007517          	auipc	a0,0x7
-    80001cdc:	77050513          	addi	a0,a0,1904 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001ce0:	00002097          	auipc	ra,0x2
-    80001ce4:	8e8080e7          	jalr	-1816(ra) # 800035c8 <_Z12printString1PKc>
-    for (; i < 13; i++)
-    80001ce8:	0014849b          	addiw	s1,s1,1
-    80001cec:	0ff4f493          	andi	s1,s1,255
-    80001cf0:	00c00793          	li	a5,12
-    80001cf4:	fc97f4e3          	bgeu	a5,s1,80001cbc <_Z11workerBodyDv+0x20>
-    }
-
-    printString1("D: yield\n");
-    80001cf8:	00007517          	auipc	a0,0x7
-    80001cfc:	37050513          	addi	a0,a0,880 # 80009068 <CONSOLE_STATUS+0x58>
-    80001d00:	00002097          	auipc	ra,0x2
-    80001d04:	8c8080e7          	jalr	-1848(ra) # 800035c8 <_Z12printString1PKc>
-    __asm__ ("li t1, 5");
-    80001d08:	00500313          	li	t1,5
-    _thread::dispatch();
-    80001d0c:	00000097          	auipc	ra,0x0
-    80001d10:	a60080e7          	jalr	-1440(ra) # 8000176c <_ZN7_thread8dispatchEv>
-
-    uint64 result = fibonacci(16);
-    80001d14:	01000513          	li	a0,16
-    80001d18:	00000097          	auipc	ra,0x0
-    80001d1c:	ca4080e7          	jalr	-860(ra) # 800019bc <_ZL9fibonaccim>
-    80001d20:	00050913          	mv	s2,a0
-    printString1("D: fibonaci=");
-    80001d24:	00007517          	auipc	a0,0x7
-    80001d28:	35450513          	addi	a0,a0,852 # 80009078 <CONSOLE_STATUS+0x68>
-    80001d2c:	00002097          	auipc	ra,0x2
-    80001d30:	89c080e7          	jalr	-1892(ra) # 800035c8 <_Z12printString1PKc>
-    printInteger1(result);
-    80001d34:	00090513          	mv	a0,s2
-    80001d38:	00002097          	auipc	ra,0x2
-    80001d3c:	900080e7          	jalr	-1792(ra) # 80003638 <_Z13printInteger1m>
-    printString1("\n");
-    80001d40:	00007517          	auipc	a0,0x7
-    80001d44:	70850513          	addi	a0,a0,1800 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001d48:	00002097          	auipc	ra,0x2
-    80001d4c:	880080e7          	jalr	-1920(ra) # 800035c8 <_Z12printString1PKc>
-    80001d50:	0380006f          	j	80001d88 <_Z11workerBodyDv+0xec>
-
-    for (; i < 16; i++)
-    {
-        printString1("D: i=");
-    80001d54:	00007517          	auipc	a0,0x7
-    80001d58:	30c50513          	addi	a0,a0,780 # 80009060 <CONSOLE_STATUS+0x50>
-    80001d5c:	00002097          	auipc	ra,0x2
-    80001d60:	86c080e7          	jalr	-1940(ra) # 800035c8 <_Z12printString1PKc>
-        printInteger1(i);
-    80001d64:	00048513          	mv	a0,s1
-    80001d68:	00002097          	auipc	ra,0x2
-    80001d6c:	8d0080e7          	jalr	-1840(ra) # 80003638 <_Z13printInteger1m>
-        printString1("\n");
-    80001d70:	00007517          	auipc	a0,0x7
-    80001d74:	6d850513          	addi	a0,a0,1752 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80001d78:	00002097          	auipc	ra,0x2
-    80001d7c:	850080e7          	jalr	-1968(ra) # 800035c8 <_Z12printString1PKc>
-    for (; i < 16; i++)
-    80001d80:	0014849b          	addiw	s1,s1,1
-    80001d84:	0ff4f493          	andi	s1,s1,255
-    80001d88:	00f00793          	li	a5,15
-    80001d8c:	fc97f4e3          	bgeu	a5,s1,80001d54 <_Z11workerBodyDv+0xb8>
-    }
-//    _thread::yield();
-    80001d90:	01813083          	ld	ra,24(sp)
-    80001d94:	01013403          	ld	s0,16(sp)
-    80001d98:	00813483          	ld	s1,8(sp)
-    80001d9c:	00013903          	ld	s2,0(sp)
-    80001da0:	02010113          	addi	sp,sp,32
-    80001da4:	00008067          	ret
-
-0000000080001da8 <_Z19idle_thread_wrapperPv>:
-#include "../test/Threads_C_API_test.hpp"
+00000000800019a4 <_Z19idle_thread_wrapperPv>:
+#include "../h/syscall_cpp.hpp"
+#include "../h/_console.hpp"
 
 extern void userMain();
-extern void testConsumerProducer();
 
 void idle_thread_wrapper(void*){
-    80001da8:	ff010113          	addi	sp,sp,-16
-    80001dac:	00113423          	sd	ra,8(sp)
-    80001db0:	00813023          	sd	s0,0(sp)
-    80001db4:	01010413          	addi	s0,sp,16
+    800019a4:	ff010113          	addi	sp,sp,-16
+    800019a8:	00113423          	sd	ra,8(sp)
+    800019ac:	00813023          	sd	s0,0(sp)
+    800019b0:	01010413          	addi	s0,sp,16
     while(true){
         thread_dispatch();
-    80001db8:	fffff097          	auipc	ra,0xfffff
-    80001dbc:	69c080e7          	jalr	1692(ra) # 80001454 <thread_dispatch>
+    800019b4:	00000097          	auipc	ra,0x0
+    800019b8:	aa0080e7          	jalr	-1376(ra) # 80001454 <thread_dispatch>
     while(true){
-    80001dc0:	ff9ff06f          	j	80001db8 <_Z19idle_thread_wrapperPv+0x10>
+    800019bc:	ff9ff06f          	j	800019b4 <_Z19idle_thread_wrapperPv+0x10>
 
-0000000080001dc4 <_Z9a_wrapperPv>:
+00000000800019c0 <_Z9a_wrapperPv>:
     }
 }
 
 void a_wrapper(void*){
-    80001dc4:	ff010113          	addi	sp,sp,-16
-    80001dc8:	00113423          	sd	ra,8(sp)
-    80001dcc:	00813023          	sd	s0,0(sp)
-    80001dd0:	01010413          	addi	s0,sp,16
+    800019c0:	ff010113          	addi	sp,sp,-16
+    800019c4:	00113423          	sd	ra,8(sp)
+    800019c8:	00813023          	sd	s0,0(sp)
+    800019cc:	01010413          	addi	s0,sp,16
     userMain();
-    80001dd4:	00004097          	auipc	ra,0x4
-    80001dd8:	460080e7          	jalr	1120(ra) # 80006234 <_Z8userMainv>
+    800019d0:	00004097          	auipc	ra,0x4
+    800019d4:	730080e7          	jalr	1840(ra) # 80006100 <_Z8userMainv>
 }
-    80001ddc:	00813083          	ld	ra,8(sp)
-    80001de0:	00013403          	ld	s0,0(sp)
-    80001de4:	01010113          	addi	sp,sp,16
-    80001de8:	00008067          	ret
+    800019d8:	00813083          	ld	ra,8(sp)
+    800019dc:	00013403          	ld	s0,0(sp)
+    800019e0:	01010113          	addi	sp,sp,16
+    800019e4:	00008067          	ret
 
-0000000080001dec <main>:
+00000000800019e8 <main>:
 
 _thread* idle_thread;
 
 int main()
 {
-    80001dec:	fd010113          	addi	sp,sp,-48
-    80001df0:	02113423          	sd	ra,40(sp)
-    80001df4:	02813023          	sd	s0,32(sp)
-    80001df8:	00913c23          	sd	s1,24(sp)
-    80001dfc:	03010413          	addi	s0,sp,48
+    800019e8:	fd010113          	addi	sp,sp,-48
+    800019ec:	02113423          	sd	ra,40(sp)
+    800019f0:	02813023          	sd	s0,32(sp)
+    800019f4:	00913c23          	sd	s1,24(sp)
+    800019f8:	03010413          	addi	s0,sp,48
     Riscv::w_stvec((uint64) &Riscv::supervisorTrap);
-    80001e00:	0000a797          	auipc	a5,0xa
-    80001e04:	c087b783          	ld	a5,-1016(a5) # 8000ba08 <_GLOBAL_OFFSET_TABLE_+0x30>
+    800019fc:	0000a797          	auipc	a5,0xa
+    80001a00:	0ac7b783          	ld	a5,172(a5) # 8000baa8 <_GLOBAL_OFFSET_TABLE_+0x30>
     __asm__ volatile ("csrw stvec, %[stvec]" : : [stvec] "r"(stvec));
-    80001e08:	10579073          	csrw	stvec,a5
+    80001a04:	10579073          	csrw	stvec,a5
     IO::init();
-    80001e0c:	00001097          	auipc	ra,0x1
-    80001e10:	274080e7          	jalr	628(ra) # 80003080 <_ZN2IO4initEv>
+    80001a08:	00001097          	auipc	ra,0x1
+    80001a0c:	544080e7          	jalr	1348(ra) # 80002f4c <_ZN2IO4initEv>
     _thread* kernel_thread, *a_thread;
     thread_create(&kernel_thread, nullptr, nullptr);
-    80001e14:	00000613          	li	a2,0
-    80001e18:	00000593          	li	a1,0
-    80001e1c:	fd840513          	addi	a0,s0,-40
-    80001e20:	fffff097          	auipc	ra,0xfffff
-    80001e24:	56c080e7          	jalr	1388(ra) # 8000138c <thread_create>
+    80001a10:	00000613          	li	a2,0
+    80001a14:	00000593          	li	a1,0
+    80001a18:	fd840513          	addi	a0,s0,-40
+    80001a1c:	00000097          	auipc	ra,0x0
+    80001a20:	970080e7          	jalr	-1680(ra) # 8000138c <thread_create>
     thread_create(&idle_thread, idle_thread_wrapper, nullptr);
-    80001e28:	00000613          	li	a2,0
-    80001e2c:	00000597          	auipc	a1,0x0
-    80001e30:	f7c58593          	addi	a1,a1,-132 # 80001da8 <_Z19idle_thread_wrapperPv>
-    80001e34:	0000a517          	auipc	a0,0xa
-    80001e38:	c6450513          	addi	a0,a0,-924 # 8000ba98 <idle_thread>
-    80001e3c:	fffff097          	auipc	ra,0xfffff
-    80001e40:	550080e7          	jalr	1360(ra) # 8000138c <thread_create>
+    80001a24:	00000613          	li	a2,0
+    80001a28:	00000597          	auipc	a1,0x0
+    80001a2c:	f7c58593          	addi	a1,a1,-132 # 800019a4 <_Z19idle_thread_wrapperPv>
+    80001a30:	0000a517          	auipc	a0,0xa
+    80001a34:	10850513          	addi	a0,a0,264 # 8000bb38 <idle_thread>
+    80001a38:	00000097          	auipc	ra,0x0
+    80001a3c:	954080e7          	jalr	-1708(ra) # 8000138c <thread_create>
     _thread::running = kernel_thread;
-    80001e44:	0000a797          	auipc	a5,0xa
-    80001e48:	bbc7b783          	ld	a5,-1092(a5) # 8000ba00 <_GLOBAL_OFFSET_TABLE_+0x28>
-    80001e4c:	fd843703          	ld	a4,-40(s0)
-    80001e50:	00e7b023          	sd	a4,0(a5)
+    80001a40:	0000a797          	auipc	a5,0xa
+    80001a44:	0607b783          	ld	a5,96(a5) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    80001a48:	fd843703          	ld	a4,-40(s0)
+    80001a4c:	00e7b023          	sd	a4,0(a5)
     thread_create(&a_thread, a_wrapper, nullptr);
-    80001e54:	00000613          	li	a2,0
-    80001e58:	00000597          	auipc	a1,0x0
-    80001e5c:	f6c58593          	addi	a1,a1,-148 # 80001dc4 <_Z9a_wrapperPv>
-    80001e60:	fd040513          	addi	a0,s0,-48
-    80001e64:	fffff097          	auipc	ra,0xfffff
-    80001e68:	528080e7          	jalr	1320(ra) # 8000138c <thread_create>
+    80001a50:	00000613          	li	a2,0
+    80001a54:	00000597          	auipc	a1,0x0
+    80001a58:	f6c58593          	addi	a1,a1,-148 # 800019c0 <_Z9a_wrapperPv>
+    80001a5c:	fd040513          	addi	a0,s0,-48
+    80001a60:	00000097          	auipc	ra,0x0
+    80001a64:	92c080e7          	jalr	-1748(ra) # 8000138c <thread_create>
         is_user_mode_enabled = true;
-    80001e6c:	0000a797          	auipc	a5,0xa
-    80001e70:	ba47b783          	ld	a5,-1116(a5) # 8000ba10 <_GLOBAL_OFFSET_TABLE_+0x38>
-    80001e74:	00100713          	li	a4,1
-    80001e78:	00e78023          	sb	a4,0(a5)
+    80001a68:	0000a797          	auipc	a5,0xa
+    80001a6c:	0487b783          	ld	a5,72(a5) # 8000bab0 <_GLOBAL_OFFSET_TABLE_+0x38>
+    80001a70:	00100713          	li	a4,1
+    80001a74:	00e78023          	sb	a4,0(a5)
     _thread::enable_user_mode();
 
     while(!a_thread->is_finished()) thread_dispatch();
-    80001e7c:	fd043783          	ld	a5,-48(s0)
+    80001a78:	fd043783          	ld	a5,-48(s0)
         return this->state == ThreadState::FINISHED;
-    80001e80:	0087a703          	lw	a4,8(a5)
-    80001e84:	00500793          	li	a5,5
-    80001e88:	00f70863          	beq	a4,a5,80001e98 <main+0xac>
-    80001e8c:	fffff097          	auipc	ra,0xfffff
-    80001e90:	5c8080e7          	jalr	1480(ra) # 80001454 <thread_dispatch>
-    80001e94:	fe9ff06f          	j	80001e7c <main+0x90>
+    80001a7c:	0087a703          	lw	a4,8(a5)
+    80001a80:	00500793          	li	a5,5
+    80001a84:	00f70863          	beq	a4,a5,80001a94 <main+0xac>
+    80001a88:	00000097          	auipc	ra,0x0
+    80001a8c:	9cc080e7          	jalr	-1588(ra) # 80001454 <thread_dispatch>
+    80001a90:	fe9ff06f          	j	80001a78 <main+0x90>
     delete idle_thread;
-    80001e98:	0000a497          	auipc	s1,0xa
-    80001e9c:	c004b483          	ld	s1,-1024(s1) # 8000ba98 <idle_thread>
-    80001ea0:	02048463          	beqz	s1,80001ec8 <main+0xdc>
+    80001a94:	0000a497          	auipc	s1,0xa
+    80001a98:	0a44b483          	ld	s1,164(s1) # 8000bb38 <idle_thread>
+    80001a9c:	02048463          	beqz	s1,80001ac4 <main+0xdc>
         if(allocated_stack) mem_free(allocated_stack);
-    80001ea4:	0384b503          	ld	a0,56(s1)
-    80001ea8:	00050663          	beqz	a0,80001eb4 <main+0xc8>
-    80001eac:	fffff097          	auipc	ra,0xfffff
-    80001eb0:	4a0080e7          	jalr	1184(ra) # 8000134c <mem_free>
+    80001aa0:	0384b503          	ld	a0,56(s1)
+    80001aa4:	00050663          	beqz	a0,80001ab0 <main+0xc8>
+    80001aa8:	00000097          	auipc	ra,0x0
+    80001aac:	8a4080e7          	jalr	-1884(ra) # 8000134c <mem_free>
         MemoryAllocator::getInstance().mem_free(p);
-    80001eb4:	00001097          	auipc	ra,0x1
-    80001eb8:	568080e7          	jalr	1384(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80001ebc:	00048593          	mv	a1,s1
-    80001ec0:	00001097          	auipc	ra,0x1
-    80001ec4:	670080e7          	jalr	1648(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
+    80001ab0:	00002097          	auipc	ra,0x2
+    80001ab4:	838080e7          	jalr	-1992(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80001ab8:	00048593          	mv	a1,s1
+    80001abc:	00002097          	auipc	ra,0x2
+    80001ac0:	940080e7          	jalr	-1728(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
 
     T get();
 
     T &peek();
 
     inline bool is_empty() const { return this->size == 0; }
-    80001ec8:	0000a797          	auipc	a5,0xa
-    80001ecc:	b207b783          	ld	a5,-1248(a5) # 8000b9e8 <_GLOBAL_OFFSET_TABLE_+0x10>
-    80001ed0:	0107a783          	lw	a5,16(a5)
+    80001ac4:	0000a797          	auipc	a5,0xa
+    80001ac8:	fc47b783          	ld	a5,-60(a5) # 8000ba88 <_GLOBAL_OFFSET_TABLE_+0x10>
+    80001acc:	0107a783          	lw	a5,16(a5)
     while(!IO::Output.is_empty()) thread_dispatch();
-    80001ed4:	00078863          	beqz	a5,80001ee4 <main+0xf8>
-    80001ed8:	fffff097          	auipc	ra,0xfffff
-    80001edc:	57c080e7          	jalr	1404(ra) # 80001454 <thread_dispatch>
-    80001ee0:	fe9ff06f          	j	80001ec8 <main+0xdc>
+    80001ad0:	00078863          	beqz	a5,80001ae0 <main+0xf8>
+    80001ad4:	00000097          	auipc	ra,0x0
+    80001ad8:	980080e7          	jalr	-1664(ra) # 80001454 <thread_dispatch>
+    80001adc:	fe9ff06f          	j	80001ac4 <main+0xdc>
 
     delete a_thread;
-    80001ee4:	fd043483          	ld	s1,-48(s0)
-    80001ee8:	02048463          	beqz	s1,80001f10 <main+0x124>
+    80001ae0:	fd043483          	ld	s1,-48(s0)
+    80001ae4:	02048463          	beqz	s1,80001b0c <main+0x124>
         if(allocated_stack) mem_free(allocated_stack);
-    80001eec:	0384b503          	ld	a0,56(s1)
-    80001ef0:	00050663          	beqz	a0,80001efc <main+0x110>
-    80001ef4:	fffff097          	auipc	ra,0xfffff
-    80001ef8:	458080e7          	jalr	1112(ra) # 8000134c <mem_free>
+    80001ae8:	0384b503          	ld	a0,56(s1)
+    80001aec:	00050663          	beqz	a0,80001af8 <main+0x110>
+    80001af0:	00000097          	auipc	ra,0x0
+    80001af4:	85c080e7          	jalr	-1956(ra) # 8000134c <mem_free>
         MemoryAllocator::getInstance().mem_free(p);
-    80001efc:	00001097          	auipc	ra,0x1
-    80001f00:	520080e7          	jalr	1312(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80001f04:	00048593          	mv	a1,s1
-    80001f08:	00001097          	auipc	ra,0x1
-    80001f0c:	628080e7          	jalr	1576(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
+    80001af8:	00001097          	auipc	ra,0x1
+    80001afc:	7f0080e7          	jalr	2032(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80001b00:	00048593          	mv	a1,s1
+    80001b04:	00002097          	auipc	ra,0x2
+    80001b08:	8f8080e7          	jalr	-1800(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
     delete kernel_thread;
-    80001f10:	fd843483          	ld	s1,-40(s0)
-    80001f14:	02048463          	beqz	s1,80001f3c <main+0x150>
+    80001b0c:	fd843483          	ld	s1,-40(s0)
+    80001b10:	02048463          	beqz	s1,80001b38 <main+0x150>
         if(allocated_stack) mem_free(allocated_stack);
-    80001f18:	0384b503          	ld	a0,56(s1)
-    80001f1c:	00050663          	beqz	a0,80001f28 <main+0x13c>
-    80001f20:	fffff097          	auipc	ra,0xfffff
-    80001f24:	42c080e7          	jalr	1068(ra) # 8000134c <mem_free>
+    80001b14:	0384b503          	ld	a0,56(s1)
+    80001b18:	00050663          	beqz	a0,80001b24 <main+0x13c>
+    80001b1c:	00000097          	auipc	ra,0x0
+    80001b20:	830080e7          	jalr	-2000(ra) # 8000134c <mem_free>
         MemoryAllocator::getInstance().mem_free(p);
-    80001f28:	00001097          	auipc	ra,0x1
-    80001f2c:	4f4080e7          	jalr	1268(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80001f30:	00048593          	mv	a1,s1
-    80001f34:	00001097          	auipc	ra,0x1
-    80001f38:	5fc080e7          	jalr	1532(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
+    80001b24:	00001097          	auipc	ra,0x1
+    80001b28:	7c4080e7          	jalr	1988(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80001b2c:	00048593          	mv	a1,s1
+    80001b30:	00002097          	auipc	ra,0x2
+    80001b34:	8cc080e7          	jalr	-1844(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
     return 0;
 }
-    80001f3c:	00000513          	li	a0,0
-    80001f40:	02813083          	ld	ra,40(sp)
-    80001f44:	02013403          	ld	s0,32(sp)
-    80001f48:	01813483          	ld	s1,24(sp)
-    80001f4c:	03010113          	addi	sp,sp,48
-    80001f50:	00008067          	ret
+    80001b38:	00000513          	li	a0,0
+    80001b3c:	02813083          	ld	ra,40(sp)
+    80001b40:	02013403          	ld	s0,32(sp)
+    80001b44:	01813483          	ld	s1,24(sp)
+    80001b48:	03010113          	addi	sp,sp,48
+    80001b4c:	00008067          	ret
 
-0000000080001f54 <_Znwm>:
+0000000080001b50 <_Znwm>:
 
 //using size_t = decltype(sizeof(0));
 
 
 void *operator new(size_t n)
 {
-    80001f54:	ff010113          	addi	sp,sp,-16
-    80001f58:	00113423          	sd	ra,8(sp)
-    80001f5c:	00813023          	sd	s0,0(sp)
-    80001f60:	01010413          	addi	s0,sp,16
+    80001b50:	ff010113          	addi	sp,sp,-16
+    80001b54:	00113423          	sd	ra,8(sp)
+    80001b58:	00813023          	sd	s0,0(sp)
+    80001b5c:	01010413          	addi	s0,sp,16
     return mem_alloc(n);
-    80001f64:	fffff097          	auipc	ra,0xfffff
-    80001f68:	3ac080e7          	jalr	940(ra) # 80001310 <mem_alloc>
+    80001b60:	fffff097          	auipc	ra,0xfffff
+    80001b64:	7b0080e7          	jalr	1968(ra) # 80001310 <mem_alloc>
 }
-    80001f6c:	00813083          	ld	ra,8(sp)
-    80001f70:	00013403          	ld	s0,0(sp)
-    80001f74:	01010113          	addi	sp,sp,16
-    80001f78:	00008067          	ret
+    80001b68:	00813083          	ld	ra,8(sp)
+    80001b6c:	00013403          	ld	s0,0(sp)
+    80001b70:	01010113          	addi	sp,sp,16
+    80001b74:	00008067          	ret
 
-0000000080001f7c <_Znam>:
+0000000080001b78 <_Znam>:
 
 void *operator new[](size_t n)
 {
-    80001f7c:	ff010113          	addi	sp,sp,-16
-    80001f80:	00113423          	sd	ra,8(sp)
-    80001f84:	00813023          	sd	s0,0(sp)
-    80001f88:	01010413          	addi	s0,sp,16
+    80001b78:	ff010113          	addi	sp,sp,-16
+    80001b7c:	00113423          	sd	ra,8(sp)
+    80001b80:	00813023          	sd	s0,0(sp)
+    80001b84:	01010413          	addi	s0,sp,16
     return mem_alloc(n);
-    80001f8c:	fffff097          	auipc	ra,0xfffff
-    80001f90:	384080e7          	jalr	900(ra) # 80001310 <mem_alloc>
+    80001b88:	fffff097          	auipc	ra,0xfffff
+    80001b8c:	788080e7          	jalr	1928(ra) # 80001310 <mem_alloc>
 }
-    80001f94:	00813083          	ld	ra,8(sp)
-    80001f98:	00013403          	ld	s0,0(sp)
-    80001f9c:	01010113          	addi	sp,sp,16
-    80001fa0:	00008067          	ret
+    80001b90:	00813083          	ld	ra,8(sp)
+    80001b94:	00013403          	ld	s0,0(sp)
+    80001b98:	01010113          	addi	sp,sp,16
+    80001b9c:	00008067          	ret
 
-0000000080001fa4 <_ZdlPv>:
+0000000080001ba0 <_ZdlPv>:
 
 void operator delete(void *p) noexcept
 {
-    80001fa4:	ff010113          	addi	sp,sp,-16
-    80001fa8:	00113423          	sd	ra,8(sp)
-    80001fac:	00813023          	sd	s0,0(sp)
-    80001fb0:	01010413          	addi	s0,sp,16
+    80001ba0:	ff010113          	addi	sp,sp,-16
+    80001ba4:	00113423          	sd	ra,8(sp)
+    80001ba8:	00813023          	sd	s0,0(sp)
+    80001bac:	01010413          	addi	s0,sp,16
     mem_free(p);
-    80001fb4:	fffff097          	auipc	ra,0xfffff
-    80001fb8:	398080e7          	jalr	920(ra) # 8000134c <mem_free>
+    80001bb0:	fffff097          	auipc	ra,0xfffff
+    80001bb4:	79c080e7          	jalr	1948(ra) # 8000134c <mem_free>
 }
-    80001fbc:	00813083          	ld	ra,8(sp)
-    80001fc0:	00013403          	ld	s0,0(sp)
-    80001fc4:	01010113          	addi	sp,sp,16
-    80001fc8:	00008067          	ret
+    80001bb8:	00813083          	ld	ra,8(sp)
+    80001bbc:	00013403          	ld	s0,0(sp)
+    80001bc0:	01010113          	addi	sp,sp,16
+    80001bc4:	00008067          	ret
 
-0000000080001fcc <_ZdaPv>:
+0000000080001bc8 <_ZdaPv>:
 
 void operator delete[](void *p) noexcept
 {
-    80001fcc:	ff010113          	addi	sp,sp,-16
-    80001fd0:	00113423          	sd	ra,8(sp)
-    80001fd4:	00813023          	sd	s0,0(sp)
-    80001fd8:	01010413          	addi	s0,sp,16
+    80001bc8:	ff010113          	addi	sp,sp,-16
+    80001bcc:	00113423          	sd	ra,8(sp)
+    80001bd0:	00813023          	sd	s0,0(sp)
+    80001bd4:	01010413          	addi	s0,sp,16
     mem_free(p);
-    80001fdc:	fffff097          	auipc	ra,0xfffff
-    80001fe0:	370080e7          	jalr	880(ra) # 8000134c <mem_free>
-    80001fe4:	00813083          	ld	ra,8(sp)
-    80001fe8:	00013403          	ld	s0,0(sp)
-    80001fec:	01010113          	addi	sp,sp,16
-    80001ff0:	00008067          	ret
+    80001bd8:	fffff097          	auipc	ra,0xfffff
+    80001bdc:	774080e7          	jalr	1908(ra) # 8000134c <mem_free>
+    80001be0:	00813083          	ld	ra,8(sp)
+    80001be4:	00013403          	ld	s0,0(sp)
+    80001be8:	01010113          	addi	sp,sp,16
+    80001bec:	00008067          	ret
 
-0000000080001ff4 <_ZN6ThreadD1Ev>:
+0000000080001bf0 <_ZN6ThreadD1Ev>:
     this->body = body;
     this->arg = arg;
     this->myHandle = nullptr;
 }
 
 Thread::~Thread()
-    80001ff4:	fe010113          	addi	sp,sp,-32
-    80001ff8:	00113c23          	sd	ra,24(sp)
-    80001ffc:	00813823          	sd	s0,16(sp)
-    80002000:	00913423          	sd	s1,8(sp)
-    80002004:	02010413          	addi	s0,sp,32
-    80002008:	00009797          	auipc	a5,0x9
-    8000200c:	7f078793          	addi	a5,a5,2032 # 8000b7f8 <_ZTV6Thread+0x10>
-    80002010:	00f53023          	sd	a5,0(a0)
+    80001bf0:	fe010113          	addi	sp,sp,-32
+    80001bf4:	00113c23          	sd	ra,24(sp)
+    80001bf8:	00813823          	sd	s0,16(sp)
+    80001bfc:	00913423          	sd	s1,8(sp)
+    80001c00:	02010413          	addi	s0,sp,32
+    80001c04:	0000a797          	auipc	a5,0xa
+    80001c08:	c9478793          	addi	a5,a5,-876 # 8000b898 <_ZTV6Thread+0x10>
+    80001c0c:	00f53023          	sd	a5,0(a0)
 {
     delete myHandle;
-    80002014:	00853483          	ld	s1,8(a0)
-    80002018:	02048463          	beqz	s1,80002040 <_ZN6ThreadD1Ev+0x4c>
+    80001c10:	00853483          	ld	s1,8(a0)
+    80001c14:	02048463          	beqz	s1,80001c3c <_ZN6ThreadD1Ev+0x4c>
         if(allocated_stack) mem_free(allocated_stack);
-    8000201c:	0384b503          	ld	a0,56(s1)
-    80002020:	00050663          	beqz	a0,8000202c <_ZN6ThreadD1Ev+0x38>
-    80002024:	fffff097          	auipc	ra,0xfffff
-    80002028:	328080e7          	jalr	808(ra) # 8000134c <mem_free>
+    80001c18:	0384b503          	ld	a0,56(s1)
+    80001c1c:	00050663          	beqz	a0,80001c28 <_ZN6ThreadD1Ev+0x38>
+    80001c20:	fffff097          	auipc	ra,0xfffff
+    80001c24:	72c080e7          	jalr	1836(ra) # 8000134c <mem_free>
         MemoryAllocator::getInstance().mem_free(p);
-    8000202c:	00001097          	auipc	ra,0x1
-    80002030:	3f0080e7          	jalr	1008(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80002034:	00048593          	mv	a1,s1
-    80002038:	00001097          	auipc	ra,0x1
-    8000203c:	4f8080e7          	jalr	1272(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
+    80001c28:	00001097          	auipc	ra,0x1
+    80001c2c:	6c0080e7          	jalr	1728(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80001c30:	00048593          	mv	a1,s1
+    80001c34:	00001097          	auipc	ra,0x1
+    80001c38:	7c8080e7          	jalr	1992(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
 }
-    80002040:	01813083          	ld	ra,24(sp)
-    80002044:	01013403          	ld	s0,16(sp)
-    80002048:	00813483          	ld	s1,8(sp)
-    8000204c:	02010113          	addi	sp,sp,32
-    80002050:	00008067          	ret
+    80001c3c:	01813083          	ld	ra,24(sp)
+    80001c40:	01013403          	ld	s0,16(sp)
+    80001c44:	00813483          	ld	s1,8(sp)
+    80001c48:	02010113          	addi	sp,sp,32
+    80001c4c:	00008067          	ret
 
-0000000080002054 <_ZN6ThreadD0Ev>:
+0000000080001c50 <_ZN6ThreadD0Ev>:
 Thread::~Thread()
-    80002054:	fe010113          	addi	sp,sp,-32
-    80002058:	00113c23          	sd	ra,24(sp)
-    8000205c:	00813823          	sd	s0,16(sp)
-    80002060:	00913423          	sd	s1,8(sp)
-    80002064:	02010413          	addi	s0,sp,32
-    80002068:	00050493          	mv	s1,a0
+    80001c50:	fe010113          	addi	sp,sp,-32
+    80001c54:	00113c23          	sd	ra,24(sp)
+    80001c58:	00813823          	sd	s0,16(sp)
+    80001c5c:	00913423          	sd	s1,8(sp)
+    80001c60:	02010413          	addi	s0,sp,32
+    80001c64:	00050493          	mv	s1,a0
 }
-    8000206c:	00000097          	auipc	ra,0x0
-    80002070:	f88080e7          	jalr	-120(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80002074:	00048513          	mv	a0,s1
-    80002078:	00000097          	auipc	ra,0x0
-    8000207c:	f2c080e7          	jalr	-212(ra) # 80001fa4 <_ZdlPv>
-    80002080:	01813083          	ld	ra,24(sp)
-    80002084:	01013403          	ld	s0,16(sp)
-    80002088:	00813483          	ld	s1,8(sp)
-    8000208c:	02010113          	addi	sp,sp,32
-    80002090:	00008067          	ret
+    80001c68:	00000097          	auipc	ra,0x0
+    80001c6c:	f88080e7          	jalr	-120(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80001c70:	00048513          	mv	a0,s1
+    80001c74:	00000097          	auipc	ra,0x0
+    80001c78:	f2c080e7          	jalr	-212(ra) # 80001ba0 <_ZdlPv>
+    80001c7c:	01813083          	ld	ra,24(sp)
+    80001c80:	01013403          	ld	s0,16(sp)
+    80001c84:	00813483          	ld	s1,8(sp)
+    80001c88:	02010113          	addi	sp,sp,32
+    80001c8c:	00008067          	ret
 
-0000000080002094 <_ZN9SemaphoreD1Ev>:
+0000000080001c90 <_ZN9SemaphoreD1Ev>:
 Semaphore::Semaphore(unsigned int init)
 {
     sem_open(&myHandle, init);
 }
 
 Semaphore::~Semaphore()
-    80002094:	ff010113          	addi	sp,sp,-16
-    80002098:	00113423          	sd	ra,8(sp)
-    8000209c:	00813023          	sd	s0,0(sp)
-    800020a0:	01010413          	addi	s0,sp,16
-    800020a4:	00009797          	auipc	a5,0x9
-    800020a8:	77c78793          	addi	a5,a5,1916 # 8000b820 <_ZTV9Semaphore+0x10>
-    800020ac:	00f53023          	sd	a5,0(a0)
+    80001c90:	ff010113          	addi	sp,sp,-16
+    80001c94:	00113423          	sd	ra,8(sp)
+    80001c98:	00813023          	sd	s0,0(sp)
+    80001c9c:	01010413          	addi	s0,sp,16
+    80001ca0:	0000a797          	auipc	a5,0xa
+    80001ca4:	c2078793          	addi	a5,a5,-992 # 8000b8c0 <_ZTV9Semaphore+0x10>
+    80001ca8:	00f53023          	sd	a5,0(a0)
 {
     sem_close(myHandle);
-    800020b0:	00853503          	ld	a0,8(a0)
-    800020b4:	fffff097          	auipc	ra,0xfffff
-    800020b8:	420080e7          	jalr	1056(ra) # 800014d4 <sem_close>
+    80001cac:	00853503          	ld	a0,8(a0)
+    80001cb0:	00000097          	auipc	ra,0x0
+    80001cb4:	824080e7          	jalr	-2012(ra) # 800014d4 <sem_close>
 }
-    800020bc:	00813083          	ld	ra,8(sp)
-    800020c0:	00013403          	ld	s0,0(sp)
-    800020c4:	01010113          	addi	sp,sp,16
-    800020c8:	00008067          	ret
+    80001cb8:	00813083          	ld	ra,8(sp)
+    80001cbc:	00013403          	ld	s0,0(sp)
+    80001cc0:	01010113          	addi	sp,sp,16
+    80001cc4:	00008067          	ret
 
-00000000800020cc <_ZN9SemaphoreD0Ev>:
+0000000080001cc8 <_ZN9SemaphoreD0Ev>:
 Semaphore::~Semaphore()
-    800020cc:	fe010113          	addi	sp,sp,-32
-    800020d0:	00113c23          	sd	ra,24(sp)
-    800020d4:	00813823          	sd	s0,16(sp)
-    800020d8:	00913423          	sd	s1,8(sp)
-    800020dc:	02010413          	addi	s0,sp,32
-    800020e0:	00050493          	mv	s1,a0
+    80001cc8:	fe010113          	addi	sp,sp,-32
+    80001ccc:	00113c23          	sd	ra,24(sp)
+    80001cd0:	00813823          	sd	s0,16(sp)
+    80001cd4:	00913423          	sd	s1,8(sp)
+    80001cd8:	02010413          	addi	s0,sp,32
+    80001cdc:	00050493          	mv	s1,a0
 }
-    800020e4:	00000097          	auipc	ra,0x0
-    800020e8:	fb0080e7          	jalr	-80(ra) # 80002094 <_ZN9SemaphoreD1Ev>
-    800020ec:	00048513          	mv	a0,s1
-    800020f0:	00000097          	auipc	ra,0x0
-    800020f4:	eb4080e7          	jalr	-332(ra) # 80001fa4 <_ZdlPv>
-    800020f8:	01813083          	ld	ra,24(sp)
-    800020fc:	01013403          	ld	s0,16(sp)
-    80002100:	00813483          	ld	s1,8(sp)
-    80002104:	02010113          	addi	sp,sp,32
-    80002108:	00008067          	ret
+    80001ce0:	00000097          	auipc	ra,0x0
+    80001ce4:	fb0080e7          	jalr	-80(ra) # 80001c90 <_ZN9SemaphoreD1Ev>
+    80001ce8:	00048513          	mv	a0,s1
+    80001cec:	00000097          	auipc	ra,0x0
+    80001cf0:	eb4080e7          	jalr	-332(ra) # 80001ba0 <_ZdlPv>
+    80001cf4:	01813083          	ld	ra,24(sp)
+    80001cf8:	01013403          	ld	s0,16(sp)
+    80001cfc:	00813483          	ld	s1,8(sp)
+    80001d00:	02010113          	addi	sp,sp,32
+    80001d04:	00008067          	ret
 
-000000008000210c <_ZN6ThreadC1EPFvPvES0_>:
+0000000080001d08 <_ZN6ThreadC1EPFvPvES0_>:
 Thread::Thread(void (* body)(void*), void* arg)
-    8000210c:	ff010113          	addi	sp,sp,-16
-    80002110:	00813423          	sd	s0,8(sp)
-    80002114:	01010413          	addi	s0,sp,16
-    80002118:	00009797          	auipc	a5,0x9
-    8000211c:	6e078793          	addi	a5,a5,1760 # 8000b7f8 <_ZTV6Thread+0x10>
-    80002120:	00f53023          	sd	a5,0(a0)
+    80001d08:	ff010113          	addi	sp,sp,-16
+    80001d0c:	00813423          	sd	s0,8(sp)
+    80001d10:	01010413          	addi	s0,sp,16
+    80001d14:	0000a797          	auipc	a5,0xa
+    80001d18:	b8478793          	addi	a5,a5,-1148 # 8000b898 <_ZTV6Thread+0x10>
+    80001d1c:	00f53023          	sd	a5,0(a0)
     this->body = body;
-    80002124:	00b53823          	sd	a1,16(a0)
+    80001d20:	00b53823          	sd	a1,16(a0)
     this->arg = arg;
-    80002128:	00c53c23          	sd	a2,24(a0)
+    80001d24:	00c53c23          	sd	a2,24(a0)
     this->myHandle = nullptr;
-    8000212c:	00053423          	sd	zero,8(a0)
+    80001d28:	00053423          	sd	zero,8(a0)
 }
-    80002130:	00813403          	ld	s0,8(sp)
-    80002134:	01010113          	addi	sp,sp,16
-    80002138:	00008067          	ret
+    80001d2c:	00813403          	ld	s0,8(sp)
+    80001d30:	01010113          	addi	sp,sp,16
+    80001d34:	00008067          	ret
 
-000000008000213c <_ZN6Thread5startEv>:
+0000000080001d38 <_ZN6Thread5startEv>:
 {
-    8000213c:	ff010113          	addi	sp,sp,-16
-    80002140:	00113423          	sd	ra,8(sp)
-    80002144:	00813023          	sd	s0,0(sp)
-    80002148:	01010413          	addi	s0,sp,16
+    80001d38:	ff010113          	addi	sp,sp,-16
+    80001d3c:	00113423          	sd	ra,8(sp)
+    80001d40:	00813023          	sd	s0,0(sp)
+    80001d44:	01010413          	addi	s0,sp,16
             this->body== nullptr?RunWrapper::runWrapper:this->body;
-    8000214c:	01053783          	ld	a5,16(a0)
-    80002150:	02078663          	beqz	a5,8000217c <_ZN6Thread5startEv+0x40>
-    80002154:	00078593          	mv	a1,a5
+    80001d48:	01053783          	ld	a5,16(a0)
+    80001d4c:	02078663          	beqz	a5,80001d78 <_ZN6Thread5startEv+0x40>
+    80001d50:	00078593          	mv	a1,a5
     void* argument = this->body== nullptr?this:this->arg;
-    80002158:	02078863          	beqz	a5,80002188 <_ZN6Thread5startEv+0x4c>
-    8000215c:	01853603          	ld	a2,24(a0)
+    80001d54:	02078863          	beqz	a5,80001d84 <_ZN6Thread5startEv+0x4c>
+    80001d58:	01853603          	ld	a2,24(a0)
     return thread_create(&myHandle, task_to_run, argument);
-    80002160:	00850513          	addi	a0,a0,8
-    80002164:	fffff097          	auipc	ra,0xfffff
-    80002168:	228080e7          	jalr	552(ra) # 8000138c <thread_create>
+    80001d5c:	00850513          	addi	a0,a0,8
+    80001d60:	fffff097          	auipc	ra,0xfffff
+    80001d64:	62c080e7          	jalr	1580(ra) # 8000138c <thread_create>
 }
-    8000216c:	00813083          	ld	ra,8(sp)
-    80002170:	00013403          	ld	s0,0(sp)
-    80002174:	01010113          	addi	sp,sp,16
-    80002178:	00008067          	ret
+    80001d68:	00813083          	ld	ra,8(sp)
+    80001d6c:	00013403          	ld	s0,0(sp)
+    80001d70:	01010113          	addi	sp,sp,16
+    80001d74:	00008067          	ret
             this->body== nullptr?RunWrapper::runWrapper:this->body;
-    8000217c:	00000597          	auipc	a1,0x0
-    80002180:	18c58593          	addi	a1,a1,396 # 80002308 <_ZN10RunWrapper10runWrapperEPv>
-    80002184:	fd5ff06f          	j	80002158 <_ZN6Thread5startEv+0x1c>
+    80001d78:	00000597          	auipc	a1,0x0
+    80001d7c:	26858593          	addi	a1,a1,616 # 80001fe0 <_ZN10RunWrapper10runWrapperEPv>
+    80001d80:	fd5ff06f          	j	80001d54 <_ZN6Thread5startEv+0x1c>
     void* argument = this->body== nullptr?this:this->arg;
-    80002188:	00050613          	mv	a2,a0
-    8000218c:	fd5ff06f          	j	80002160 <_ZN6Thread5startEv+0x24>
+    80001d84:	00050613          	mv	a2,a0
+    80001d88:	fd5ff06f          	j	80001d5c <_ZN6Thread5startEv+0x24>
 
-0000000080002190 <_ZN6Thread8dispatchEv>:
+0000000080001d8c <_ZN6Thread8dispatchEv>:
 {
-    80002190:	ff010113          	addi	sp,sp,-16
-    80002194:	00113423          	sd	ra,8(sp)
-    80002198:	00813023          	sd	s0,0(sp)
-    8000219c:	01010413          	addi	s0,sp,16
+    80001d8c:	ff010113          	addi	sp,sp,-16
+    80001d90:	00113423          	sd	ra,8(sp)
+    80001d94:	00813023          	sd	s0,0(sp)
+    80001d98:	01010413          	addi	s0,sp,16
     thread_dispatch();
-    800021a0:	fffff097          	auipc	ra,0xfffff
-    800021a4:	2b4080e7          	jalr	692(ra) # 80001454 <thread_dispatch>
+    80001d9c:	fffff097          	auipc	ra,0xfffff
+    80001da0:	6b8080e7          	jalr	1720(ra) # 80001454 <thread_dispatch>
 }
-    800021a8:	00813083          	ld	ra,8(sp)
-    800021ac:	00013403          	ld	s0,0(sp)
-    800021b0:	01010113          	addi	sp,sp,16
-    800021b4:	00008067          	ret
+    80001da4:	00813083          	ld	ra,8(sp)
+    80001da8:	00013403          	ld	s0,0(sp)
+    80001dac:	01010113          	addi	sp,sp,16
+    80001db0:	00008067          	ret
 
-00000000800021b8 <_ZN6ThreadC1Ev>:
+0000000080001db4 <_ZN6ThreadC1Ev>:
 Thread::Thread()
-    800021b8:	ff010113          	addi	sp,sp,-16
-    800021bc:	00813423          	sd	s0,8(sp)
-    800021c0:	01010413          	addi	s0,sp,16
-    800021c4:	00009797          	auipc	a5,0x9
-    800021c8:	63478793          	addi	a5,a5,1588 # 8000b7f8 <_ZTV6Thread+0x10>
-    800021cc:	00f53023          	sd	a5,0(a0)
+    80001db4:	ff010113          	addi	sp,sp,-16
+    80001db8:	00813423          	sd	s0,8(sp)
+    80001dbc:	01010413          	addi	s0,sp,16
+    80001dc0:	0000a797          	auipc	a5,0xa
+    80001dc4:	ad878793          	addi	a5,a5,-1320 # 8000b898 <_ZTV6Thread+0x10>
+    80001dc8:	00f53023          	sd	a5,0(a0)
     this->myHandle = nullptr;
-    800021d0:	00053423          	sd	zero,8(a0)
+    80001dcc:	00053423          	sd	zero,8(a0)
     this->body = nullptr;
-    800021d4:	00053823          	sd	zero,16(a0)
+    80001dd0:	00053823          	sd	zero,16(a0)
     this->arg  = nullptr;
-    800021d8:	00053c23          	sd	zero,24(a0)
+    80001dd4:	00053c23          	sd	zero,24(a0)
 }
-    800021dc:	00813403          	ld	s0,8(sp)
-    800021e0:	01010113          	addi	sp,sp,16
-    800021e4:	00008067          	ret
+    80001dd8:	00813403          	ld	s0,8(sp)
+    80001ddc:	01010113          	addi	sp,sp,16
+    80001de0:	00008067          	ret
 
-00000000800021e8 <_ZN6Thread5sleepEm>:
+0000000080001de4 <_ZN6Thread5sleepEm>:
 {
-    800021e8:	ff010113          	addi	sp,sp,-16
-    800021ec:	00113423          	sd	ra,8(sp)
-    800021f0:	00813023          	sd	s0,0(sp)
-    800021f4:	01010413          	addi	s0,sp,16
+    80001de4:	ff010113          	addi	sp,sp,-16
+    80001de8:	00113423          	sd	ra,8(sp)
+    80001dec:	00813023          	sd	s0,0(sp)
+    80001df0:	01010413          	addi	s0,sp,16
     return time_sleep(t);
-    800021f8:	fffff097          	auipc	ra,0xfffff
-    800021fc:	41c080e7          	jalr	1052(ra) # 80001614 <time_sleep>
+    80001df4:	00000097          	auipc	ra,0x0
+    80001df8:	820080e7          	jalr	-2016(ra) # 80001614 <time_sleep>
 }
-    80002200:	00813083          	ld	ra,8(sp)
-    80002204:	00013403          	ld	s0,0(sp)
-    80002208:	01010113          	addi	sp,sp,16
-    8000220c:	00008067          	ret
+    80001dfc:	00813083          	ld	ra,8(sp)
+    80001e00:	00013403          	ld	s0,0(sp)
+    80001e04:	01010113          	addi	sp,sp,16
+    80001e08:	00008067          	ret
 
-0000000080002210 <_ZN9SemaphoreC1Ej>:
+0000000080001e0c <_ZN9SemaphoreC1Ej>:
 Semaphore::Semaphore(unsigned int init)
-    80002210:	ff010113          	addi	sp,sp,-16
-    80002214:	00113423          	sd	ra,8(sp)
-    80002218:	00813023          	sd	s0,0(sp)
-    8000221c:	01010413          	addi	s0,sp,16
-    80002220:	00009797          	auipc	a5,0x9
-    80002224:	60078793          	addi	a5,a5,1536 # 8000b820 <_ZTV9Semaphore+0x10>
-    80002228:	00f53023          	sd	a5,0(a0)
+    80001e0c:	ff010113          	addi	sp,sp,-16
+    80001e10:	00113423          	sd	ra,8(sp)
+    80001e14:	00813023          	sd	s0,0(sp)
+    80001e18:	01010413          	addi	s0,sp,16
+    80001e1c:	0000a797          	auipc	a5,0xa
+    80001e20:	aa478793          	addi	a5,a5,-1372 # 8000b8c0 <_ZTV9Semaphore+0x10>
+    80001e24:	00f53023          	sd	a5,0(a0)
     sem_open(&myHandle, init);
-    8000222c:	00850513          	addi	a0,a0,8
-    80002230:	fffff097          	auipc	ra,0xfffff
-    80002234:	260080e7          	jalr	608(ra) # 80001490 <sem_open>
+    80001e28:	00850513          	addi	a0,a0,8
+    80001e2c:	fffff097          	auipc	ra,0xfffff
+    80001e30:	664080e7          	jalr	1636(ra) # 80001490 <sem_open>
 }
-    80002238:	00813083          	ld	ra,8(sp)
-    8000223c:	00013403          	ld	s0,0(sp)
-    80002240:	01010113          	addi	sp,sp,16
-    80002244:	00008067          	ret
+    80001e34:	00813083          	ld	ra,8(sp)
+    80001e38:	00013403          	ld	s0,0(sp)
+    80001e3c:	01010113          	addi	sp,sp,16
+    80001e40:	00008067          	ret
 
-0000000080002248 <_ZN9Semaphore4waitEv>:
+0000000080001e44 <_ZN9Semaphore4waitEv>:
 
 int Semaphore::wait()
 {
-    80002248:	ff010113          	addi	sp,sp,-16
-    8000224c:	00113423          	sd	ra,8(sp)
-    80002250:	00813023          	sd	s0,0(sp)
-    80002254:	01010413          	addi	s0,sp,16
+    80001e44:	ff010113          	addi	sp,sp,-16
+    80001e48:	00113423          	sd	ra,8(sp)
+    80001e4c:	00813023          	sd	s0,0(sp)
+    80001e50:	01010413          	addi	s0,sp,16
     return sem_wait(myHandle);
-    80002258:	00853503          	ld	a0,8(a0)
-    8000225c:	fffff097          	auipc	ra,0xfffff
-    80002260:	2b8080e7          	jalr	696(ra) # 80001514 <sem_wait>
+    80001e54:	00853503          	ld	a0,8(a0)
+    80001e58:	fffff097          	auipc	ra,0xfffff
+    80001e5c:	6bc080e7          	jalr	1724(ra) # 80001514 <sem_wait>
 }
-    80002264:	00813083          	ld	ra,8(sp)
-    80002268:	00013403          	ld	s0,0(sp)
-    8000226c:	01010113          	addi	sp,sp,16
-    80002270:	00008067          	ret
+    80001e60:	00813083          	ld	ra,8(sp)
+    80001e64:	00013403          	ld	s0,0(sp)
+    80001e68:	01010113          	addi	sp,sp,16
+    80001e6c:	00008067          	ret
 
-0000000080002274 <_ZN9Semaphore6signalEv>:
+0000000080001e70 <_ZN9Semaphore6signalEv>:
 
 int Semaphore::signal()
 {
-    80002274:	ff010113          	addi	sp,sp,-16
-    80002278:	00113423          	sd	ra,8(sp)
-    8000227c:	00813023          	sd	s0,0(sp)
-    80002280:	01010413          	addi	s0,sp,16
+    80001e70:	ff010113          	addi	sp,sp,-16
+    80001e74:	00113423          	sd	ra,8(sp)
+    80001e78:	00813023          	sd	s0,0(sp)
+    80001e7c:	01010413          	addi	s0,sp,16
     return sem_signal(this->myHandle);
-    80002284:	00853503          	ld	a0,8(a0)
-    80002288:	fffff097          	auipc	ra,0xfffff
-    8000228c:	2cc080e7          	jalr	716(ra) # 80001554 <sem_signal>
+    80001e80:	00853503          	ld	a0,8(a0)
+    80001e84:	fffff097          	auipc	ra,0xfffff
+    80001e88:	6d0080e7          	jalr	1744(ra) # 80001554 <sem_signal>
 }
-    80002290:	00813083          	ld	ra,8(sp)
-    80002294:	00013403          	ld	s0,0(sp)
-    80002298:	01010113          	addi	sp,sp,16
-    8000229c:	00008067          	ret
+    80001e8c:	00813083          	ld	ra,8(sp)
+    80001e90:	00013403          	ld	s0,0(sp)
+    80001e94:	01010113          	addi	sp,sp,16
+    80001e98:	00008067          	ret
 
-00000000800022a0 <_ZN7Console4getcEv>:
+0000000080001e9c <_ZN9Semaphore9timedWaitEm>:
+
+int Semaphore::timedWait(time_t t) {
+    80001e9c:	ff010113          	addi	sp,sp,-16
+    80001ea0:	00113423          	sd	ra,8(sp)
+    80001ea4:	00813023          	sd	s0,0(sp)
+    80001ea8:	01010413          	addi	s0,sp,16
+    return sem_timedwait(myHandle, t);
+    80001eac:	00853503          	ld	a0,8(a0)
+    80001eb0:	fffff097          	auipc	ra,0xfffff
+    80001eb4:	6e4080e7          	jalr	1764(ra) # 80001594 <sem_timedwait>
+}
+    80001eb8:	00813083          	ld	ra,8(sp)
+    80001ebc:	00013403          	ld	s0,0(sp)
+    80001ec0:	01010113          	addi	sp,sp,16
+    80001ec4:	00008067          	ret
+
+0000000080001ec8 <_ZN9Semaphore7tryWaitEv>:
+
+int Semaphore::tryWait() {
+    80001ec8:	ff010113          	addi	sp,sp,-16
+    80001ecc:	00113423          	sd	ra,8(sp)
+    80001ed0:	00813023          	sd	s0,0(sp)
+    80001ed4:	01010413          	addi	s0,sp,16
+    return sem_trywait(myHandle);
+    80001ed8:	00853503          	ld	a0,8(a0)
+    80001edc:	fffff097          	auipc	ra,0xfffff
+    80001ee0:	6f8080e7          	jalr	1784(ra) # 800015d4 <sem_trywait>
+}
+    80001ee4:	00813083          	ld	ra,8(sp)
+    80001ee8:	00013403          	ld	s0,0(sp)
+    80001eec:	01010113          	addi	sp,sp,16
+    80001ef0:	00008067          	ret
+
+0000000080001ef4 <_ZN7Console4getcEv>:
 
 char Console::getc()
 {
-    800022a0:	ff010113          	addi	sp,sp,-16
-    800022a4:	00113423          	sd	ra,8(sp)
-    800022a8:	00813023          	sd	s0,0(sp)
-    800022ac:	01010413          	addi	s0,sp,16
+    80001ef4:	ff010113          	addi	sp,sp,-16
+    80001ef8:	00113423          	sd	ra,8(sp)
+    80001efc:	00813023          	sd	s0,0(sp)
+    80001f00:	01010413          	addi	s0,sp,16
     return ::getc();
-    800022b0:	fffff097          	auipc	ra,0xfffff
-    800022b4:	3a4080e7          	jalr	932(ra) # 80001654 <getc>
+    80001f04:	fffff097          	auipc	ra,0xfffff
+    80001f08:	750080e7          	jalr	1872(ra) # 80001654 <getc>
 }
-    800022b8:	00813083          	ld	ra,8(sp)
-    800022bc:	00013403          	ld	s0,0(sp)
-    800022c0:	01010113          	addi	sp,sp,16
-    800022c4:	00008067          	ret
+    80001f0c:	00813083          	ld	ra,8(sp)
+    80001f10:	00013403          	ld	s0,0(sp)
+    80001f14:	01010113          	addi	sp,sp,16
+    80001f18:	00008067          	ret
 
-00000000800022c8 <_ZN7Console4putcEc>:
+0000000080001f1c <_ZN7Console4putcEc>:
 
 void Console::putc(char c)
 {
-    800022c8:	ff010113          	addi	sp,sp,-16
-    800022cc:	00113423          	sd	ra,8(sp)
-    800022d0:	00813023          	sd	s0,0(sp)
-    800022d4:	01010413          	addi	s0,sp,16
+    80001f1c:	ff010113          	addi	sp,sp,-16
+    80001f20:	00113423          	sd	ra,8(sp)
+    80001f24:	00813023          	sd	s0,0(sp)
+    80001f28:	01010413          	addi	s0,sp,16
     ::putc(c);
-    800022d8:	fffff097          	auipc	ra,0xfffff
-    800022dc:	3bc080e7          	jalr	956(ra) # 80001694 <putc>
-    800022e0:	00813083          	ld	ra,8(sp)
-    800022e4:	00013403          	ld	s0,0(sp)
-    800022e8:	01010113          	addi	sp,sp,16
-    800022ec:	00008067          	ret
+    80001f2c:	fffff097          	auipc	ra,0xfffff
+    80001f30:	768080e7          	jalr	1896(ra) # 80001694 <putc>
+}
+    80001f34:	00813083          	ld	ra,8(sp)
+    80001f38:	00013403          	ld	s0,0(sp)
+    80001f3c:	01010113          	addi	sp,sp,16
+    80001f40:	00008067          	ret
 
-00000000800022f0 <_ZN6Thread3runEv>:
+0000000080001f44 <_ZN14PeriodicThread9terminateEv>:
+
+void PeriodicThread::terminate() {
+    80001f44:	ff010113          	addi	sp,sp,-16
+    80001f48:	00813423          	sd	s0,8(sp)
+    80001f4c:	01010413          	addi	s0,sp,16
+    period = 0;
+    80001f50:	02053023          	sd	zero,32(a0)
+}
+    80001f54:	00813403          	ld	s0,8(sp)
+    80001f58:	01010113          	addi	sp,sp,16
+    80001f5c:	00008067          	ret
+
+0000000080001f60 <_ZN14PeriodicThreadC1Em>:
+
+
+
+PeriodicThread::PeriodicThread(time_t period) {
+    80001f60:	fe010113          	addi	sp,sp,-32
+    80001f64:	00113c23          	sd	ra,24(sp)
+    80001f68:	00813823          	sd	s0,16(sp)
+    80001f6c:	00913423          	sd	s1,8(sp)
+    80001f70:	01213023          	sd	s2,0(sp)
+    80001f74:	02010413          	addi	s0,sp,32
+    80001f78:	00050493          	mv	s1,a0
+    80001f7c:	00058913          	mv	s2,a1
+    80001f80:	00000097          	auipc	ra,0x0
+    80001f84:	e34080e7          	jalr	-460(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80001f88:	0000a797          	auipc	a5,0xa
+    80001f8c:	8e078793          	addi	a5,a5,-1824 # 8000b868 <_ZTV14PeriodicThread+0x10>
+    80001f90:	00f4b023          	sd	a5,0(s1)
+    this->period = period;
+    80001f94:	0324b023          	sd	s2,32(s1)
+}
+    80001f98:	01813083          	ld	ra,24(sp)
+    80001f9c:	01013403          	ld	s0,16(sp)
+    80001fa0:	00813483          	ld	s1,8(sp)
+    80001fa4:	00013903          	ld	s2,0(sp)
+    80001fa8:	02010113          	addi	sp,sp,32
+    80001fac:	00008067          	ret
+
+0000000080001fb0 <_ZN6Thread3runEv>:
     int start();
     static void dispatch();
     static int sleep(time_t);
 protected:
     Thread();
     virtual void run() {}
-    800022f0:	ff010113          	addi	sp,sp,-16
-    800022f4:	00813423          	sd	s0,8(sp)
-    800022f8:	01010413          	addi	s0,sp,16
-    800022fc:	00813403          	ld	s0,8(sp)
-    80002300:	01010113          	addi	sp,sp,16
-    80002304:	00008067          	ret
+    80001fb0:	ff010113          	addi	sp,sp,-16
+    80001fb4:	00813423          	sd	s0,8(sp)
+    80001fb8:	01010413          	addi	s0,sp,16
+    80001fbc:	00813403          	ld	s0,8(sp)
+    80001fc0:	01010113          	addi	sp,sp,16
+    80001fc4:	00008067          	ret
 
-0000000080002308 <_ZN10RunWrapper10runWrapperEPv>:
-    static void runWrapper(void* arg) {
-    80002308:	ff010113          	addi	sp,sp,-16
-    8000230c:	00113423          	sd	ra,8(sp)
-    80002310:	00813023          	sd	s0,0(sp)
-    80002314:	01010413          	addi	s0,sp,16
-        thread->run();
-    80002318:	00053783          	ld	a5,0(a0)
-    8000231c:	0107b783          	ld	a5,16(a5)
-    80002320:	000780e7          	jalr	a5
+0000000080001fc8 <_ZN14PeriodicThread18periodicActivationEv>:
+            Thread::sleep(period);
+        }
     }
-    80002324:	00813083          	ld	ra,8(sp)
-    80002328:	00013403          	ld	s0,0(sp)
-    8000232c:	01010113          	addi	sp,sp,16
-    80002330:	00008067          	ret
+protected:
+    PeriodicThread(time_t period);
+    virtual void periodicActivation() {}
+    80001fc8:	ff010113          	addi	sp,sp,-16
+    80001fcc:	00813423          	sd	s0,8(sp)
+    80001fd0:	01010413          	addi	s0,sp,16
+    80001fd4:	00813403          	ld	s0,8(sp)
+    80001fd8:	01010113          	addi	sp,sp,16
+    80001fdc:	00008067          	ret
 
-0000000080002334 <_ZN10SleepQueue11getInstanceEv>:
+0000000080001fe0 <_ZN10RunWrapper10runWrapperEPv>:
+    static void runWrapper(void* arg) {
+    80001fe0:	ff010113          	addi	sp,sp,-16
+    80001fe4:	00113423          	sd	ra,8(sp)
+    80001fe8:	00813023          	sd	s0,0(sp)
+    80001fec:	01010413          	addi	s0,sp,16
+        thread->run();
+    80001ff0:	00053783          	ld	a5,0(a0)
+    80001ff4:	0107b783          	ld	a5,16(a5)
+    80001ff8:	000780e7          	jalr	a5
+    }
+    80001ffc:	00813083          	ld	ra,8(sp)
+    80002000:	00013403          	ld	s0,0(sp)
+    80002004:	01010113          	addi	sp,sp,16
+    80002008:	00008067          	ret
+
+000000008000200c <_ZN14PeriodicThreadD1Ev>:
+class PeriodicThread : public Thread {
+    8000200c:	ff010113          	addi	sp,sp,-16
+    80002010:	00113423          	sd	ra,8(sp)
+    80002014:	00813023          	sd	s0,0(sp)
+    80002018:	01010413          	addi	s0,sp,16
+    8000201c:	0000a797          	auipc	a5,0xa
+    80002020:	84c78793          	addi	a5,a5,-1972 # 8000b868 <_ZTV14PeriodicThread+0x10>
+    80002024:	00f53023          	sd	a5,0(a0)
+    80002028:	00000097          	auipc	ra,0x0
+    8000202c:	bc8080e7          	jalr	-1080(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80002030:	00813083          	ld	ra,8(sp)
+    80002034:	00013403          	ld	s0,0(sp)
+    80002038:	01010113          	addi	sp,sp,16
+    8000203c:	00008067          	ret
+
+0000000080002040 <_ZN14PeriodicThreadD0Ev>:
+    80002040:	fe010113          	addi	sp,sp,-32
+    80002044:	00113c23          	sd	ra,24(sp)
+    80002048:	00813823          	sd	s0,16(sp)
+    8000204c:	00913423          	sd	s1,8(sp)
+    80002050:	02010413          	addi	s0,sp,32
+    80002054:	00050493          	mv	s1,a0
+    80002058:	0000a797          	auipc	a5,0xa
+    8000205c:	81078793          	addi	a5,a5,-2032 # 8000b868 <_ZTV14PeriodicThread+0x10>
+    80002060:	00f53023          	sd	a5,0(a0)
+    80002064:	00000097          	auipc	ra,0x0
+    80002068:	b8c080e7          	jalr	-1140(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    8000206c:	00048513          	mv	a0,s1
+    80002070:	00000097          	auipc	ra,0x0
+    80002074:	b30080e7          	jalr	-1232(ra) # 80001ba0 <_ZdlPv>
+    80002078:	01813083          	ld	ra,24(sp)
+    8000207c:	01013403          	ld	s0,16(sp)
+    80002080:	00813483          	ld	s1,8(sp)
+    80002084:	02010113          	addi	sp,sp,32
+    80002088:	00008067          	ret
+
+000000008000208c <_ZN14PeriodicThread3runEv>:
+    void run() override{
+    8000208c:	fe010113          	addi	sp,sp,-32
+    80002090:	00113c23          	sd	ra,24(sp)
+    80002094:	00813823          	sd	s0,16(sp)
+    80002098:	00913423          	sd	s1,8(sp)
+    8000209c:	02010413          	addi	s0,sp,32
+    800020a0:	00050493          	mv	s1,a0
+        while(period!=0){
+    800020a4:	0204b783          	ld	a5,32(s1)
+    800020a8:	02078263          	beqz	a5,800020cc <_ZN14PeriodicThread3runEv+0x40>
+            this->periodicActivation();
+    800020ac:	0004b783          	ld	a5,0(s1)
+    800020b0:	0187b783          	ld	a5,24(a5)
+    800020b4:	00048513          	mv	a0,s1
+    800020b8:	000780e7          	jalr	a5
+            Thread::sleep(period);
+    800020bc:	0204b503          	ld	a0,32(s1)
+    800020c0:	00000097          	auipc	ra,0x0
+    800020c4:	d24080e7          	jalr	-732(ra) # 80001de4 <_ZN6Thread5sleepEm>
+        while(period!=0){
+    800020c8:	fddff06f          	j	800020a4 <_ZN14PeriodicThread3runEv+0x18>
+    }
+    800020cc:	01813083          	ld	ra,24(sp)
+    800020d0:	01013403          	ld	s0,16(sp)
+    800020d4:	00813483          	ld	s1,8(sp)
+    800020d8:	02010113          	addi	sp,sp,32
+    800020dc:	00008067          	ret
+
+00000000800020e0 <_ZN10SleepQueue11getInstanceEv>:
 //
 
 #include "../h/SleepQueue.hpp"
 
 SleepQueue &SleepQueue::getInstance() {
     static SleepQueue instance;
-    80002334:	00009797          	auipc	a5,0x9
-    80002338:	76c7c783          	lbu	a5,1900(a5) # 8000baa0 <_ZGVZN10SleepQueue11getInstanceEvE8instance>
-    8000233c:	00078863          	beqz	a5,8000234c <_ZN10SleepQueue11getInstanceEv+0x18>
+    800020e0:	0000a797          	auipc	a5,0xa
+    800020e4:	a607c783          	lbu	a5,-1440(a5) # 8000bb40 <_ZGVZN10SleepQueue11getInstanceEvE8instance>
+    800020e8:	00078863          	beqz	a5,800020f8 <_ZN10SleepQueue11getInstanceEv+0x18>
     return instance;
 }
-    80002340:	00009517          	auipc	a0,0x9
-    80002344:	76850513          	addi	a0,a0,1896 # 8000baa8 <_ZZN10SleepQueue11getInstanceEvE8instance>
-    80002348:	00008067          	ret
+    800020ec:	0000a517          	auipc	a0,0xa
+    800020f0:	a5c50513          	addi	a0,a0,-1444 # 8000bb48 <_ZZN10SleepQueue11getInstanceEvE8instance>
+    800020f4:	00008067          	ret
 SleepQueue &SleepQueue::getInstance() {
-    8000234c:	ff010113          	addi	sp,sp,-16
-    80002350:	00113423          	sd	ra,8(sp)
-    80002354:	00813023          	sd	s0,0(sp)
-    80002358:	01010413          	addi	s0,sp,16
+    800020f8:	ff010113          	addi	sp,sp,-16
+    800020fc:	00113423          	sd	ra,8(sp)
+    80002100:	00813023          	sd	s0,0(sp)
+    80002104:	01010413          	addi	s0,sp,16
             MemoryAllocator::getInstance().mem_free(p);
         }
 
     };
     Elem* array;
     SleepQueue() : cnt(0){
-    8000235c:	00009797          	auipc	a5,0x9
-    80002360:	74478793          	addi	a5,a5,1860 # 8000baa0 <_ZGVZN10SleepQueue11getInstanceEvE8instance>
-    80002364:	0007a823          	sw	zero,16(a5)
-    80002368:	00a00713          	li	a4,10
-    8000236c:	00e7aa23          	sw	a4,20(a5)
+    80002108:	0000a797          	auipc	a5,0xa
+    8000210c:	a3878793          	addi	a5,a5,-1480 # 8000bb40 <_ZGVZN10SleepQueue11getInstanceEvE8instance>
+    80002110:	0007a823          	sw	zero,16(a5)
+    80002114:	00a00713          	li	a4,10
+    80002118:	00e7aa23          	sw	a4,20(a5)
             return MemoryAllocator::getInstance().mem_alloc(n);
-    80002370:	00001097          	auipc	ra,0x1
-    80002374:	0ac080e7          	jalr	172(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80002378:	0a000593          	li	a1,160
-    8000237c:	00001097          	auipc	ra,0x1
-    80002380:	0fc080e7          	jalr	252(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
+    8000211c:	00001097          	auipc	ra,0x1
+    80002120:	1cc080e7          	jalr	460(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80002124:	0a000593          	li	a1,160
+    80002128:	00001097          	auipc	ra,0x1
+    8000212c:	21c080e7          	jalr	540(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
         array = new Elem[length];
-    80002384:	00050793          	mv	a5,a0
-    80002388:	00900713          	li	a4,9
-    8000238c:	00074c63          	bltz	a4,800023a4 <_ZN10SleepQueue11getInstanceEv+0x70>
+    80002130:	00050793          	mv	a5,a0
+    80002134:	00900713          	li	a4,9
+    80002138:	00074c63          	bltz	a4,80002150 <_ZN10SleepQueue11getInstanceEv+0x70>
         Elem(_thread *data, time_t t) : data(data),relTime(t) {}
-    80002390:	0007b023          	sd	zero,0(a5)
-    80002394:	0007b423          	sd	zero,8(a5)
+    8000213c:	0007b023          	sd	zero,0(a5)
+    80002140:	0007b423          	sd	zero,8(a5)
         array = new Elem[length];
-    80002398:	01078793          	addi	a5,a5,16
-    8000239c:	fff70713          	addi	a4,a4,-1
-    800023a0:	fedff06f          	j	8000238c <_ZN10SleepQueue11getInstanceEv+0x58>
-    800023a4:	00009797          	auipc	a5,0x9
-    800023a8:	6fc78793          	addi	a5,a5,1788 # 8000baa0 <_ZGVZN10SleepQueue11getInstanceEvE8instance>
-    800023ac:	00a7b423          	sd	a0,8(a5)
+    80002144:	01078793          	addi	a5,a5,16
+    80002148:	fff70713          	addi	a4,a4,-1
+    8000214c:	fedff06f          	j	80002138 <_ZN10SleepQueue11getInstanceEv+0x58>
+    80002150:	0000a797          	auipc	a5,0xa
+    80002154:	9f078793          	addi	a5,a5,-1552 # 8000bb40 <_ZGVZN10SleepQueue11getInstanceEvE8instance>
+    80002158:	00a7b423          	sd	a0,8(a5)
     static SleepQueue instance;
-    800023b0:	00100713          	li	a4,1
-    800023b4:	00e78023          	sb	a4,0(a5)
+    8000215c:	00100713          	li	a4,1
+    80002160:	00e78023          	sb	a4,0(a5)
 }
-    800023b8:	00009517          	auipc	a0,0x9
-    800023bc:	6f050513          	addi	a0,a0,1776 # 8000baa8 <_ZZN10SleepQueue11getInstanceEvE8instance>
-    800023c0:	00813083          	ld	ra,8(sp)
-    800023c4:	00013403          	ld	s0,0(sp)
-    800023c8:	01010113          	addi	sp,sp,16
-    800023cc:	00008067          	ret
+    80002164:	0000a517          	auipc	a0,0xa
+    80002168:	9e450513          	addi	a0,a0,-1564 # 8000bb48 <_ZZN10SleepQueue11getInstanceEvE8instance>
+    8000216c:	00813083          	ld	ra,8(sp)
+    80002170:	00013403          	ld	s0,0(sp)
+    80002174:	01010113          	addi	sp,sp,16
+    80002178:	00008067          	ret
 
-00000000800023d0 <_ZN10SleepQueue6insertEm>:
+000000008000217c <_ZN10SleepQueue6insertEm>:
 
 int SleepQueue::insert(time_t time) {
     if(time<1) return 0;
-    800023d0:	08058463          	beqz	a1,80002458 <_ZN10SleepQueue6insertEm+0x88>
+    8000217c:	08058463          	beqz	a1,80002204 <_ZN10SleepQueue6insertEm+0x88>
 int SleepQueue::insert(time_t time) {
-    800023d4:	ff010113          	addi	sp,sp,-16
-    800023d8:	00113423          	sd	ra,8(sp)
-    800023dc:	00813023          	sd	s0,0(sp)
-    800023e0:	01010413          	addi	s0,sp,16
+    80002180:	ff010113          	addi	sp,sp,-16
+    80002184:	00113423          	sd	ra,8(sp)
+    80002188:	00813023          	sd	s0,0(sp)
+    8000218c:	01010413          	addi	s0,sp,16
     _thread::running->suspend();
-    800023e4:	00009797          	auipc	a5,0x9
-    800023e8:	61c7b783          	ld	a5,1564(a5) # 8000ba00 <_GLOBAL_OFFSET_TABLE_+0x28>
-    800023ec:	0007b803          	ld	a6,0(a5)
+    80002190:	0000a797          	auipc	a5,0xa
+    80002194:	9107b783          	ld	a5,-1776(a5) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    80002198:	0007b803          	ld	a6,0(a5)
         this->state = ThreadState::SUSPENDED;
-    800023f0:	00300793          	li	a5,3
-    800023f4:	00f82423          	sw	a5,8(a6)
+    8000219c:	00300793          	li	a5,3
+    800021a0:	00f82423          	sw	a5,8(a6)
     for(int i = 0; i < length; i++){
-    800023f8:	00000793          	li	a5,0
-    800023fc:	00c52703          	lw	a4,12(a0)
-    80002400:	02e7de63          	bge	a5,a4,8000243c <_ZN10SleepQueue6insertEm+0x6c>
+    800021a4:	00000793          	li	a5,0
+    800021a8:	00c52703          	lw	a4,12(a0)
+    800021ac:	02e7de63          	bge	a5,a4,800021e8 <_ZN10SleepQueue6insertEm+0x6c>
         if(array[i].data == nullptr){
-    80002404:	00053703          	ld	a4,0(a0)
-    80002408:	00479693          	slli	a3,a5,0x4
-    8000240c:	00d70733          	add	a4,a4,a3
-    80002410:	00073603          	ld	a2,0(a4)
-    80002414:	00060663          	beqz	a2,80002420 <_ZN10SleepQueue6insertEm+0x50>
+    800021b0:	00053703          	ld	a4,0(a0)
+    800021b4:	00479693          	slli	a3,a5,0x4
+    800021b8:	00d70733          	add	a4,a4,a3
+    800021bc:	00073603          	ld	a2,0(a4)
+    800021c0:	00060663          	beqz	a2,800021cc <_ZN10SleepQueue6insertEm+0x50>
     for(int i = 0; i < length; i++){
-    80002418:	0017879b          	addiw	a5,a5,1
-    8000241c:	fe1ff06f          	j	800023fc <_ZN10SleepQueue6insertEm+0x2c>
+    800021c4:	0017879b          	addiw	a5,a5,1
+    800021c8:	fe1ff06f          	j	800021a8 <_ZN10SleepQueue6insertEm+0x2c>
             array[i].data = _thread::running;
-    80002420:	01073023          	sd	a6,0(a4)
+    800021cc:	01073023          	sd	a6,0(a4)
             array[i].relTime = time;
-    80002424:	00053783          	ld	a5,0(a0)
-    80002428:	00d786b3          	add	a3,a5,a3
-    8000242c:	00b6b423          	sd	a1,8(a3)
+    800021d0:	00053783          	ld	a5,0(a0)
+    800021d4:	00d786b3          	add	a3,a5,a3
+    800021d8:	00b6b423          	sd	a1,8(a3)
             cnt++;
-    80002430:	00852783          	lw	a5,8(a0)
-    80002434:	0017879b          	addiw	a5,a5,1
-    80002438:	00f52423          	sw	a5,8(a0)
+    800021dc:	00852783          	lw	a5,8(a0)
+    800021e0:	0017879b          	addiw	a5,a5,1
+    800021e4:	00f52423          	sw	a5,8(a0)
             break;
         }
     }
     _thread::dispatch();
-    8000243c:	fffff097          	auipc	ra,0xfffff
-    80002440:	330080e7          	jalr	816(ra) # 8000176c <_ZN7_thread8dispatchEv>
+    800021e8:	fffff097          	auipc	ra,0xfffff
+    800021ec:	5c8080e7          	jalr	1480(ra) # 800017b0 <_ZN7_thread8dispatchEv>
     return 0;
 }
-    80002444:	00000513          	li	a0,0
-    80002448:	00813083          	ld	ra,8(sp)
-    8000244c:	00013403          	ld	s0,0(sp)
-    80002450:	01010113          	addi	sp,sp,16
-    80002454:	00008067          	ret
-    80002458:	00000513          	li	a0,0
-    8000245c:	00008067          	ret
+    800021f0:	00000513          	li	a0,0
+    800021f4:	00813083          	ld	ra,8(sp)
+    800021f8:	00013403          	ld	s0,0(sp)
+    800021fc:	01010113          	addi	sp,sp,16
+    80002200:	00008067          	ret
+    80002204:	00000513          	li	a0,0
+    80002208:	00008067          	ret
 
-0000000080002460 <_ZN10SleepQueue6updateEv>:
+000000008000220c <_ZN10SleepQueue6updateEv>:
 
 void SleepQueue::update() {
-    80002460:	fd010113          	addi	sp,sp,-48
-    80002464:	02113423          	sd	ra,40(sp)
-    80002468:	02813023          	sd	s0,32(sp)
-    8000246c:	00913c23          	sd	s1,24(sp)
-    80002470:	01213823          	sd	s2,16(sp)
-    80002474:	01313423          	sd	s3,8(sp)
-    80002478:	03010413          	addi	s0,sp,48
-    8000247c:	00050493          	mv	s1,a0
+    8000220c:	fd010113          	addi	sp,sp,-48
+    80002210:	02113423          	sd	ra,40(sp)
+    80002214:	02813023          	sd	s0,32(sp)
+    80002218:	00913c23          	sd	s1,24(sp)
+    8000221c:	01213823          	sd	s2,16(sp)
+    80002220:	01313423          	sd	s3,8(sp)
+    80002224:	03010413          	addi	s0,sp,48
+    80002228:	00050493          	mv	s1,a0
     for(int i = 0; i < length && cnt != 0; i++){
-    80002480:	00000913          	li	s2,0
-    80002484:	0100006f          	j	80002494 <_ZN10SleepQueue6updateEv+0x34>
+    8000222c:	00000913          	li	s2,0
+    80002230:	0100006f          	j	80002240 <_ZN10SleepQueue6updateEv+0x34>
                 Scheduler::getInstance().put(array[i].data);
                 array[i].data = nullptr;
                 array[i].relTime = 0;
                 cnt--;
             }
             else array[i].relTime--;
-    80002488:	fff70713          	addi	a4,a4,-1
-    8000248c:	00e7b423          	sd	a4,8(a5)
+    80002234:	fff70713          	addi	a4,a4,-1
+    80002238:	00e7b423          	sd	a4,8(a5)
     for(int i = 0; i < length && cnt != 0; i++){
-    80002490:	0019091b          	addiw	s2,s2,1
-    80002494:	00c4a783          	lw	a5,12(s1)
-    80002498:	06f95c63          	bge	s2,a5,80002510 <_ZN10SleepQueue6updateEv+0xb0>
-    8000249c:	0084a783          	lw	a5,8(s1)
-    800024a0:	06078863          	beqz	a5,80002510 <_ZN10SleepQueue6updateEv+0xb0>
+    8000223c:	0019091b          	addiw	s2,s2,1
+    80002240:	00c4a783          	lw	a5,12(s1)
+    80002244:	06f95c63          	bge	s2,a5,800022bc <_ZN10SleepQueue6updateEv+0xb0>
+    80002248:	0084a783          	lw	a5,8(s1)
+    8000224c:	06078863          	beqz	a5,800022bc <_ZN10SleepQueue6updateEv+0xb0>
         if(array[i].data != nullptr){
-    800024a4:	0004b783          	ld	a5,0(s1)
-    800024a8:	00491993          	slli	s3,s2,0x4
-    800024ac:	013787b3          	add	a5,a5,s3
-    800024b0:	0007b683          	ld	a3,0(a5)
-    800024b4:	fc068ee3          	beqz	a3,80002490 <_ZN10SleepQueue6updateEv+0x30>
+    80002250:	0004b783          	ld	a5,0(s1)
+    80002254:	00491993          	slli	s3,s2,0x4
+    80002258:	013787b3          	add	a5,a5,s3
+    8000225c:	0007b683          	ld	a3,0(a5)
+    80002260:	fc068ee3          	beqz	a3,8000223c <_ZN10SleepQueue6updateEv+0x30>
             if(array[i].relTime<=1){
-    800024b8:	0087b703          	ld	a4,8(a5)
-    800024bc:	00100613          	li	a2,1
-    800024c0:	fce664e3          	bltu	a2,a4,80002488 <_ZN10SleepQueue6updateEv+0x28>
+    80002264:	0087b703          	ld	a4,8(a5)
+    80002268:	00100613          	li	a2,1
+    8000226c:	fce664e3          	bltu	a2,a4,80002234 <_ZN10SleepQueue6updateEv+0x28>
         this->state = ThreadState::READY;
-    800024c4:	00100793          	li	a5,1
-    800024c8:	00f6a423          	sw	a5,8(a3)
+    80002270:	00100793          	li	a5,1
+    80002274:	00f6a423          	sw	a5,8(a3)
                 Scheduler::getInstance().put(array[i].data);
-    800024cc:	00001097          	auipc	ra,0x1
-    800024d0:	a50080e7          	jalr	-1456(ra) # 80002f1c <_ZN9Scheduler11getInstanceEv>
-    800024d4:	0004b783          	ld	a5,0(s1)
-    800024d8:	013787b3          	add	a5,a5,s3
-    800024dc:	0007b503          	ld	a0,0(a5)
-    800024e0:	00001097          	auipc	ra,0x1
-    800024e4:	ad8080e7          	jalr	-1320(ra) # 80002fb8 <_ZN9Scheduler3putEP7_thread>
+    80002278:	00001097          	auipc	ra,0x1
+    8000227c:	b70080e7          	jalr	-1168(ra) # 80002de8 <_ZN9Scheduler11getInstanceEv>
+    80002280:	0004b783          	ld	a5,0(s1)
+    80002284:	013787b3          	add	a5,a5,s3
+    80002288:	0007b503          	ld	a0,0(a5)
+    8000228c:	00001097          	auipc	ra,0x1
+    80002290:	bf8080e7          	jalr	-1032(ra) # 80002e84 <_ZN9Scheduler3putEP7_thread>
                 array[i].data = nullptr;
-    800024e8:	0004b783          	ld	a5,0(s1)
-    800024ec:	013787b3          	add	a5,a5,s3
-    800024f0:	0007b023          	sd	zero,0(a5)
+    80002294:	0004b783          	ld	a5,0(s1)
+    80002298:	013787b3          	add	a5,a5,s3
+    8000229c:	0007b023          	sd	zero,0(a5)
                 array[i].relTime = 0;
-    800024f4:	0004b783          	ld	a5,0(s1)
-    800024f8:	013789b3          	add	s3,a5,s3
-    800024fc:	0009b423          	sd	zero,8(s3)
+    800022a0:	0004b783          	ld	a5,0(s1)
+    800022a4:	013789b3          	add	s3,a5,s3
+    800022a8:	0009b423          	sd	zero,8(s3)
                 cnt--;
-    80002500:	0084a783          	lw	a5,8(s1)
-    80002504:	fff7879b          	addiw	a5,a5,-1
-    80002508:	00f4a423          	sw	a5,8(s1)
-    8000250c:	f85ff06f          	j	80002490 <_ZN10SleepQueue6updateEv+0x30>
+    800022ac:	0084a783          	lw	a5,8(s1)
+    800022b0:	fff7879b          	addiw	a5,a5,-1
+    800022b4:	00f4a423          	sw	a5,8(s1)
+    800022b8:	f85ff06f          	j	8000223c <_ZN10SleepQueue6updateEv+0x30>
         }
     }
-    80002510:	02813083          	ld	ra,40(sp)
-    80002514:	02013403          	ld	s0,32(sp)
-    80002518:	01813483          	ld	s1,24(sp)
-    8000251c:	01013903          	ld	s2,16(sp)
-    80002520:	00813983          	ld	s3,8(sp)
-    80002524:	03010113          	addi	sp,sp,48
-    80002528:	00008067          	ret
+    800022bc:	02813083          	ld	ra,40(sp)
+    800022c0:	02013403          	ld	s0,32(sp)
+    800022c4:	01813483          	ld	s1,24(sp)
+    800022c8:	01013903          	ld	s2,16(sp)
+    800022cc:	00813983          	ld	s3,8(sp)
+    800022d0:	03010113          	addi	sp,sp,48
+    800022d4:	00008067          	ret
 
-000000008000252c <_ZN5Riscv10popSppSpieEv>:
+00000000800022d8 <_ZN5Riscv10popSppSpieEv>:
 #include "../h/SleepQueue.hpp"
 #include "../h/_console.hpp"
 
 static int counter = 0;
 
 void Riscv::popSppSpie(){
-    8000252c:	ff010113          	addi	sp,sp,-16
-    80002530:	00813423          	sd	s0,8(sp)
-    80002534:	01010413          	addi	s0,sp,16
+    800022d8:	ff010113          	addi	sp,sp,-16
+    800022dc:	00813423          	sd	s0,8(sp)
+    800022e0:	01010413          	addi	s0,sp,16
     __asm__ volatile("csrw sepc, ra");
-    80002538:	14109073          	csrw	sepc,ra
+    800022e4:	14109073          	csrw	sepc,ra
     __asm__ volatile("sret");
-    8000253c:	10200073          	sret
+    800022e8:	10200073          	sret
 }
-    80002540:	00813403          	ld	s0,8(sp)
-    80002544:	01010113          	addi	sp,sp,16
-    80002548:	00008067          	ret
+    800022ec:	00813403          	ld	s0,8(sp)
+    800022f0:	01010113          	addi	sp,sp,16
+    800022f4:	00008067          	ret
 
-000000008000254c <_Z8diagnosev>:
+00000000800022f8 <_Z8diagnosev>:
 
 void diagnose(){
-    8000254c:	fa010113          	addi	sp,sp,-96
-    80002550:	04113c23          	sd	ra,88(sp)
-    80002554:	04813823          	sd	s0,80(sp)
-    80002558:	06010413          	addi	s0,sp,96
+    800022f8:	fa010113          	addi	sp,sp,-96
+    800022fc:	04113c23          	sd	ra,88(sp)
+    80002300:	04813823          	sd	s0,80(sp)
+    80002304:	06010413          	addi	s0,sp,96
     printString1("\n");
-    8000255c:	00007517          	auipc	a0,0x7
-    80002560:	eec50513          	addi	a0,a0,-276 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80002564:	00001097          	auipc	ra,0x1
-    80002568:	064080e7          	jalr	100(ra) # 800035c8 <_Z12printString1PKc>
+    80002308:	00007517          	auipc	a0,0x7
+    8000230c:	12050513          	addi	a0,a0,288 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80002310:	00001097          	auipc	ra,0x1
+    80002314:	184080e7          	jalr	388(ra) # 80003494 <_Z12printString1PKc>
     __asm__ volatile ("csrr %[scause], scause" : [scause] "=r"(scause));
-    8000256c:	142027f3          	csrr	a5,scause
-    80002570:	fcf43023          	sd	a5,-64(s0)
+    80002318:	142027f3          	csrr	a5,scause
+    8000231c:	fcf43023          	sd	a5,-64(s0)
     return scause;
-    80002574:	fc043783          	ld	a5,-64(s0)
+    80002320:	fc043783          	ld	a5,-64(s0)
     const uint64 volatile scause = Riscv::r_scause();
-    80002578:	fef43423          	sd	a5,-24(s0)
+    80002324:	fef43423          	sd	a5,-24(s0)
     __asm__ volatile ("csrr %[stval], stval" : [stval] "=r"(stval));
-    8000257c:	143027f3          	csrr	a5,stval
-    80002580:	faf43c23          	sd	a5,-72(s0)
+    80002328:	143027f3          	csrr	a5,stval
+    8000232c:	faf43c23          	sd	a5,-72(s0)
     return stval;
-    80002584:	fb843783          	ld	a5,-72(s0)
+    80002330:	fb843783          	ld	a5,-72(s0)
     const uint64 volatile stval = Riscv::r_stval();
-    80002588:	fef43023          	sd	a5,-32(s0)
+    80002334:	fef43023          	sd	a5,-32(s0)
     __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
-    8000258c:	100027f3          	csrr	a5,sstatus
-    80002590:	faf43823          	sd	a5,-80(s0)
+    80002338:	100027f3          	csrr	a5,sstatus
+    8000233c:	faf43823          	sd	a5,-80(s0)
     return sstatus;
-    80002594:	fb043783          	ld	a5,-80(s0)
+    80002340:	fb043783          	ld	a5,-80(s0)
     const uint64 volatile sstatus = Riscv::r_sstatus();
-    80002598:	fcf43c23          	sd	a5,-40(s0)
+    80002344:	fcf43c23          	sd	a5,-40(s0)
     __asm__ volatile ("csrr %[sepc], sepc" : [sepc] "=r"(sepc));
-    8000259c:	141027f3          	csrr	a5,sepc
-    800025a0:	faf43423          	sd	a5,-88(s0)
+    80002348:	141027f3          	csrr	a5,sepc
+    8000234c:	faf43423          	sd	a5,-88(s0)
     return sepc;
-    800025a4:	fa843783          	ld	a5,-88(s0)
+    80002350:	fa843783          	ld	a5,-88(s0)
     const uint64 volatile sepc = Riscv::r_sepc();
-    800025a8:	fcf43823          	sd	a5,-48(s0)
+    80002354:	fcf43823          	sd	a5,-48(s0)
 }
 
 inline long Riscv::r_s0() {
     long volatile val;
     __asm__ volatile ("mv %[dst], s0":[dst]"=r"(val));
-    800025ac:	00040793          	mv	a5,s0
-    800025b0:	faf43023          	sd	a5,-96(s0)
+    80002358:	00040793          	mv	a5,s0
+    8000235c:	faf43023          	sd	a5,-96(s0)
     return val;
-    800025b4:	fa043783          	ld	a5,-96(s0)
+    80002360:	fa043783          	ld	a5,-96(s0)
     const long volatile s0 = Riscv::r_s0();
-    800025b8:	fcf43423          	sd	a5,-56(s0)
+    80002364:	fcf43423          	sd	a5,-56(s0)
     printString1("stval: ");
-    800025bc:	00007517          	auipc	a0,0x7
-    800025c0:	acc50513          	addi	a0,a0,-1332 # 80009088 <CONSOLE_STATUS+0x78>
-    800025c4:	00001097          	auipc	ra,0x1
-    800025c8:	004080e7          	jalr	4(ra) # 800035c8 <_Z12printString1PKc>
+    80002368:	00007517          	auipc	a0,0x7
+    8000236c:	cb850513          	addi	a0,a0,-840 # 80009020 <CONSOLE_STATUS+0x10>
+    80002370:	00001097          	auipc	ra,0x1
+    80002374:	124080e7          	jalr	292(ra) # 80003494 <_Z12printString1PKc>
     printInteger1(stval);
-    800025cc:	fe043503          	ld	a0,-32(s0)
-    800025d0:	00001097          	auipc	ra,0x1
-    800025d4:	068080e7          	jalr	104(ra) # 80003638 <_Z13printInteger1m>
+    80002378:	fe043503          	ld	a0,-32(s0)
+    8000237c:	00001097          	auipc	ra,0x1
+    80002380:	188080e7          	jalr	392(ra) # 80003504 <_Z13printInteger1m>
     printString1("\n");
-    800025d8:	00007517          	auipc	a0,0x7
-    800025dc:	e7050513          	addi	a0,a0,-400 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    800025e0:	00001097          	auipc	ra,0x1
-    800025e4:	fe8080e7          	jalr	-24(ra) # 800035c8 <_Z12printString1PKc>
+    80002384:	00007517          	auipc	a0,0x7
+    80002388:	0a450513          	addi	a0,a0,164 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    8000238c:	00001097          	auipc	ra,0x1
+    80002390:	108080e7          	jalr	264(ra) # 80003494 <_Z12printString1PKc>
     printString1("scause: ");
-    800025e8:	00007517          	auipc	a0,0x7
-    800025ec:	aa850513          	addi	a0,a0,-1368 # 80009090 <CONSOLE_STATUS+0x80>
-    800025f0:	00001097          	auipc	ra,0x1
-    800025f4:	fd8080e7          	jalr	-40(ra) # 800035c8 <_Z12printString1PKc>
+    80002394:	00007517          	auipc	a0,0x7
+    80002398:	c9450513          	addi	a0,a0,-876 # 80009028 <CONSOLE_STATUS+0x18>
+    8000239c:	00001097          	auipc	ra,0x1
+    800023a0:	0f8080e7          	jalr	248(ra) # 80003494 <_Z12printString1PKc>
     printInteger1(scause);
-    800025f8:	fe843503          	ld	a0,-24(s0)
-    800025fc:	00001097          	auipc	ra,0x1
-    80002600:	03c080e7          	jalr	60(ra) # 80003638 <_Z13printInteger1m>
+    800023a4:	fe843503          	ld	a0,-24(s0)
+    800023a8:	00001097          	auipc	ra,0x1
+    800023ac:	15c080e7          	jalr	348(ra) # 80003504 <_Z13printInteger1m>
     printString1("\n");
-    80002604:	00007517          	auipc	a0,0x7
-    80002608:	e4450513          	addi	a0,a0,-444 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    8000260c:	00001097          	auipc	ra,0x1
-    80002610:	fbc080e7          	jalr	-68(ra) # 800035c8 <_Z12printString1PKc>
+    800023b0:	00007517          	auipc	a0,0x7
+    800023b4:	07850513          	addi	a0,a0,120 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    800023b8:	00001097          	auipc	ra,0x1
+    800023bc:	0dc080e7          	jalr	220(ra) # 80003494 <_Z12printString1PKc>
     printString1("sstatus: ");
-    80002614:	00007517          	auipc	a0,0x7
-    80002618:	a8c50513          	addi	a0,a0,-1396 # 800090a0 <CONSOLE_STATUS+0x90>
-    8000261c:	00001097          	auipc	ra,0x1
-    80002620:	fac080e7          	jalr	-84(ra) # 800035c8 <_Z12printString1PKc>
+    800023c0:	00007517          	auipc	a0,0x7
+    800023c4:	c7850513          	addi	a0,a0,-904 # 80009038 <CONSOLE_STATUS+0x28>
+    800023c8:	00001097          	auipc	ra,0x1
+    800023cc:	0cc080e7          	jalr	204(ra) # 80003494 <_Z12printString1PKc>
     printInteger1(sstatus);
-    80002624:	fd843503          	ld	a0,-40(s0)
-    80002628:	00001097          	auipc	ra,0x1
-    8000262c:	010080e7          	jalr	16(ra) # 80003638 <_Z13printInteger1m>
+    800023d0:	fd843503          	ld	a0,-40(s0)
+    800023d4:	00001097          	auipc	ra,0x1
+    800023d8:	130080e7          	jalr	304(ra) # 80003504 <_Z13printInteger1m>
     printString1("\n");
-    80002630:	00007517          	auipc	a0,0x7
-    80002634:	e1850513          	addi	a0,a0,-488 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80002638:	00001097          	auipc	ra,0x1
-    8000263c:	f90080e7          	jalr	-112(ra) # 800035c8 <_Z12printString1PKc>
+    800023dc:	00007517          	auipc	a0,0x7
+    800023e0:	04c50513          	addi	a0,a0,76 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    800023e4:	00001097          	auipc	ra,0x1
+    800023e8:	0b0080e7          	jalr	176(ra) # 80003494 <_Z12printString1PKc>
     printString1("sepc: ");
-    80002640:	00007517          	auipc	a0,0x7
-    80002644:	a7050513          	addi	a0,a0,-1424 # 800090b0 <CONSOLE_STATUS+0xa0>
-    80002648:	00001097          	auipc	ra,0x1
-    8000264c:	f80080e7          	jalr	-128(ra) # 800035c8 <_Z12printString1PKc>
+    800023ec:	00007517          	auipc	a0,0x7
+    800023f0:	c5c50513          	addi	a0,a0,-932 # 80009048 <CONSOLE_STATUS+0x38>
+    800023f4:	00001097          	auipc	ra,0x1
+    800023f8:	0a0080e7          	jalr	160(ra) # 80003494 <_Z12printString1PKc>
     printInteger1(sepc);
-    80002650:	fd043503          	ld	a0,-48(s0)
-    80002654:	00001097          	auipc	ra,0x1
-    80002658:	fe4080e7          	jalr	-28(ra) # 80003638 <_Z13printInteger1m>
+    800023fc:	fd043503          	ld	a0,-48(s0)
+    80002400:	00001097          	auipc	ra,0x1
+    80002404:	104080e7          	jalr	260(ra) # 80003504 <_Z13printInteger1m>
     printString1("\n");
-    8000265c:	00007517          	auipc	a0,0x7
-    80002660:	dec50513          	addi	a0,a0,-532 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80002664:	00001097          	auipc	ra,0x1
-    80002668:	f64080e7          	jalr	-156(ra) # 800035c8 <_Z12printString1PKc>
+    80002408:	00007517          	auipc	a0,0x7
+    8000240c:	02050513          	addi	a0,a0,32 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80002410:	00001097          	auipc	ra,0x1
+    80002414:	084080e7          	jalr	132(ra) # 80003494 <_Z12printString1PKc>
     printString1("s0: ");
-    8000266c:	00007517          	auipc	a0,0x7
-    80002670:	a4c50513          	addi	a0,a0,-1460 # 800090b8 <CONSOLE_STATUS+0xa8>
-    80002674:	00001097          	auipc	ra,0x1
-    80002678:	f54080e7          	jalr	-172(ra) # 800035c8 <_Z12printString1PKc>
+    80002418:	00007517          	auipc	a0,0x7
+    8000241c:	c3850513          	addi	a0,a0,-968 # 80009050 <CONSOLE_STATUS+0x40>
+    80002420:	00001097          	auipc	ra,0x1
+    80002424:	074080e7          	jalr	116(ra) # 80003494 <_Z12printString1PKc>
     printInteger1(s0);
-    8000267c:	fc843503          	ld	a0,-56(s0)
-    80002680:	00001097          	auipc	ra,0x1
-    80002684:	fb8080e7          	jalr	-72(ra) # 80003638 <_Z13printInteger1m>
+    80002428:	fc843503          	ld	a0,-56(s0)
+    8000242c:	00001097          	auipc	ra,0x1
+    80002430:	0d8080e7          	jalr	216(ra) # 80003504 <_Z13printInteger1m>
     printString1("\n");
-    80002688:	00007517          	auipc	a0,0x7
-    8000268c:	dc050513          	addi	a0,a0,-576 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80002690:	00001097          	auipc	ra,0x1
-    80002694:	f38080e7          	jalr	-200(ra) # 800035c8 <_Z12printString1PKc>
+    80002434:	00007517          	auipc	a0,0x7
+    80002438:	ff450513          	addi	a0,a0,-12 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    8000243c:	00001097          	auipc	ra,0x1
+    80002440:	058080e7          	jalr	88(ra) # 80003494 <_Z12printString1PKc>
 }
-    80002698:	05813083          	ld	ra,88(sp)
-    8000269c:	05013403          	ld	s0,80(sp)
-    800026a0:	06010113          	addi	sp,sp,96
-    800026a4:	00008067          	ret
+    80002444:	05813083          	ld	ra,88(sp)
+    80002448:	05013403          	ld	s0,80(sp)
+    8000244c:	06010113          	addi	sp,sp,96
+    80002450:	00008067          	ret
 
-00000000800026a8 <handleSupervisorTrap>:
+0000000080002454 <handleSupervisorTrap>:
 
 extern "C" void halt();
 
 
 extern "C" uint64 handleSupervisorTrap(uint64 s_id, void* a1, void* a2, void* a3, void* a4)
 {
-    800026a8:	f6010113          	addi	sp,sp,-160
-    800026ac:	08113c23          	sd	ra,152(sp)
-    800026b0:	08813823          	sd	s0,144(sp)
-    800026b4:	08913423          	sd	s1,136(sp)
-    800026b8:	09213023          	sd	s2,128(sp)
-    800026bc:	07313c23          	sd	s3,120(sp)
-    800026c0:	07413823          	sd	s4,112(sp)
-    800026c4:	07513423          	sd	s5,104(sp)
-    800026c8:	07613023          	sd	s6,96(sp)
-    800026cc:	05713c23          	sd	s7,88(sp)
-    800026d0:	0a010413          	addi	s0,sp,160
-    800026d4:	00050993          	mv	s3,a0
-    800026d8:	00058a13          	mv	s4,a1
-    800026dc:	00060a93          	mv	s5,a2
-    800026e0:	00068b13          	mv	s6,a3
-    800026e4:	00070b93          	mv	s7,a4
+    80002454:	f6010113          	addi	sp,sp,-160
+    80002458:	08113c23          	sd	ra,152(sp)
+    8000245c:	08813823          	sd	s0,144(sp)
+    80002460:	08913423          	sd	s1,136(sp)
+    80002464:	09213023          	sd	s2,128(sp)
+    80002468:	07313c23          	sd	s3,120(sp)
+    8000246c:	07413823          	sd	s4,112(sp)
+    80002470:	07513423          	sd	s5,104(sp)
+    80002474:	07613023          	sd	s6,96(sp)
+    80002478:	05713c23          	sd	s7,88(sp)
+    8000247c:	0a010413          	addi	s0,sp,160
+    80002480:	00050993          	mv	s3,a0
+    80002484:	00058a13          	mv	s4,a1
+    80002488:	00060a93          	mv	s5,a2
+    8000248c:	00068b13          	mv	s6,a3
+    80002490:	00070b93          	mv	s7,a4
     __asm__ volatile ("csrr %[scause], scause" : [scause] "=r"(scause));
-    800026e8:	142027f3          	csrr	a5,scause
-    800026ec:	f6f43c23          	sd	a5,-136(s0)
+    80002494:	142027f3          	csrr	a5,scause
+    80002498:	f6f43c23          	sd	a5,-136(s0)
     return scause;
-    800026f0:	f7843903          	ld	s2,-136(s0)
+    8000249c:	f7843903          	ld	s2,-136(s0)
     uint64 scause = Riscv::r_scause();
     uint64 ret_value = 0;
     if (scause == 0x0000000000000002UL) {
-    800026f4:	00200793          	li	a5,2
-    800026f8:	08f90063          	beq	s2,a5,80002778 <handleSupervisorTrap+0xd0>
+    800024a0:	00200793          	li	a5,2
+    800024a4:	08f90063          	beq	s2,a5,80002524 <handleSupervisorTrap+0xd0>
             counter++;
             return 0;
         }
         else halt();
     }
     if (scause == 0x0000000000000005UL) {
-    800026fc:	00500793          	li	a5,5
-    80002700:	0cf90c63          	beq	s2,a5,800027d8 <handleSupervisorTrap+0x130>
+    800024a8:	00500793          	li	a5,5
+    800024ac:	0cf90c63          	beq	s2,a5,80002584 <handleSupervisorTrap+0x130>
             counter++;
             return 0;
         }
         else halt();
     }
     if (scause == 0x0000000000000007UL) {
-    80002704:	00700793          	li	a5,7
-    80002708:	12f90863          	beq	s2,a5,80002838 <handleSupervisorTrap+0x190>
+    800024b0:	00700793          	li	a5,7
+    800024b4:	12f90863          	beq	s2,a5,800025e4 <handleSupervisorTrap+0x190>
             counter++;
             return 0;
         }
         else halt();
     }
     if (scause == 0x0000000000000008UL || scause == 0x0000000000000009UL) {
-    8000270c:	ff890793          	addi	a5,s2,-8
-    80002710:	00100713          	li	a4,1
-    80002714:	18f77263          	bgeu	a4,a5,80002898 <handleSupervisorTrap+0x1f0>
+    800024b8:	ff890793          	addi	a5,s2,-8
+    800024bc:	00100713          	li	a4,1
+    800024c0:	18f77263          	bgeu	a4,a5,80002644 <handleSupervisorTrap+0x1f0>
         }
         Riscv::w_sstatus(sstatus);
         Riscv::w_sepc(sepc);
         return ret_value;
     }
     else if (scause == 0x8000000000000001UL){
-    80002718:	fff00793          	li	a5,-1
-    8000271c:	03f79793          	slli	a5,a5,0x3f
-    80002720:	00178793          	addi	a5,a5,1
-    80002724:	32f90063          	beq	s2,a5,80002a44 <handleSupervisorTrap+0x39c>
+    800024c4:	fff00793          	li	a5,-1
+    800024c8:	03f79793          	slli	a5,a5,0x3f
+    800024cc:	00178793          	addi	a5,a5,1
+    800024d0:	32f90e63          	beq	s2,a5,8000280c <handleSupervisorTrap+0x3b8>
                 Riscv::w_sstatus(sstatus);
                 Riscv::w_sepc(sepc);
             }
 
     }
     else if (scause == 0x8000000000000009UL) {
-    80002728:	fff00793          	li	a5,-1
-    8000272c:	03f79793          	slli	a5,a5,0x3f
-    80002730:	00978793          	addi	a5,a5,9
-    80002734:	3ef90063          	beq	s2,a5,80002b14 <handleSupervisorTrap+0x46c>
+    800024d4:	fff00793          	li	a5,-1
+    800024d8:	03f79793          	slli	a5,a5,0x3f
+    800024dc:	00978793          	addi	a5,a5,9
+    800024e0:	3ef90e63          	beq	s2,a5,800028dc <handleSupervisorTrap+0x488>
         Riscv::w_sepc(sepc);
         Riscv::w_sstatus(sstatuc);
     }
     else
     {
         diagnose();
-    80002738:	00000097          	auipc	ra,0x0
-    8000273c:	e14080e7          	jalr	-492(ra) # 8000254c <_Z8diagnosev>
+    800024e4:	00000097          	auipc	ra,0x0
+    800024e8:	e14080e7          	jalr	-492(ra) # 800022f8 <_Z8diagnosev>
         halt();
-    80002740:	fffff097          	auipc	ra,0xfffff
-    80002744:	b84080e7          	jalr	-1148(ra) # 800012c4 <halt>
+    800024ec:	fffff097          	auipc	ra,0xfffff
+    800024f0:	dd8080e7          	jalr	-552(ra) # 800012c4 <halt>
     }
     return ret_value;
-    80002748:	00000513          	li	a0,0
-    8000274c:	09813083          	ld	ra,152(sp)
-    80002750:	09013403          	ld	s0,144(sp)
-    80002754:	08813483          	ld	s1,136(sp)
-    80002758:	08013903          	ld	s2,128(sp)
-    8000275c:	07813983          	ld	s3,120(sp)
-    80002760:	07013a03          	ld	s4,112(sp)
-    80002764:	06813a83          	ld	s5,104(sp)
-    80002768:	06013b03          	ld	s6,96(sp)
-    8000276c:	05813b83          	ld	s7,88(sp)
-    80002770:	0a010113          	addi	sp,sp,160
-    80002774:	00008067          	ret
+    800024f4:	00000513          	li	a0,0
+    800024f8:	09813083          	ld	ra,152(sp)
+    800024fc:	09013403          	ld	s0,144(sp)
+    80002500:	08813483          	ld	s1,136(sp)
+    80002504:	08013903          	ld	s2,128(sp)
+    80002508:	07813983          	ld	s3,120(sp)
+    8000250c:	07013a03          	ld	s4,112(sp)
+    80002510:	06813a83          	ld	s5,104(sp)
+    80002514:	06013b03          	ld	s6,96(sp)
+    80002518:	05813b83          	ld	s7,88(sp)
+    8000251c:	0a010113          	addi	sp,sp,160
+    80002520:	00008067          	ret
         printString1("\nException: Illegal instruction!");
-    80002778:	00007517          	auipc	a0,0x7
-    8000277c:	94850513          	addi	a0,a0,-1720 # 800090c0 <CONSOLE_STATUS+0xb0>
-    80002780:	00001097          	auipc	ra,0x1
-    80002784:	e48080e7          	jalr	-440(ra) # 800035c8 <_Z12printString1PKc>
+    80002524:	00007517          	auipc	a0,0x7
+    80002528:	b3450513          	addi	a0,a0,-1228 # 80009058 <CONSOLE_STATUS+0x48>
+    8000252c:	00001097          	auipc	ra,0x1
+    80002530:	f68080e7          	jalr	-152(ra) # 80003494 <_Z12printString1PKc>
         if(counter==0){
-    80002788:	00009497          	auipc	s1,0x9
-    8000278c:	3304a483          	lw	s1,816(s1) # 8000bab8 <_ZL7counter>
-    80002790:	00048863          	beqz	s1,800027a0 <handleSupervisorTrap+0xf8>
+    80002534:	00009497          	auipc	s1,0x9
+    80002538:	6244a483          	lw	s1,1572(s1) # 8000bb58 <_ZL7counter>
+    8000253c:	00048863          	beqz	s1,8000254c <handleSupervisorTrap+0xf8>
         else halt();
-    80002794:	fffff097          	auipc	ra,0xfffff
-    80002798:	b30080e7          	jalr	-1232(ra) # 800012c4 <halt>
-    8000279c:	f61ff06f          	j	800026fc <handleSupervisorTrap+0x54>
+    80002540:	fffff097          	auipc	ra,0xfffff
+    80002544:	d84080e7          	jalr	-636(ra) # 800012c4 <halt>
+    80002548:	f61ff06f          	j	800024a8 <handleSupervisorTrap+0x54>
             diagnose();
-    800027a0:	00000097          	auipc	ra,0x0
-    800027a4:	dac080e7          	jalr	-596(ra) # 8000254c <_Z8diagnosev>
+    8000254c:	00000097          	auipc	ra,0x0
+    80002550:	dac080e7          	jalr	-596(ra) # 800022f8 <_Z8diagnosev>
             for(int i = 0; i < 100000000; i++);
-    800027a8:	05f5e7b7          	lui	a5,0x5f5e
-    800027ac:	0ff78793          	addi	a5,a5,255 # 5f5e0ff <_entry-0x7a0a1f01>
-    800027b0:	0097c663          	blt	a5,s1,800027bc <handleSupervisorTrap+0x114>
-    800027b4:	0014849b          	addiw	s1,s1,1
-    800027b8:	ff1ff06f          	j	800027a8 <handleSupervisorTrap+0x100>
+    80002554:	05f5e7b7          	lui	a5,0x5f5e
+    80002558:	0ff78793          	addi	a5,a5,255 # 5f5e0ff <_entry-0x7a0a1f01>
+    8000255c:	0097c663          	blt	a5,s1,80002568 <handleSupervisorTrap+0x114>
+    80002560:	0014849b          	addiw	s1,s1,1
+    80002564:	ff1ff06f          	j	80002554 <handleSupervisorTrap+0x100>
             counter++;
-    800027bc:	00009717          	auipc	a4,0x9
-    800027c0:	2fc70713          	addi	a4,a4,764 # 8000bab8 <_ZL7counter>
-    800027c4:	00072783          	lw	a5,0(a4)
-    800027c8:	0017879b          	addiw	a5,a5,1
-    800027cc:	00f72023          	sw	a5,0(a4)
+    80002568:	00009717          	auipc	a4,0x9
+    8000256c:	5f070713          	addi	a4,a4,1520 # 8000bb58 <_ZL7counter>
+    80002570:	00072783          	lw	a5,0(a4)
+    80002574:	0017879b          	addiw	a5,a5,1
+    80002578:	00f72023          	sw	a5,0(a4)
             return 0;
-    800027d0:	00000513          	li	a0,0
-    800027d4:	f79ff06f          	j	8000274c <handleSupervisorTrap+0xa4>
+    8000257c:	00000513          	li	a0,0
+    80002580:	f79ff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
         printString1("\nException: Illegal read address!");
-    800027d8:	00007517          	auipc	a0,0x7
-    800027dc:	91050513          	addi	a0,a0,-1776 # 800090e8 <CONSOLE_STATUS+0xd8>
-    800027e0:	00001097          	auipc	ra,0x1
-    800027e4:	de8080e7          	jalr	-536(ra) # 800035c8 <_Z12printString1PKc>
+    80002584:	00007517          	auipc	a0,0x7
+    80002588:	afc50513          	addi	a0,a0,-1284 # 80009080 <CONSOLE_STATUS+0x70>
+    8000258c:	00001097          	auipc	ra,0x1
+    80002590:	f08080e7          	jalr	-248(ra) # 80003494 <_Z12printString1PKc>
         if(counter==0){
-    800027e8:	00009497          	auipc	s1,0x9
-    800027ec:	2d04a483          	lw	s1,720(s1) # 8000bab8 <_ZL7counter>
-    800027f0:	00048863          	beqz	s1,80002800 <handleSupervisorTrap+0x158>
+    80002594:	00009497          	auipc	s1,0x9
+    80002598:	5c44a483          	lw	s1,1476(s1) # 8000bb58 <_ZL7counter>
+    8000259c:	00048863          	beqz	s1,800025ac <handleSupervisorTrap+0x158>
         else halt();
-    800027f4:	fffff097          	auipc	ra,0xfffff
-    800027f8:	ad0080e7          	jalr	-1328(ra) # 800012c4 <halt>
-    800027fc:	f09ff06f          	j	80002704 <handleSupervisorTrap+0x5c>
+    800025a0:	fffff097          	auipc	ra,0xfffff
+    800025a4:	d24080e7          	jalr	-732(ra) # 800012c4 <halt>
+    800025a8:	f09ff06f          	j	800024b0 <handleSupervisorTrap+0x5c>
             diagnose();
-    80002800:	00000097          	auipc	ra,0x0
-    80002804:	d4c080e7          	jalr	-692(ra) # 8000254c <_Z8diagnosev>
+    800025ac:	00000097          	auipc	ra,0x0
+    800025b0:	d4c080e7          	jalr	-692(ra) # 800022f8 <_Z8diagnosev>
             for(int i = 0; i < 100000000; i++);
-    80002808:	05f5e7b7          	lui	a5,0x5f5e
-    8000280c:	0ff78793          	addi	a5,a5,255 # 5f5e0ff <_entry-0x7a0a1f01>
-    80002810:	0097c663          	blt	a5,s1,8000281c <handleSupervisorTrap+0x174>
-    80002814:	0014849b          	addiw	s1,s1,1
-    80002818:	ff1ff06f          	j	80002808 <handleSupervisorTrap+0x160>
+    800025b4:	05f5e7b7          	lui	a5,0x5f5e
+    800025b8:	0ff78793          	addi	a5,a5,255 # 5f5e0ff <_entry-0x7a0a1f01>
+    800025bc:	0097c663          	blt	a5,s1,800025c8 <handleSupervisorTrap+0x174>
+    800025c0:	0014849b          	addiw	s1,s1,1
+    800025c4:	ff1ff06f          	j	800025b4 <handleSupervisorTrap+0x160>
             counter++;
-    8000281c:	00009717          	auipc	a4,0x9
-    80002820:	29c70713          	addi	a4,a4,668 # 8000bab8 <_ZL7counter>
-    80002824:	00072783          	lw	a5,0(a4)
-    80002828:	0017879b          	addiw	a5,a5,1
-    8000282c:	00f72023          	sw	a5,0(a4)
+    800025c8:	00009717          	auipc	a4,0x9
+    800025cc:	59070713          	addi	a4,a4,1424 # 8000bb58 <_ZL7counter>
+    800025d0:	00072783          	lw	a5,0(a4)
+    800025d4:	0017879b          	addiw	a5,a5,1
+    800025d8:	00f72023          	sw	a5,0(a4)
             return 0;
-    80002830:	00000513          	li	a0,0
-    80002834:	f19ff06f          	j	8000274c <handleSupervisorTrap+0xa4>
+    800025dc:	00000513          	li	a0,0
+    800025e0:	f19ff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
         printString1("\nException: Illegal write address!");
-    80002838:	00007517          	auipc	a0,0x7
-    8000283c:	8d850513          	addi	a0,a0,-1832 # 80009110 <CONSOLE_STATUS+0x100>
-    80002840:	00001097          	auipc	ra,0x1
-    80002844:	d88080e7          	jalr	-632(ra) # 800035c8 <_Z12printString1PKc>
+    800025e4:	00007517          	auipc	a0,0x7
+    800025e8:	ac450513          	addi	a0,a0,-1340 # 800090a8 <CONSOLE_STATUS+0x98>
+    800025ec:	00001097          	auipc	ra,0x1
+    800025f0:	ea8080e7          	jalr	-344(ra) # 80003494 <_Z12printString1PKc>
         if(counter==0){
-    80002848:	00009497          	auipc	s1,0x9
-    8000284c:	2704a483          	lw	s1,624(s1) # 8000bab8 <_ZL7counter>
-    80002850:	00048863          	beqz	s1,80002860 <handleSupervisorTrap+0x1b8>
+    800025f4:	00009497          	auipc	s1,0x9
+    800025f8:	5644a483          	lw	s1,1380(s1) # 8000bb58 <_ZL7counter>
+    800025fc:	00048863          	beqz	s1,8000260c <handleSupervisorTrap+0x1b8>
         else halt();
-    80002854:	fffff097          	auipc	ra,0xfffff
-    80002858:	a70080e7          	jalr	-1424(ra) # 800012c4 <halt>
-    8000285c:	eb1ff06f          	j	8000270c <handleSupervisorTrap+0x64>
+    80002600:	fffff097          	auipc	ra,0xfffff
+    80002604:	cc4080e7          	jalr	-828(ra) # 800012c4 <halt>
+    80002608:	eb1ff06f          	j	800024b8 <handleSupervisorTrap+0x64>
             diagnose();
-    80002860:	00000097          	auipc	ra,0x0
-    80002864:	cec080e7          	jalr	-788(ra) # 8000254c <_Z8diagnosev>
+    8000260c:	00000097          	auipc	ra,0x0
+    80002610:	cec080e7          	jalr	-788(ra) # 800022f8 <_Z8diagnosev>
             for(int i = 0; i < 100000000; i++);
-    80002868:	05f5e7b7          	lui	a5,0x5f5e
-    8000286c:	0ff78793          	addi	a5,a5,255 # 5f5e0ff <_entry-0x7a0a1f01>
-    80002870:	0097c663          	blt	a5,s1,8000287c <handleSupervisorTrap+0x1d4>
-    80002874:	0014849b          	addiw	s1,s1,1
-    80002878:	ff1ff06f          	j	80002868 <handleSupervisorTrap+0x1c0>
+    80002614:	05f5e7b7          	lui	a5,0x5f5e
+    80002618:	0ff78793          	addi	a5,a5,255 # 5f5e0ff <_entry-0x7a0a1f01>
+    8000261c:	0097c663          	blt	a5,s1,80002628 <handleSupervisorTrap+0x1d4>
+    80002620:	0014849b          	addiw	s1,s1,1
+    80002624:	ff1ff06f          	j	80002614 <handleSupervisorTrap+0x1c0>
             counter++;
-    8000287c:	00009717          	auipc	a4,0x9
-    80002880:	23c70713          	addi	a4,a4,572 # 8000bab8 <_ZL7counter>
-    80002884:	00072783          	lw	a5,0(a4)
-    80002888:	0017879b          	addiw	a5,a5,1
-    8000288c:	00f72023          	sw	a5,0(a4)
+    80002628:	00009717          	auipc	a4,0x9
+    8000262c:	53070713          	addi	a4,a4,1328 # 8000bb58 <_ZL7counter>
+    80002630:	00072783          	lw	a5,0(a4)
+    80002634:	0017879b          	addiw	a5,a5,1
+    80002638:	00f72023          	sw	a5,0(a4)
             return 0;
-    80002890:	00000513          	li	a0,0
-    80002894:	eb9ff06f          	j	8000274c <handleSupervisorTrap+0xa4>
+    8000263c:	00000513          	li	a0,0
+    80002640:	eb9ff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
     __asm__ volatile ("csrr %[sepc], sepc" : [sepc] "=r"(sepc));
-    80002898:	141027f3          	csrr	a5,sepc
-    8000289c:	f8f43423          	sd	a5,-120(s0)
+    80002644:	141027f3          	csrr	a5,sepc
+    80002648:	f8f43423          	sd	a5,-120(s0)
     return sepc;
-    800028a0:	f8843783          	ld	a5,-120(s0)
+    8000264c:	f8843783          	ld	a5,-120(s0)
         uint64 volatile sepc = Riscv::r_sepc() + 4;
-    800028a4:	00478793          	addi	a5,a5,4
-    800028a8:	f6f43423          	sd	a5,-152(s0)
+    80002650:	00478793          	addi	a5,a5,4
+    80002654:	f6f43423          	sd	a5,-152(s0)
+    __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
+    80002658:	100027f3          	csrr	a5,sstatus
+    8000265c:	f8f43023          	sd	a5,-128(s0)
+    return sstatus;
+    80002660:	f8043783          	ld	a5,-128(s0)
+        uint64 volatile sstatus = Riscv::r_sstatus();
+    80002664:	f6f43823          	sd	a5,-144(s0)
+        if (s_id == MEM_ALLOC) {
+    80002668:	00100793          	li	a5,1
+    8000266c:	06f98a63          	beq	s3,a5,800026e0 <handleSupervisorTrap+0x28c>
+        } else if (s_id == MEM_FREE) {
+    80002670:	00200793          	li	a5,2
+    80002674:	08f98a63          	beq	s3,a5,80002708 <handleSupervisorTrap+0x2b4>
+        } else if (s_id == THREAD_CREATE) {
+    80002678:	01100793          	li	a5,17
+    8000267c:	0af98263          	beq	s3,a5,80002720 <handleSupervisorTrap+0x2cc>
+        } else if (s_id == THREAD_EXIT)
+    80002680:	01200793          	li	a5,18
+    80002684:	0af98c63          	beq	s3,a5,8000273c <handleSupervisorTrap+0x2e8>
+        else if (s_id == THREAD_DISPATCH) {
+    80002688:	01300793          	li	a5,19
+    8000268c:	0af98e63          	beq	s3,a5,80002748 <handleSupervisorTrap+0x2f4>
+        } else if (s_id == SEM_OPEN) {
+    80002690:	02100793          	li	a5,33
+    80002694:	0cf98263          	beq	s3,a5,80002758 <handleSupervisorTrap+0x304>
+        } else if (s_id == SEM_CLOSE) {
+    80002698:	02200793          	li	a5,34
+    8000269c:	0cf98863          	beq	s3,a5,8000276c <handleSupervisorTrap+0x318>
+        } else if (s_id == SEM_WAIT) {
+    800026a0:	02300793          	li	a5,35
+    800026a4:	0ef98663          	beq	s3,a5,80002790 <handleSupervisorTrap+0x33c>
+        } else if (s_id == SEM_SIGNAL) {
+    800026a8:	02400793          	li	a5,36
+    800026ac:	0ef98a63          	beq	s3,a5,800027a0 <handleSupervisorTrap+0x34c>
+        } else if (s_id == SW_USR) {
+    800026b0:	10000793          	li	a5,256
+    800026b4:	0ef98e63          	beq	s3,a5,800027b0 <handleSupervisorTrap+0x35c>
+        } else if (s_id == PUTC) {
+    800026b8:	04200793          	li	a5,66
+    800026bc:	10f98263          	beq	s3,a5,800027c0 <handleSupervisorTrap+0x36c>
+        } else if (s_id == GETC) {
+    800026c0:	04100793          	li	a5,65
+    800026c4:	10f98863          	beq	s3,a5,800027d4 <handleSupervisorTrap+0x380>
+        } else if (s_id == TIME_SLEEP) {
+    800026c8:	03100793          	li	a5,49
+    800026cc:	10f98a63          	beq	s3,a5,800027e0 <handleSupervisorTrap+0x38c>
+        } else if (s_id == SEM_TIMEDWAIT) {
+    800026d0:	02500793          	li	a5,37
+    800026d4:	12f98263          	beq	s3,a5,800027f8 <handleSupervisorTrap+0x3a4>
+    uint64 ret_value = 0;
+    800026d8:	00000513          	li	a0,0
+    800026dc:	0180006f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) MemoryAllocator::getInstance().mem_alloc((size_t) a1);
+    800026e0:	00001097          	auipc	ra,0x1
+    800026e4:	c08080e7          	jalr	-1016(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    800026e8:	000a0593          	mv	a1,s4
+    800026ec:	00001097          	auipc	ra,0x1
+    800026f0:	c58080e7          	jalr	-936(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
+        Riscv::w_sstatus(sstatus);
+    800026f4:	f7043783          	ld	a5,-144(s0)
+    __asm__ volatile ("csrw sstatus, %[sstatus]" : : [sstatus] "r"(sstatus));
+    800026f8:	10079073          	csrw	sstatus,a5
+        Riscv::w_sepc(sepc);
+    800026fc:	f6843783          	ld	a5,-152(s0)
+    __asm__ volatile ("csrw sepc, %[sepc]" : : [sepc] "r"(sepc));
+    80002700:	14179073          	csrw	sepc,a5
+        return ret_value;
+    80002704:	df5ff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
+            ret_value = (uint64) MemoryAllocator::getInstance().mem_free(a1);
+    80002708:	00001097          	auipc	ra,0x1
+    8000270c:	be0080e7          	jalr	-1056(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80002710:	000a0593          	mv	a1,s4
+    80002714:	00001097          	auipc	ra,0x1
+    80002718:	ce8080e7          	jalr	-792(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
+    8000271c:	fd9ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) _thread::create_thread((_thread **) a1, (_thread::Task) a2, a3, (uint64 *) a4);
+    80002720:	000b8693          	mv	a3,s7
+    80002724:	000b0613          	mv	a2,s6
+    80002728:	000a8593          	mv	a1,s5
+    8000272c:	000a0513          	mv	a0,s4
+    80002730:	fffff097          	auipc	ra,0xfffff
+    80002734:	13c080e7          	jalr	316(ra) # 8000186c <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm>
+    80002738:	fbdff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) _thread::exit_thread();
+    8000273c:	fffff097          	auipc	ra,0xfffff
+    80002740:	1f0080e7          	jalr	496(ra) # 8000192c <_ZN7_thread11exit_threadEv>
+    80002744:	fb1ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            _thread::dispatch();
+    80002748:	fffff097          	auipc	ra,0xfffff
+    8000274c:	068080e7          	jalr	104(ra) # 800017b0 <_ZN7_thread8dispatchEv>
+    uint64 ret_value = 0;
+    80002750:	00000513          	li	a0,0
+    80002754:	fa1ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) _sem::open_sem((_sem **) a1, (unsigned int) ((uint64) a2));
+    80002758:	000a859b          	sext.w	a1,s5
+    8000275c:	000a0513          	mv	a0,s4
+    80002760:	00000097          	auipc	ra,0x0
+    80002764:	20c080e7          	jalr	524(ra) # 8000296c <_ZN4_sem8open_semEPPS_j>
+    80002768:	f8dff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ((sem_t) a1)->close_sem();
+    8000276c:	000a0513          	mv	a0,s4
+    80002770:	00000097          	auipc	ra,0x0
+    80002774:	294080e7          	jalr	660(ra) # 80002a04 <_ZN4_sem9close_semEv>
+            ret_value = MemoryAllocator::getInstance().mem_free((sem_t) a1);
+    80002778:	00001097          	auipc	ra,0x1
+    8000277c:	b70080e7          	jalr	-1168(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80002780:	000a0593          	mv	a1,s4
+    80002784:	00001097          	auipc	ra,0x1
+    80002788:	c78080e7          	jalr	-904(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
+    8000278c:	f69ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) ((sem_t) a1)->wait_sem();
+    80002790:	000a0513          	mv	a0,s4
+    80002794:	00000097          	auipc	ra,0x0
+    80002798:	3ec080e7          	jalr	1004(ra) # 80002b80 <_ZN4_sem8wait_semEv>
+    8000279c:	f59ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) ((sem_t) a1)->signal_sem();
+    800027a0:	000a0513          	mv	a0,s4
+    800027a4:	00000097          	auipc	ra,0x0
+    800027a8:	338080e7          	jalr	824(ra) # 80002adc <_ZN4_sem10signal_semEv>
+    800027ac:	f49ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+    __asm__ volatile ("csrs sstatus, %[mask]" : : [mask] "r"(mask));
+    800027b0:	00200793          	li	a5,2
+    800027b4:	1007a073          	csrs	sstatus,a5
+    uint64 ret_value = 0;
+    800027b8:	00000513          	li	a0,0
+}
+    800027bc:	f39ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            IO::_putc((uint64) a1);
+    800027c0:	0ffa7513          	andi	a0,s4,255
+    800027c4:	00001097          	auipc	ra,0x1
+    800027c8:	87c080e7          	jalr	-1924(ra) # 80003040 <_ZN2IO5_putcEc>
+    uint64 ret_value = 0;
+    800027cc:	00000513          	li	a0,0
+    800027d0:	f25ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) IO::_getc();
+    800027d4:	00000097          	auipc	ra,0x0
+    800027d8:	7fc080e7          	jalr	2044(ra) # 80002fd0 <_ZN2IO5_getcEv>
+    800027dc:	f19ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) SleepQueue::getInstance().insert((time_t) a1);
+    800027e0:	00000097          	auipc	ra,0x0
+    800027e4:	900080e7          	jalr	-1792(ra) # 800020e0 <_ZN10SleepQueue11getInstanceEv>
+    800027e8:	000a0593          	mv	a1,s4
+    800027ec:	00000097          	auipc	ra,0x0
+    800027f0:	990080e7          	jalr	-1648(ra) # 8000217c <_ZN10SleepQueue6insertEm>
+    800027f4:	f01ff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            ret_value = (uint64) ((sem_t)a1)->timedwait_sem((time_t)a2);
+    800027f8:	000a8593          	mv	a1,s5
+    800027fc:	000a0513          	mv	a0,s4
+    80002800:	00000097          	auipc	ra,0x0
+    80002804:	404080e7          	jalr	1028(ra) # 80002c04 <_ZN4_sem13timedwait_semEm>
+    80002808:	eedff06f          	j	800026f4 <handleSupervisorTrap+0x2a0>
+            while ((*((char *) CONSOLE_STATUS) & CONSOLE_TX_STATUS_BIT) && !IO::Output.is_empty()) {
+    8000280c:	00009797          	auipc	a5,0x9
+    80002810:	2847b783          	ld	a5,644(a5) # 8000ba90 <_GLOBAL_OFFSET_TABLE_+0x18>
+    80002814:	0007b783          	ld	a5,0(a5)
+    80002818:	0007c783          	lbu	a5,0(a5)
+    8000281c:	0207f793          	andi	a5,a5,32
+    80002820:	02078c63          	beqz	a5,80002858 <handleSupervisorTrap+0x404>
+    80002824:	00009797          	auipc	a5,0x9
+    80002828:	2647b783          	ld	a5,612(a5) # 8000ba88 <_GLOBAL_OFFSET_TABLE_+0x10>
+    8000282c:	0107a783          	lw	a5,16(a5)
+    80002830:	02078463          	beqz	a5,80002858 <handleSupervisorTrap+0x404>
+                char c = IO::Output.get();
+    80002834:	00009517          	auipc	a0,0x9
+    80002838:	25453503          	ld	a0,596(a0) # 8000ba88 <_GLOBAL_OFFSET_TABLE_+0x10>
+    8000283c:	00000097          	auipc	ra,0x0
+    80002840:	750080e7          	jalr	1872(ra) # 80002f8c <_ZN8IOBuffer3getEv>
+                *(volatile char *) CONSOLE_TX_DATA = c;
+    80002844:	00009797          	auipc	a5,0x9
+    80002848:	2747b783          	ld	a5,628(a5) # 8000bab8 <_GLOBAL_OFFSET_TABLE_+0x40>
+    8000284c:	0007b783          	ld	a5,0(a5)
+    80002850:	00a78023          	sb	a0,0(a5)
+            while ((*((char *) CONSOLE_STATUS) & CONSOLE_TX_STATUS_BIT) && !IO::Output.is_empty()) {
+    80002854:	fb9ff06f          	j	8000280c <handleSupervisorTrap+0x3b8>
+    __asm__ volatile ("csrc sip, %[mask]" : : [mask] "r"(mask));
+    80002858:	00200793          	li	a5,2
+    8000285c:	1447b073          	csrc	sip,a5
+            SleepQueue::getInstance().update();
+    80002860:	00000097          	auipc	ra,0x0
+    80002864:	880080e7          	jalr	-1920(ra) # 800020e0 <_ZN10SleepQueue11getInstanceEv>
+    80002868:	00000097          	auipc	ra,0x0
+    8000286c:	9a4080e7          	jalr	-1628(ra) # 8000220c <_ZN10SleepQueue6updateEv>
+            _thread::timeSliceCounter++;
+    80002870:	00009717          	auipc	a4,0x9
+    80002874:	26873703          	ld	a4,616(a4) # 8000bad8 <_GLOBAL_OFFSET_TABLE_+0x60>
+    80002878:	00073783          	ld	a5,0(a4)
+    8000287c:	00178793          	addi	a5,a5,1
+    80002880:	00f73023          	sd	a5,0(a4)
+            if (_thread::timeSliceCounter >= _thread::running->getTimeSlice()) {
+    80002884:	00009717          	auipc	a4,0x9
+    80002888:	21c73703          	ld	a4,540(a4) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    8000288c:	00073703          	ld	a4,0(a4)
+    uint64 getTimeSlice() const {return timeSlice;}
+    80002890:	00073703          	ld	a4,0(a4)
+    80002894:	00e7f663          	bgeu	a5,a4,800028a0 <handleSupervisorTrap+0x44c>
+    return ret_value;
+    80002898:	00000513          	li	a0,0
+    8000289c:	c5dff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
+    __asm__ volatile ("csrr %[sepc], sepc" : [sepc] "=r"(sepc));
+    800028a0:	141027f3          	csrr	a5,sepc
+    800028a4:	f8f43c23          	sd	a5,-104(s0)
+    return sepc;
+    800028a8:	f9843483          	ld	s1,-104(s0)
     __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
     800028ac:	100027f3          	csrr	a5,sstatus
-    800028b0:	f8f43023          	sd	a5,-128(s0)
+    800028b0:	f8f43823          	sd	a5,-112(s0)
     return sstatus;
-    800028b4:	f8043783          	ld	a5,-128(s0)
-        uint64 volatile sstatus = Riscv::r_sstatus();
-    800028b8:	f6f43823          	sd	a5,-144(s0)
-        if (s_id == MEM_ALLOC) {
-    800028bc:	00100793          	li	a5,1
-    800028c0:	06f98663          	beq	s3,a5,8000292c <handleSupervisorTrap+0x284>
-        } else if (s_id == MEM_FREE) {
-    800028c4:	00200793          	li	a5,2
-    800028c8:	08f98663          	beq	s3,a5,80002954 <handleSupervisorTrap+0x2ac>
-        } else if (s_id == THREAD_CREATE) {
-    800028cc:	01100793          	li	a5,17
-    800028d0:	08f98e63          	beq	s3,a5,8000296c <handleSupervisorTrap+0x2c4>
-        } else if (s_id == THREAD_EXIT)
-    800028d4:	01200793          	li	a5,18
-    800028d8:	0af98863          	beq	s3,a5,80002988 <handleSupervisorTrap+0x2e0>
-        else if (s_id == THREAD_DISPATCH) {
-    800028dc:	01300793          	li	a5,19
-    800028e0:	0af98a63          	beq	s3,a5,80002994 <handleSupervisorTrap+0x2ec>
-        } else if (s_id == SEM_OPEN) {
-    800028e4:	02100793          	li	a5,33
-    800028e8:	0af98e63          	beq	s3,a5,800029a4 <handleSupervisorTrap+0x2fc>
-        } else if (s_id == SEM_CLOSE) {
-    800028ec:	02200793          	li	a5,34
-    800028f0:	0cf98463          	beq	s3,a5,800029b8 <handleSupervisorTrap+0x310>
-        } else if (s_id == SEM_WAIT) {
-    800028f4:	02300793          	li	a5,35
-    800028f8:	0ef98263          	beq	s3,a5,800029dc <handleSupervisorTrap+0x334>
-        } else if (s_id == SEM_SIGNAL) {
-    800028fc:	02400793          	li	a5,36
-    80002900:	0ef98663          	beq	s3,a5,800029ec <handleSupervisorTrap+0x344>
-        } else if (s_id == SW_USR) {
-    80002904:	10000793          	li	a5,256
-    80002908:	0ef98a63          	beq	s3,a5,800029fc <handleSupervisorTrap+0x354>
-        } else if (s_id == PUTC) {
-    8000290c:	04200793          	li	a5,66
-    80002910:	0ef98e63          	beq	s3,a5,80002a0c <handleSupervisorTrap+0x364>
-        } else if (s_id == GETC) {
-    80002914:	04100793          	li	a5,65
-    80002918:	10f98463          	beq	s3,a5,80002a20 <handleSupervisorTrap+0x378>
-        } else if (s_id == TIME_SLEEP) {
-    8000291c:	03100793          	li	a5,49
-    80002920:	10f98663          	beq	s3,a5,80002a2c <handleSupervisorTrap+0x384>
-    uint64 ret_value = 0;
-    80002924:	00000513          	li	a0,0
-    80002928:	0180006f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) MemoryAllocator::getInstance().mem_alloc((size_t) a1);
-    8000292c:	00001097          	auipc	ra,0x1
-    80002930:	af0080e7          	jalr	-1296(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80002934:	000a0593          	mv	a1,s4
-    80002938:	00001097          	auipc	ra,0x1
-    8000293c:	b40080e7          	jalr	-1216(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
-        Riscv::w_sstatus(sstatus);
-    80002940:	f7043783          	ld	a5,-144(s0)
-    __asm__ volatile ("csrw sstatus, %[sstatus]" : : [sstatus] "r"(sstatus));
-    80002944:	10079073          	csrw	sstatus,a5
-        Riscv::w_sepc(sepc);
-    80002948:	f6843783          	ld	a5,-152(s0)
-    __asm__ volatile ("csrw sepc, %[sepc]" : : [sepc] "r"(sepc));
-    8000294c:	14179073          	csrw	sepc,a5
-        return ret_value;
-    80002950:	dfdff06f          	j	8000274c <handleSupervisorTrap+0xa4>
-            ret_value = (uint64) MemoryAllocator::getInstance().mem_free(a1);
-    80002954:	00001097          	auipc	ra,0x1
-    80002958:	ac8080e7          	jalr	-1336(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    8000295c:	000a0593          	mv	a1,s4
-    80002960:	00001097          	auipc	ra,0x1
-    80002964:	bd0080e7          	jalr	-1072(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
-    80002968:	fd9ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) _thread::create_thread((_thread **) a1, (_thread::Task) a2, a3, (uint64 *) a4);
-    8000296c:	000b8693          	mv	a3,s7
-    80002970:	000b0613          	mv	a2,s6
-    80002974:	000a8593          	mv	a1,s5
-    80002978:	000a0513          	mv	a0,s4
-    8000297c:	fffff097          	auipc	ra,0xfffff
-    80002980:	eac080e7          	jalr	-340(ra) # 80001828 <_ZN7_thread13create_threadEPPS_PFvPvES2_Pm>
-    80002984:	fbdff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) _thread::exit_thread();
-    80002988:	fffff097          	auipc	ra,0xfffff
-    8000298c:	f60080e7          	jalr	-160(ra) # 800018e8 <_ZN7_thread11exit_threadEv>
-    80002990:	fb1ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            _thread::dispatch();
-    80002994:	fffff097          	auipc	ra,0xfffff
-    80002998:	dd8080e7          	jalr	-552(ra) # 8000176c <_ZN7_thread8dispatchEv>
-    uint64 ret_value = 0;
-    8000299c:	00000513          	li	a0,0
-    800029a0:	fa1ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) _sem::open_sem((_sem **) a1, (unsigned int) ((uint64) a2));
-    800029a4:	000a859b          	sext.w	a1,s5
-    800029a8:	000a0513          	mv	a0,s4
-    800029ac:	00000097          	auipc	ra,0x0
-    800029b0:	1f8080e7          	jalr	504(ra) # 80002ba4 <_ZN4_sem8open_semEPPS_j>
-    800029b4:	f8dff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ((sem_t) a1)->close_sem();
-    800029b8:	000a0513          	mv	a0,s4
-    800029bc:	00000097          	auipc	ra,0x0
-    800029c0:	29c080e7          	jalr	668(ra) # 80002c58 <_ZN4_sem9close_semEv>
-            ret_value = MemoryAllocator::getInstance().mem_free((sem_t) a1);
-    800029c4:	00001097          	auipc	ra,0x1
-    800029c8:	a58080e7          	jalr	-1448(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    800029cc:	000a0593          	mv	a1,s4
-    800029d0:	00001097          	auipc	ra,0x1
-    800029d4:	b60080e7          	jalr	-1184(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
-    800029d8:	f69ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) ((sem_t) a1)->wait_sem();
-    800029dc:	000a0513          	mv	a0,s4
-    800029e0:	00000097          	auipc	ra,0x0
-    800029e4:	3f4080e7          	jalr	1012(ra) # 80002dd4 <_ZN4_sem8wait_semEv>
-    800029e8:	f59ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) ((sem_t) a1)->signal_sem();
-    800029ec:	000a0513          	mv	a0,s4
-    800029f0:	00000097          	auipc	ra,0x0
-    800029f4:	340080e7          	jalr	832(ra) # 80002d30 <_ZN4_sem10signal_semEv>
-    800029f8:	f49ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-    __asm__ volatile ("csrs sstatus, %[mask]" : : [mask] "r"(mask));
-    800029fc:	00200793          	li	a5,2
-    80002a00:	1007a073          	csrs	sstatus,a5
-    uint64 ret_value = 0;
-    80002a04:	00000513          	li	a0,0
-}
-    80002a08:	f39ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            IO::_putc((uint64) a1);
-    80002a0c:	0ffa7513          	andi	a0,s4,255
-    80002a10:	00000097          	auipc	ra,0x0
-    80002a14:	764080e7          	jalr	1892(ra) # 80003174 <_ZN2IO5_putcEc>
-    uint64 ret_value = 0;
-    80002a18:	00000513          	li	a0,0
-    80002a1c:	f25ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) IO::_getc();
-    80002a20:	00000097          	auipc	ra,0x0
-    80002a24:	6e4080e7          	jalr	1764(ra) # 80003104 <_ZN2IO5_getcEv>
-    80002a28:	f19ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            ret_value = (uint64) SleepQueue::getInstance().insert((time_t) a1);
-    80002a2c:	00000097          	auipc	ra,0x0
-    80002a30:	908080e7          	jalr	-1784(ra) # 80002334 <_ZN10SleepQueue11getInstanceEv>
-    80002a34:	000a0593          	mv	a1,s4
-    80002a38:	00000097          	auipc	ra,0x0
-    80002a3c:	998080e7          	jalr	-1640(ra) # 800023d0 <_ZN10SleepQueue6insertEm>
-    80002a40:	f01ff06f          	j	80002940 <handleSupervisorTrap+0x298>
-            while ((*((char *) CONSOLE_STATUS) & CONSOLE_TX_STATUS_BIT) && !IO::Output.is_empty()) {
-    80002a44:	00009797          	auipc	a5,0x9
-    80002a48:	fac7b783          	ld	a5,-84(a5) # 8000b9f0 <_GLOBAL_OFFSET_TABLE_+0x18>
-    80002a4c:	0007b783          	ld	a5,0(a5)
-    80002a50:	0007c783          	lbu	a5,0(a5)
-    80002a54:	0207f793          	andi	a5,a5,32
-    80002a58:	02078c63          	beqz	a5,80002a90 <handleSupervisorTrap+0x3e8>
-    80002a5c:	00009797          	auipc	a5,0x9
-    80002a60:	f8c7b783          	ld	a5,-116(a5) # 8000b9e8 <_GLOBAL_OFFSET_TABLE_+0x10>
-    80002a64:	0107a783          	lw	a5,16(a5)
-    80002a68:	02078463          	beqz	a5,80002a90 <handleSupervisorTrap+0x3e8>
-                char c = IO::Output.get();
-    80002a6c:	00009517          	auipc	a0,0x9
-    80002a70:	f7c53503          	ld	a0,-132(a0) # 8000b9e8 <_GLOBAL_OFFSET_TABLE_+0x10>
-    80002a74:	00000097          	auipc	ra,0x0
-    80002a78:	64c080e7          	jalr	1612(ra) # 800030c0 <_ZN8IOBuffer3getEv>
-                *(volatile char *) CONSOLE_TX_DATA = c;
-    80002a7c:	00009797          	auipc	a5,0x9
-    80002a80:	f9c7b783          	ld	a5,-100(a5) # 8000ba18 <_GLOBAL_OFFSET_TABLE_+0x40>
-    80002a84:	0007b783          	ld	a5,0(a5)
-    80002a88:	00a78023          	sb	a0,0(a5)
-            while ((*((char *) CONSOLE_STATUS) & CONSOLE_TX_STATUS_BIT) && !IO::Output.is_empty()) {
-    80002a8c:	fb9ff06f          	j	80002a44 <handleSupervisorTrap+0x39c>
-    __asm__ volatile ("csrc sip, %[mask]" : : [mask] "r"(mask));
-    80002a90:	00200793          	li	a5,2
-    80002a94:	1447b073          	csrc	sip,a5
-            SleepQueue::getInstance().update();
-    80002a98:	00000097          	auipc	ra,0x0
-    80002a9c:	89c080e7          	jalr	-1892(ra) # 80002334 <_ZN10SleepQueue11getInstanceEv>
-    80002aa0:	00000097          	auipc	ra,0x0
-    80002aa4:	9c0080e7          	jalr	-1600(ra) # 80002460 <_ZN10SleepQueue6updateEv>
-            _thread::timeSliceCounter++;
-    80002aa8:	00009717          	auipc	a4,0x9
-    80002aac:	f9073703          	ld	a4,-112(a4) # 8000ba38 <_GLOBAL_OFFSET_TABLE_+0x60>
-    80002ab0:	00073783          	ld	a5,0(a4)
-    80002ab4:	00178793          	addi	a5,a5,1
-    80002ab8:	00f73023          	sd	a5,0(a4)
-            if (_thread::timeSliceCounter >= _thread::running->getTimeSlice()) {
-    80002abc:	00009717          	auipc	a4,0x9
-    80002ac0:	f4473703          	ld	a4,-188(a4) # 8000ba00 <_GLOBAL_OFFSET_TABLE_+0x28>
-    80002ac4:	00073703          	ld	a4,0(a4)
-    uint64 getTimeSlice() const {return timeSlice;}
-    80002ac8:	00073703          	ld	a4,0(a4)
-    80002acc:	00e7f663          	bgeu	a5,a4,80002ad8 <handleSupervisorTrap+0x430>
-    return ret_value;
-    80002ad0:	00000513          	li	a0,0
-    80002ad4:	c79ff06f          	j	8000274c <handleSupervisorTrap+0xa4>
-    __asm__ volatile ("csrr %[sepc], sepc" : [sepc] "=r"(sepc));
-    80002ad8:	141027f3          	csrr	a5,sepc
-    80002adc:	f8f43c23          	sd	a5,-104(s0)
-    return sepc;
-    80002ae0:	f9843483          	ld	s1,-104(s0)
-    __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
-    80002ae4:	100027f3          	csrr	a5,sstatus
-    80002ae8:	f8f43823          	sd	a5,-112(s0)
-    return sstatus;
-    80002aec:	f9043903          	ld	s2,-112(s0)
+    800028b4:	f9043903          	ld	s2,-112(s0)
                 _thread::timeSliceCounter = 0;
-    80002af0:	00009797          	auipc	a5,0x9
-    80002af4:	f487b783          	ld	a5,-184(a5) # 8000ba38 <_GLOBAL_OFFSET_TABLE_+0x60>
-    80002af8:	0007b023          	sd	zero,0(a5)
+    800028b8:	00009797          	auipc	a5,0x9
+    800028bc:	2207b783          	ld	a5,544(a5) # 8000bad8 <_GLOBAL_OFFSET_TABLE_+0x60>
+    800028c0:	0007b023          	sd	zero,0(a5)
                 _thread::dispatch();
-    80002afc:	fffff097          	auipc	ra,0xfffff
-    80002b00:	c70080e7          	jalr	-912(ra) # 8000176c <_ZN7_thread8dispatchEv>
+    800028c4:	fffff097          	auipc	ra,0xfffff
+    800028c8:	eec080e7          	jalr	-276(ra) # 800017b0 <_ZN7_thread8dispatchEv>
     __asm__ volatile ("csrw sstatus, %[sstatus]" : : [sstatus] "r"(sstatus));
-    80002b04:	10091073          	csrw	sstatus,s2
+    800028cc:	10091073          	csrw	sstatus,s2
     __asm__ volatile ("csrw sepc, %[sepc]" : : [sepc] "r"(sepc));
-    80002b08:	14149073          	csrw	sepc,s1
+    800028d0:	14149073          	csrw	sepc,s1
     return ret_value;
-    80002b0c:	00000513          	li	a0,0
+    800028d4:	00000513          	li	a0,0
 }
-    80002b10:	c3dff06f          	j	8000274c <handleSupervisorTrap+0xa4>
+    800028d8:	c21ff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
     __asm__ volatile ("csrr %[sepc], sepc" : [sepc] "=r"(sepc));
-    80002b14:	141027f3          	csrr	a5,sepc
-    80002b18:	faf43423          	sd	a5,-88(s0)
+    800028dc:	141027f3          	csrr	a5,sepc
+    800028e0:	faf43423          	sd	a5,-88(s0)
     return sepc;
-    80002b1c:	fa843903          	ld	s2,-88(s0)
+    800028e4:	fa843903          	ld	s2,-88(s0)
     __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
-    80002b20:	100027f3          	csrr	a5,sstatus
-    80002b24:	faf43023          	sd	a5,-96(s0)
+    800028e8:	100027f3          	csrr	a5,sstatus
+    800028ec:	faf43023          	sd	a5,-96(s0)
     return sstatus;
-    80002b28:	fa043483          	ld	s1,-96(s0)
+    800028f0:	fa043483          	ld	s1,-96(s0)
         if (plic_claim() == CONSOLE_IRQ) {
-    80002b2c:	00005097          	auipc	ra,0x5
-    80002b30:	ae8080e7          	jalr	-1304(ra) # 80007614 <plic_claim>
-    80002b34:	00a00793          	li	a5,10
-    80002b38:	00f50a63          	beq	a0,a5,80002b4c <handleSupervisorTrap+0x4a4>
+    800028f4:	00005097          	auipc	ra,0x5
+    800028f8:	bf0080e7          	jalr	-1040(ra) # 800074e4 <plic_claim>
+    800028fc:	00a00793          	li	a5,10
+    80002900:	00f50a63          	beq	a0,a5,80002914 <handleSupervisorTrap+0x4c0>
     __asm__ volatile ("csrw sepc, %[sepc]" : : [sepc] "r"(sepc));
-    80002b3c:	14191073          	csrw	sepc,s2
+    80002904:	14191073          	csrw	sepc,s2
     __asm__ volatile ("csrw sstatus, %[sstatus]" : : [sstatus] "r"(sstatus));
-    80002b40:	10049073          	csrw	sstatus,s1
+    80002908:	10049073          	csrw	sstatus,s1
     return ret_value;
-    80002b44:	00000513          	li	a0,0
+    8000290c:	00000513          	li	a0,0
 }
-    80002b48:	c05ff06f          	j	8000274c <handleSupervisorTrap+0xa4>
+    80002910:	be9ff06f          	j	800024f8 <handleSupervisorTrap+0xa4>
             if ((*((char *) CONSOLE_STATUS) & CONSOLE_RX_STATUS_BIT)) {
-    80002b4c:	00009797          	auipc	a5,0x9
-    80002b50:	ea47b783          	ld	a5,-348(a5) # 8000b9f0 <_GLOBAL_OFFSET_TABLE_+0x18>
-    80002b54:	0007b783          	ld	a5,0(a5)
-    80002b58:	0007c783          	lbu	a5,0(a5)
-    80002b5c:	0017f793          	andi	a5,a5,1
-    80002b60:	00079a63          	bnez	a5,80002b74 <handleSupervisorTrap+0x4cc>
+    80002914:	00009797          	auipc	a5,0x9
+    80002918:	17c7b783          	ld	a5,380(a5) # 8000ba90 <_GLOBAL_OFFSET_TABLE_+0x18>
+    8000291c:	0007b783          	ld	a5,0(a5)
+    80002920:	0007c783          	lbu	a5,0(a5)
+    80002924:	0017f793          	andi	a5,a5,1
+    80002928:	00079a63          	bnez	a5,8000293c <handleSupervisorTrap+0x4e8>
             plic_complete(CONSOLE_IRQ);
-    80002b64:	00a00513          	li	a0,10
-    80002b68:	00005097          	auipc	ra,0x5
-    80002b6c:	ae4080e7          	jalr	-1308(ra) # 8000764c <plic_complete>
-    80002b70:	fcdff06f          	j	80002b3c <handleSupervisorTrap+0x494>
+    8000292c:	00a00513          	li	a0,10
+    80002930:	00005097          	auipc	ra,0x5
+    80002934:	bec080e7          	jalr	-1044(ra) # 8000751c <plic_complete>
+    80002938:	fcdff06f          	j	80002904 <handleSupervisorTrap+0x4b0>
                 volatile char c = *(char *) CONSOLE_RX_DATA;
-    80002b74:	00009797          	auipc	a5,0x9
-    80002b78:	e6c7b783          	ld	a5,-404(a5) # 8000b9e0 <_GLOBAL_OFFSET_TABLE_+0x8>
-    80002b7c:	0007b783          	ld	a5,0(a5)
-    80002b80:	0007c783          	lbu	a5,0(a5)
-    80002b84:	f6f403a3          	sb	a5,-153(s0)
+    8000293c:	00009797          	auipc	a5,0x9
+    80002940:	1447b783          	ld	a5,324(a5) # 8000ba80 <_GLOBAL_OFFSET_TABLE_+0x8>
+    80002944:	0007b783          	ld	a5,0(a5)
+    80002948:	0007c783          	lbu	a5,0(a5)
+    8000294c:	f6f403a3          	sb	a5,-153(s0)
                 IO::Input.put(c);
-    80002b88:	f6744583          	lbu	a1,-153(s0)
-    80002b8c:	0ff5f593          	andi	a1,a1,255
-    80002b90:	00009517          	auipc	a0,0x9
-    80002b94:	e9853503          	ld	a0,-360(a0) # 8000ba28 <_GLOBAL_OFFSET_TABLE_+0x50>
-    80002b98:	00000097          	auipc	ra,0x0
-    80002b9c:	59c080e7          	jalr	1436(ra) # 80003134 <_ZN8IOBuffer3putEc>
-    80002ba0:	fc5ff06f          	j	80002b64 <handleSupervisorTrap+0x4bc>
+    80002950:	f6744583          	lbu	a1,-153(s0)
+    80002954:	0ff5f593          	andi	a1,a1,255
+    80002958:	00009517          	auipc	a0,0x9
+    8000295c:	17053503          	ld	a0,368(a0) # 8000bac8 <_GLOBAL_OFFSET_TABLE_+0x50>
+    80002960:	00000097          	auipc	ra,0x0
+    80002964:	6a0080e7          	jalr	1696(ra) # 80003000 <_ZN8IOBuffer3putEc>
+    80002968:	fc5ff06f          	j	8000292c <handleSupervisorTrap+0x4d8>
 
-0000000080002ba4 <_ZN4_sem8open_semEPPS_j>:
+000000008000296c <_ZN4_sem8open_semEPPS_j>:
 // Created by os on 5/16/24.
 //
 extern "C" void halt();
 #include "../h/_sem.hpp"
 
 int _sem::open_sem(sem_t* handle, uint32 init) {
-    80002ba4:	fe010113          	addi	sp,sp,-32
-    80002ba8:	00113c23          	sd	ra,24(sp)
-    80002bac:	00813823          	sd	s0,16(sp)
-    80002bb0:	00913423          	sd	s1,8(sp)
-    80002bb4:	01213023          	sd	s2,0(sp)
-    80002bb8:	02010413          	addi	s0,sp,32
-    80002bbc:	00050493          	mv	s1,a0
-    80002bc0:	00058913          	mv	s2,a1
+    8000296c:	fe010113          	addi	sp,sp,-32
+    80002970:	00113c23          	sd	ra,24(sp)
+    80002974:	00813823          	sd	s0,16(sp)
+    80002978:	00913423          	sd	s1,8(sp)
+    8000297c:	01213023          	sd	s2,0(sp)
+    80002980:	02010413          	addi	s0,sp,32
+    80002984:	00050493          	mv	s1,a0
+    80002988:	00058913          	mv	s2,a1
     int signal_sem();
     int timedwait_sem(time_t);
     int trywait_sem();
     void *operator new(size_t n)
     {
         return MemoryAllocator::getInstance().mem_alloc(n);
-    80002bc4:	00001097          	auipc	ra,0x1
-    80002bc8:	858080e7          	jalr	-1960(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80002bcc:	01800593          	li	a1,24
-    80002bd0:	00001097          	auipc	ra,0x1
-    80002bd4:	8a8080e7          	jalr	-1880(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
+    8000298c:	00001097          	auipc	ra,0x1
+    80002990:	95c080e7          	jalr	-1700(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80002994:	01800593          	li	a1,24
+    80002998:	00001097          	auipc	ra,0x1
+    8000299c:	9ac080e7          	jalr	-1620(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
     }
 protected:
     void block();
     void unblock();
 private:
     _sem(uint32 val = 1) : val(val){}
-    80002bd8:	01252023          	sw	s2,0(a0)
+    800029a0:	01252023          	sw	s2,0(a0)
     };
 
     Node* head = nullptr;
     Node* tail = nullptr;
 
     Dequeue() = default;
-    80002bdc:	00053423          	sd	zero,8(a0)
-    80002be0:	00053823          	sd	zero,16(a0)
+    800029a4:	00053423          	sd	zero,8(a0)
+    800029a8:	00053823          	sd	zero,16(a0)
     auto sem_cr = new _sem(init);
     if (handle != nullptr) *handle = sem_cr;
-    80002be4:	02048263          	beqz	s1,80002c08 <_ZN4_sem8open_semEPPS_j+0x64>
-    80002be8:	00a4b023          	sd	a0,0(s1)
+    800029ac:	02048263          	beqz	s1,800029d0 <_ZN4_sem8open_semEPPS_j+0x64>
+    800029b0:	00a4b023          	sd	a0,0(s1)
     else return -1;
     return 0;
-    80002bec:	00000513          	li	a0,0
+    800029b4:	00000513          	li	a0,0
 }
-    80002bf0:	01813083          	ld	ra,24(sp)
-    80002bf4:	01013403          	ld	s0,16(sp)
-    80002bf8:	00813483          	ld	s1,8(sp)
-    80002bfc:	00013903          	ld	s2,0(sp)
-    80002c00:	02010113          	addi	sp,sp,32
-    80002c04:	00008067          	ret
+    800029b8:	01813083          	ld	ra,24(sp)
+    800029bc:	01013403          	ld	s0,16(sp)
+    800029c0:	00813483          	ld	s1,8(sp)
+    800029c4:	00013903          	ld	s2,0(sp)
+    800029c8:	02010113          	addi	sp,sp,32
+    800029cc:	00008067          	ret
     else return -1;
-    80002c08:	fff00513          	li	a0,-1
-    80002c0c:	fe5ff06f          	j	80002bf0 <_ZN4_sem8open_semEPPS_j+0x4c>
+    800029d0:	fff00513          	li	a0,-1
+    800029d4:	fe5ff06f          	j	800029b8 <_ZN4_sem8open_semEPPS_j+0x4c>
 
-0000000080002c10 <_ZN4_sem13timedwait_semEm>:
-    if (blocked.front() != nullptr) unblock();
-    else ++val;
+00000000800029d8 <_ZN4_sem11trywait_semEv>:
+        return -1;
+    }
     return 0;
 }
-
-int _sem::timedwait_sem(time_t) {
-    80002c10:	ff010113          	addi	sp,sp,-16
-    80002c14:	00813423          	sd	s0,8(sp)
-    80002c18:	01010413          	addi	s0,sp,16
-    return 0;
-}
-    80002c1c:	00000513          	li	a0,0
-    80002c20:	00813403          	ld	s0,8(sp)
-    80002c24:	01010113          	addi	sp,sp,16
-    80002c28:	00008067          	ret
-
-0000000080002c2c <_ZN4_sem11trywait_semEv>:
 
 int _sem::trywait_sem() {
-    80002c2c:	ff010113          	addi	sp,sp,-16
-    80002c30:	00813423          	sd	s0,8(sp)
-    80002c34:	01010413          	addi	s0,sp,16
+    800029d8:	ff010113          	addi	sp,sp,-16
+    800029dc:	00813423          	sd	s0,8(sp)
+    800029e0:	01010413          	addi	s0,sp,16
     if(val == 0) return 0;
-    80002c38:	00052783          	lw	a5,0(a0)
-    80002c3c:	00079a63          	bnez	a5,80002c50 <_ZN4_sem11trywait_semEv+0x24>
-    80002c40:	00000513          	li	a0,0
+    800029e4:	00052783          	lw	a5,0(a0)
+    800029e8:	00079a63          	bnez	a5,800029fc <_ZN4_sem11trywait_semEv+0x24>
+    800029ec:	00000513          	li	a0,0
     else if(val > 0) return 1;
     return -1;
 }
-    80002c44:	00813403          	ld	s0,8(sp)
-    80002c48:	01010113          	addi	sp,sp,16
-    80002c4c:	00008067          	ret
+    800029f0:	00813403          	ld	s0,8(sp)
+    800029f4:	01010113          	addi	sp,sp,16
+    800029f8:	00008067          	ret
     else if(val > 0) return 1;
-    80002c50:	00100513          	li	a0,1
-    80002c54:	ff1ff06f          	j	80002c44 <_ZN4_sem11trywait_semEv+0x18>
+    800029fc:	00100513          	li	a0,1
+    80002a00:	ff1ff06f          	j	800029f0 <_ZN4_sem11trywait_semEv+0x18>
 
-0000000080002c58 <_ZN4_sem9close_semEv>:
+0000000080002a04 <_ZN4_sem9close_semEv>:
 int _sem::close_sem() {
-    80002c58:	fe010113          	addi	sp,sp,-32
-    80002c5c:	00113c23          	sd	ra,24(sp)
-    80002c60:	00813823          	sd	s0,16(sp)
-    80002c64:	00913423          	sd	s1,8(sp)
-    80002c68:	01213023          	sd	s2,0(sp)
-    80002c6c:	02010413          	addi	s0,sp,32
-    80002c70:	00050913          	mv	s2,a0
+    80002a04:	fe010113          	addi	sp,sp,-32
+    80002a08:	00113c23          	sd	ra,24(sp)
+    80002a0c:	00813823          	sd	s0,16(sp)
+    80002a10:	00913423          	sd	s1,8(sp)
+    80002a14:	01213023          	sd	s2,0(sp)
+    80002a18:	02010413          	addi	s0,sp,32
+    80002a1c:	00050913          	mv	s2,a0
     while (blocked.front() != nullptr)
-    80002c74:	00890493          	addi	s1,s2,8
-    80002c78:	00048513          	mv	a0,s1
-    80002c7c:	00000097          	auipc	ra,0x0
-    80002c80:	19c080e7          	jalr	412(ra) # 80002e18 <_ZNK7DequeueI7_threadE5frontEv>
-    80002c84:	02050c63          	beqz	a0,80002cbc <_ZN4_sem9close_semEv+0x64>
+    80002a20:	00890493          	addi	s1,s2,8
+    80002a24:	00048513          	mv	a0,s1
+    80002a28:	00000097          	auipc	ra,0x0
+    80002a2c:	280080e7          	jalr	640(ra) # 80002ca8 <_ZNK7DequeueI7_threadE5frontEv>
+    80002a30:	02050c63          	beqz	a0,80002a68 <_ZN4_sem9close_semEv+0x64>
         _thread* t = blocked.pop_front();
-    80002c88:	00048513          	mv	a0,s1
-    80002c8c:	00000097          	auipc	ra,0x0
-    80002c90:	1b0080e7          	jalr	432(ra) # 80002e3c <_ZN7DequeueI7_threadE9pop_frontEv>
-    80002c94:	00050493          	mv	s1,a0
+    80002a34:	00048513          	mv	a0,s1
+    80002a38:	00000097          	auipc	ra,0x0
+    80002a3c:	294080e7          	jalr	660(ra) # 80002ccc <_ZN7DequeueI7_threadE9pop_frontEv>
+    80002a40:	00050493          	mv	s1,a0
         this->state = ThreadState::READY;
-    80002c98:	00100793          	li	a5,1
-    80002c9c:	00f52423          	sw	a5,8(a0)
+    80002a44:	00100793          	li	a5,1
+    80002a48:	00f52423          	sw	a5,8(a0)
         t->wait_returns_error = true;
-    80002ca0:	04f50423          	sb	a5,72(a0)
+    80002a4c:	04f50423          	sb	a5,72(a0)
         Scheduler::getInstance().put(t);
-    80002ca4:	00000097          	auipc	ra,0x0
-    80002ca8:	278080e7          	jalr	632(ra) # 80002f1c <_ZN9Scheduler11getInstanceEv>
-    80002cac:	00048513          	mv	a0,s1
-    80002cb0:	00000097          	auipc	ra,0x0
-    80002cb4:	308080e7          	jalr	776(ra) # 80002fb8 <_ZN9Scheduler3putEP7_thread>
+    80002a50:	00000097          	auipc	ra,0x0
+    80002a54:	398080e7          	jalr	920(ra) # 80002de8 <_ZN9Scheduler11getInstanceEv>
+    80002a58:	00048513          	mv	a0,s1
+    80002a5c:	00000097          	auipc	ra,0x0
+    80002a60:	428080e7          	jalr	1064(ra) # 80002e84 <_ZN9Scheduler3putEP7_thread>
     while (blocked.front() != nullptr)
-    80002cb8:	fbdff06f          	j	80002c74 <_ZN4_sem9close_semEv+0x1c>
+    80002a64:	fbdff06f          	j	80002a20 <_ZN4_sem9close_semEv+0x1c>
 }
-    80002cbc:	00000513          	li	a0,0
-    80002cc0:	01813083          	ld	ra,24(sp)
-    80002cc4:	01013403          	ld	s0,16(sp)
-    80002cc8:	00813483          	ld	s1,8(sp)
-    80002ccc:	00013903          	ld	s2,0(sp)
-    80002cd0:	02010113          	addi	sp,sp,32
-    80002cd4:	00008067          	ret
+    80002a68:	00000513          	li	a0,0
+    80002a6c:	01813083          	ld	ra,24(sp)
+    80002a70:	01013403          	ld	s0,16(sp)
+    80002a74:	00813483          	ld	s1,8(sp)
+    80002a78:	00013903          	ld	s2,0(sp)
+    80002a7c:	02010113          	addi	sp,sp,32
+    80002a80:	00008067          	ret
 
-0000000080002cd8 <_ZN4_sem7unblockEv>:
+0000000080002a84 <_ZN4_sem7unblockEv>:
 void _sem::unblock() {
-    80002cd8:	fe010113          	addi	sp,sp,-32
-    80002cdc:	00113c23          	sd	ra,24(sp)
-    80002ce0:	00813823          	sd	s0,16(sp)
-    80002ce4:	00913423          	sd	s1,8(sp)
-    80002ce8:	02010413          	addi	s0,sp,32
+    80002a84:	fe010113          	addi	sp,sp,-32
+    80002a88:	00113c23          	sd	ra,24(sp)
+    80002a8c:	00813823          	sd	s0,16(sp)
+    80002a90:	00913423          	sd	s1,8(sp)
+    80002a94:	02010413          	addi	s0,sp,32
     _thread* t = blocked.pop_front();
-    80002cec:	00850513          	addi	a0,a0,8
-    80002cf0:	00000097          	auipc	ra,0x0
-    80002cf4:	14c080e7          	jalr	332(ra) # 80002e3c <_ZN7DequeueI7_threadE9pop_frontEv>
+    80002a98:	00850513          	addi	a0,a0,8
+    80002a9c:	00000097          	auipc	ra,0x0
+    80002aa0:	230080e7          	jalr	560(ra) # 80002ccc <_ZN7DequeueI7_threadE9pop_frontEv>
     if(t!=nullptr){
-    80002cf8:	02050263          	beqz	a0,80002d1c <_ZN4_sem7unblockEv+0x44>
-    80002cfc:	00050493          	mv	s1,a0
-    80002d00:	00100793          	li	a5,1
-    80002d04:	00f52423          	sw	a5,8(a0)
+    80002aa4:	02050263          	beqz	a0,80002ac8 <_ZN4_sem7unblockEv+0x44>
+    80002aa8:	00050493          	mv	s1,a0
+    80002aac:	00100793          	li	a5,1
+    80002ab0:	00f52423          	sw	a5,8(a0)
         Scheduler::getInstance().put(t);
-    80002d08:	00000097          	auipc	ra,0x0
-    80002d0c:	214080e7          	jalr	532(ra) # 80002f1c <_ZN9Scheduler11getInstanceEv>
-    80002d10:	00048513          	mv	a0,s1
-    80002d14:	00000097          	auipc	ra,0x0
-    80002d18:	2a4080e7          	jalr	676(ra) # 80002fb8 <_ZN9Scheduler3putEP7_thread>
+    80002ab4:	00000097          	auipc	ra,0x0
+    80002ab8:	334080e7          	jalr	820(ra) # 80002de8 <_ZN9Scheduler11getInstanceEv>
+    80002abc:	00048513          	mv	a0,s1
+    80002ac0:	00000097          	auipc	ra,0x0
+    80002ac4:	3c4080e7          	jalr	964(ra) # 80002e84 <_ZN9Scheduler3putEP7_thread>
 }
-    80002d1c:	01813083          	ld	ra,24(sp)
-    80002d20:	01013403          	ld	s0,16(sp)
-    80002d24:	00813483          	ld	s1,8(sp)
-    80002d28:	02010113          	addi	sp,sp,32
-    80002d2c:	00008067          	ret
+    80002ac8:	01813083          	ld	ra,24(sp)
+    80002acc:	01013403          	ld	s0,16(sp)
+    80002ad0:	00813483          	ld	s1,8(sp)
+    80002ad4:	02010113          	addi	sp,sp,32
+    80002ad8:	00008067          	ret
 
-0000000080002d30 <_ZN4_sem10signal_semEv>:
+0000000080002adc <_ZN4_sem10signal_semEv>:
 int _sem::signal_sem() {
-    80002d30:	fe010113          	addi	sp,sp,-32
-    80002d34:	00113c23          	sd	ra,24(sp)
-    80002d38:	00813823          	sd	s0,16(sp)
-    80002d3c:	00913423          	sd	s1,8(sp)
-    80002d40:	02010413          	addi	s0,sp,32
-    80002d44:	00050493          	mv	s1,a0
+    80002adc:	fe010113          	addi	sp,sp,-32
+    80002ae0:	00113c23          	sd	ra,24(sp)
+    80002ae4:	00813823          	sd	s0,16(sp)
+    80002ae8:	00913423          	sd	s1,8(sp)
+    80002aec:	02010413          	addi	s0,sp,32
+    80002af0:	00050493          	mv	s1,a0
     if (blocked.front() != nullptr) unblock();
-    80002d48:	00850513          	addi	a0,a0,8
-    80002d4c:	00000097          	auipc	ra,0x0
-    80002d50:	0cc080e7          	jalr	204(ra) # 80002e18 <_ZNK7DequeueI7_threadE5frontEv>
-    80002d54:	02050463          	beqz	a0,80002d7c <_ZN4_sem10signal_semEv+0x4c>
-    80002d58:	00048513          	mv	a0,s1
-    80002d5c:	00000097          	auipc	ra,0x0
-    80002d60:	f7c080e7          	jalr	-132(ra) # 80002cd8 <_ZN4_sem7unblockEv>
+    80002af4:	00850513          	addi	a0,a0,8
+    80002af8:	00000097          	auipc	ra,0x0
+    80002afc:	1b0080e7          	jalr	432(ra) # 80002ca8 <_ZNK7DequeueI7_threadE5frontEv>
+    80002b00:	02050463          	beqz	a0,80002b28 <_ZN4_sem10signal_semEv+0x4c>
+    80002b04:	00048513          	mv	a0,s1
+    80002b08:	00000097          	auipc	ra,0x0
+    80002b0c:	f7c080e7          	jalr	-132(ra) # 80002a84 <_ZN4_sem7unblockEv>
 }
-    80002d64:	00000513          	li	a0,0
-    80002d68:	01813083          	ld	ra,24(sp)
-    80002d6c:	01013403          	ld	s0,16(sp)
-    80002d70:	00813483          	ld	s1,8(sp)
-    80002d74:	02010113          	addi	sp,sp,32
-    80002d78:	00008067          	ret
+    80002b10:	00000513          	li	a0,0
+    80002b14:	01813083          	ld	ra,24(sp)
+    80002b18:	01013403          	ld	s0,16(sp)
+    80002b1c:	00813483          	ld	s1,8(sp)
+    80002b20:	02010113          	addi	sp,sp,32
+    80002b24:	00008067          	ret
     else ++val;
-    80002d7c:	0004a783          	lw	a5,0(s1)
-    80002d80:	0017879b          	addiw	a5,a5,1
-    80002d84:	00f4a023          	sw	a5,0(s1)
-    80002d88:	fddff06f          	j	80002d64 <_ZN4_sem10signal_semEv+0x34>
+    80002b28:	0004a783          	lw	a5,0(s1)
+    80002b2c:	0017879b          	addiw	a5,a5,1
+    80002b30:	00f4a023          	sw	a5,0(s1)
+    80002b34:	fddff06f          	j	80002b10 <_ZN4_sem10signal_semEv+0x34>
 
-0000000080002d8c <_ZN4_sem5blockEv>:
+0000000080002b38 <_ZN4_sem5blockEv>:
 void _sem::block() {
-    80002d8c:	ff010113          	addi	sp,sp,-16
-    80002d90:	00113423          	sd	ra,8(sp)
-    80002d94:	00813023          	sd	s0,0(sp)
-    80002d98:	01010413          	addi	s0,sp,16
+    80002b38:	ff010113          	addi	sp,sp,-16
+    80002b3c:	00113423          	sd	ra,8(sp)
+    80002b40:	00813023          	sd	s0,0(sp)
+    80002b44:	01010413          	addi	s0,sp,16
     _thread::running->block();
-    80002d9c:	00009797          	auipc	a5,0x9
-    80002da0:	c647b783          	ld	a5,-924(a5) # 8000ba00 <_GLOBAL_OFFSET_TABLE_+0x28>
-    80002da4:	0007b583          	ld	a1,0(a5)
+    80002b48:	00009797          	auipc	a5,0x9
+    80002b4c:	f587b783          	ld	a5,-168(a5) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    80002b50:	0007b583          	ld	a1,0(a5)
         this->state = ThreadState::BLOCKED;
-    80002da8:	00400793          	li	a5,4
-    80002dac:	00f5a423          	sw	a5,8(a1)
+    80002b54:	00400793          	li	a5,4
+    80002b58:	00f5a423          	sw	a5,8(a1)
     blocked.push_back(_thread::running);
-    80002db0:	00850513          	addi	a0,a0,8
-    80002db4:	00000097          	auipc	ra,0x0
-    80002db8:	0f8080e7          	jalr	248(ra) # 80002eac <_ZN7DequeueI7_threadE9push_backEPS0_>
+    80002b5c:	00850513          	addi	a0,a0,8
+    80002b60:	00000097          	auipc	ra,0x0
+    80002b64:	1dc080e7          	jalr	476(ra) # 80002d3c <_ZN7DequeueI7_threadE9push_backEPS0_>
     _thread::dispatch();
-    80002dbc:	fffff097          	auipc	ra,0xfffff
-    80002dc0:	9b0080e7          	jalr	-1616(ra) # 8000176c <_ZN7_thread8dispatchEv>
+    80002b68:	fffff097          	auipc	ra,0xfffff
+    80002b6c:	c48080e7          	jalr	-952(ra) # 800017b0 <_ZN7_thread8dispatchEv>
 }
-    80002dc4:	00813083          	ld	ra,8(sp)
-    80002dc8:	00013403          	ld	s0,0(sp)
-    80002dcc:	01010113          	addi	sp,sp,16
-    80002dd0:	00008067          	ret
+    80002b70:	00813083          	ld	ra,8(sp)
+    80002b74:	00013403          	ld	s0,0(sp)
+    80002b78:	01010113          	addi	sp,sp,16
+    80002b7c:	00008067          	ret
 
-0000000080002dd4 <_ZN4_sem8wait_semEv>:
+0000000080002b80 <_ZN4_sem8wait_semEv>:
     if (val == 0) block();
-    80002dd4:	00052783          	lw	a5,0(a0)
-    80002dd8:	00078a63          	beqz	a5,80002dec <_ZN4_sem8wait_semEv+0x18>
+    80002b80:	00052783          	lw	a5,0(a0)
+    80002b84:	02078463          	beqz	a5,80002bac <_ZN4_sem8wait_semEv+0x2c>
     else --val;
-    80002ddc:	fff7879b          	addiw	a5,a5,-1
-    80002de0:	00f52023          	sw	a5,0(a0)
+    80002b88:	fff7879b          	addiw	a5,a5,-1
+    80002b8c:	00f52023          	sw	a5,0(a0)
+    if(_thread::running->wait_returns_error) {
+    80002b90:	00009797          	auipc	a5,0x9
+    80002b94:	f107b783          	ld	a5,-240(a5) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    80002b98:	0007b783          	ld	a5,0(a5)
+    80002b9c:	0487c703          	lbu	a4,72(a5)
+    80002ba0:	04071c63          	bnez	a4,80002bf8 <_ZN4_sem8wait_semEv+0x78>
+    return 0;
+    80002ba4:	00000513          	li	a0,0
 }
-    80002de4:	00000513          	li	a0,0
-    80002de8:	00008067          	ret
+    80002ba8:	00008067          	ret
 int _sem::wait_sem() {
-    80002dec:	ff010113          	addi	sp,sp,-16
-    80002df0:	00113423          	sd	ra,8(sp)
-    80002df4:	00813023          	sd	s0,0(sp)
-    80002df8:	01010413          	addi	s0,sp,16
+    80002bac:	ff010113          	addi	sp,sp,-16
+    80002bb0:	00113423          	sd	ra,8(sp)
+    80002bb4:	00813023          	sd	s0,0(sp)
+    80002bb8:	01010413          	addi	s0,sp,16
     if (val == 0) block();
-    80002dfc:	00000097          	auipc	ra,0x0
-    80002e00:	f90080e7          	jalr	-112(ra) # 80002d8c <_ZN4_sem5blockEv>
+    80002bbc:	00000097          	auipc	ra,0x0
+    80002bc0:	f7c080e7          	jalr	-132(ra) # 80002b38 <_ZN4_sem5blockEv>
+    if(_thread::running->wait_returns_error) {
+    80002bc4:	00009797          	auipc	a5,0x9
+    80002bc8:	edc7b783          	ld	a5,-292(a5) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    80002bcc:	0007b783          	ld	a5,0(a5)
+    80002bd0:	0487c703          	lbu	a4,72(a5)
+    80002bd4:	00071c63          	bnez	a4,80002bec <_ZN4_sem8wait_semEv+0x6c>
+    return 0;
+    80002bd8:	00000513          	li	a0,0
 }
-    80002e04:	00000513          	li	a0,0
-    80002e08:	00813083          	ld	ra,8(sp)
-    80002e0c:	00013403          	ld	s0,0(sp)
-    80002e10:	01010113          	addi	sp,sp,16
-    80002e14:	00008067          	ret
+    80002bdc:	00813083          	ld	ra,8(sp)
+    80002be0:	00013403          	ld	s0,0(sp)
+    80002be4:	01010113          	addi	sp,sp,16
+    80002be8:	00008067          	ret
+        _thread::running->wait_returns_error = false;
+    80002bec:	04078423          	sb	zero,72(a5)
+        return -1;
+    80002bf0:	fff00513          	li	a0,-1
+    80002bf4:	fe9ff06f          	j	80002bdc <_ZN4_sem8wait_semEv+0x5c>
+        _thread::running->wait_returns_error = false;
+    80002bf8:	04078423          	sb	zero,72(a5)
+        return -1;
+    80002bfc:	fff00513          	li	a0,-1
+    80002c00:	00008067          	ret
 
-0000000080002e18 <_ZNK7DequeueI7_threadE5frontEv>:
+0000000080002c04 <_ZN4_sem13timedwait_semEm>:
+int _sem::timedwait_sem(time_t time) {
+    80002c04:	fe010113          	addi	sp,sp,-32
+    80002c08:	00113c23          	sd	ra,24(sp)
+    80002c0c:	00813823          	sd	s0,16(sp)
+    80002c10:	00913423          	sd	s1,8(sp)
+    80002c14:	01213023          	sd	s2,0(sp)
+    80002c18:	02010413          	addi	s0,sp,32
+    80002c1c:	00050493          	mv	s1,a0
+    if(val>0) {
+    80002c20:	00052783          	lw	a5,0(a0)
+    80002c24:	02078463          	beqz	a5,80002c4c <_ZN4_sem13timedwait_semEm+0x48>
+        val--;
+    80002c28:	fff7879b          	addiw	a5,a5,-1
+    80002c2c:	00f52023          	sw	a5,0(a0)
+        return 0;
+    80002c30:	00000513          	li	a0,0
+}
+    80002c34:	01813083          	ld	ra,24(sp)
+    80002c38:	01013403          	ld	s0,16(sp)
+    80002c3c:	00813483          	ld	s1,8(sp)
+    80002c40:	00013903          	ld	s2,0(sp)
+    80002c44:	02010113          	addi	sp,sp,32
+    80002c48:	00008067          	ret
+    80002c4c:	00058913          	mv	s2,a1
+    block();
+    80002c50:	00000097          	auipc	ra,0x0
+    80002c54:	ee8080e7          	jalr	-280(ra) # 80002b38 <_ZN4_sem5blockEv>
+    time_sleep(time);
+    80002c58:	00090513          	mv	a0,s2
+    80002c5c:	fffff097          	auipc	ra,0xfffff
+    80002c60:	9b8080e7          	jalr	-1608(ra) # 80001614 <time_sleep>
+    if(blocked.contains(_thread::running)) return -2;
+    80002c64:	00009797          	auipc	a5,0x9
+    80002c68:	e3c7b783          	ld	a5,-452(a5) # 8000baa0 <_GLOBAL_OFFSET_TABLE_+0x28>
+    80002c6c:	0007b903          	ld	s2,0(a5)
+    80002c70:	00090593          	mv	a1,s2
+    80002c74:	00848513          	addi	a0,s1,8
+    80002c78:	00000097          	auipc	ra,0x0
+    80002c7c:	134080e7          	jalr	308(ra) # 80002dac <_ZNK7DequeueI7_threadE8containsEPS0_>
+    80002c80:	02051063          	bnez	a0,80002ca0 <_ZN4_sem13timedwait_semEm+0x9c>
+    if(_thread::running->wait_returns_error) {
+    80002c84:	04894783          	lbu	a5,72(s2)
+    80002c88:	00079663          	bnez	a5,80002c94 <_ZN4_sem13timedwait_semEm+0x90>
+    return 0;
+    80002c8c:	00000513          	li	a0,0
+    80002c90:	fa5ff06f          	j	80002c34 <_ZN4_sem13timedwait_semEm+0x30>
+        _thread::running->wait_returns_error = false;
+    80002c94:	04090423          	sb	zero,72(s2)
+        return -1;
+    80002c98:	fff00513          	li	a0,-1
+    80002c9c:	f99ff06f          	j	80002c34 <_ZN4_sem13timedwait_semEm+0x30>
+    if(blocked.contains(_thread::running)) return -2;
+    80002ca0:	ffe00513          	li	a0,-2
+    80002ca4:	f91ff06f          	j	80002c34 <_ZN4_sem13timedwait_semEm+0x30>
+
+0000000080002ca8 <_ZNK7DequeueI7_threadE5frontEv>:
     delete node;
     return data;
 }
 
 template<typename T>
 T* Dequeue<T>::front() const
-    80002e18:	ff010113          	addi	sp,sp,-16
-    80002e1c:	00813423          	sd	s0,8(sp)
-    80002e20:	01010413          	addi	s0,sp,16
+    80002ca8:	ff010113          	addi	sp,sp,-16
+    80002cac:	00813423          	sd	s0,8(sp)
+    80002cb0:	01010413          	addi	s0,sp,16
 {
     if (this->head == nullptr)
-    80002e24:	00053503          	ld	a0,0(a0)
-    80002e28:	00050463          	beqz	a0,80002e30 <_ZNK7DequeueI7_threadE5frontEv+0x18>
+    80002cb4:	00053503          	ld	a0,0(a0)
+    80002cb8:	00050463          	beqz	a0,80002cc0 <_ZNK7DequeueI7_threadE5frontEv+0x18>
         return nullptr;
     else
         return this->head->data;
-    80002e2c:	00853503          	ld	a0,8(a0)
+    80002cbc:	00853503          	ld	a0,8(a0)
 }
-    80002e30:	00813403          	ld	s0,8(sp)
-    80002e34:	01010113          	addi	sp,sp,16
-    80002e38:	00008067          	ret
+    80002cc0:	00813403          	ld	s0,8(sp)
+    80002cc4:	01010113          	addi	sp,sp,16
+    80002cc8:	00008067          	ret
 
-0000000080002e3c <_ZN7DequeueI7_threadE9pop_frontEv>:
+0000000080002ccc <_ZN7DequeueI7_threadE9pop_frontEv>:
 T* Dequeue<T>::pop_front()
-    80002e3c:	fe010113          	addi	sp,sp,-32
-    80002e40:	00113c23          	sd	ra,24(sp)
-    80002e44:	00813823          	sd	s0,16(sp)
-    80002e48:	00913423          	sd	s1,8(sp)
-    80002e4c:	01213023          	sd	s2,0(sp)
-    80002e50:	02010413          	addi	s0,sp,32
+    80002ccc:	fe010113          	addi	sp,sp,-32
+    80002cd0:	00113c23          	sd	ra,24(sp)
+    80002cd4:	00813823          	sd	s0,16(sp)
+    80002cd8:	00913423          	sd	s1,8(sp)
+    80002cdc:	01213023          	sd	s2,0(sp)
+    80002ce0:	02010413          	addi	s0,sp,32
     if (this->head == nullptr)
-    80002e54:	00053483          	ld	s1,0(a0)
-    80002e58:	04048663          	beqz	s1,80002ea4 <_ZN7DequeueI7_threadE9pop_frontEv+0x68>
+    80002ce4:	00053483          	ld	s1,0(a0)
+    80002ce8:	04048663          	beqz	s1,80002d34 <_ZN7DequeueI7_threadE9pop_frontEv+0x68>
     this->head = this->head->next;
-    80002e5c:	0004b783          	ld	a5,0(s1)
-    80002e60:	00f53023          	sd	a5,0(a0)
+    80002cec:	0004b783          	ld	a5,0(s1)
+    80002cf0:	00f53023          	sd	a5,0(a0)
     if (this->head == nullptr)
-    80002e64:	02078c63          	beqz	a5,80002e9c <_ZN7DequeueI7_threadE9pop_frontEv+0x60>
+    80002cf4:	02078c63          	beqz	a5,80002d2c <_ZN7DequeueI7_threadE9pop_frontEv+0x60>
     T* data = node->data;
-    80002e68:	0084b903          	ld	s2,8(s1)
+    80002cf8:	0084b903          	ld	s2,8(s1)
             MemoryAllocator::getInstance().mem_free(p);
-    80002e6c:	00000097          	auipc	ra,0x0
-    80002e70:	5b0080e7          	jalr	1456(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80002e74:	00048593          	mv	a1,s1
-    80002e78:	00000097          	auipc	ra,0x0
-    80002e7c:	6b8080e7          	jalr	1720(ra) # 80003530 <_ZN15MemoryAllocator8mem_freeEPv>
+    80002cfc:	00000097          	auipc	ra,0x0
+    80002d00:	5ec080e7          	jalr	1516(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80002d04:	00048593          	mv	a1,s1
+    80002d08:	00000097          	auipc	ra,0x0
+    80002d0c:	6f4080e7          	jalr	1780(ra) # 800033fc <_ZN15MemoryAllocator8mem_freeEPv>
 }
-    80002e80:	00090513          	mv	a0,s2
-    80002e84:	01813083          	ld	ra,24(sp)
-    80002e88:	01013403          	ld	s0,16(sp)
-    80002e8c:	00813483          	ld	s1,8(sp)
-    80002e90:	00013903          	ld	s2,0(sp)
-    80002e94:	02010113          	addi	sp,sp,32
-    80002e98:	00008067          	ret
+    80002d10:	00090513          	mv	a0,s2
+    80002d14:	01813083          	ld	ra,24(sp)
+    80002d18:	01013403          	ld	s0,16(sp)
+    80002d1c:	00813483          	ld	s1,8(sp)
+    80002d20:	00013903          	ld	s2,0(sp)
+    80002d24:	02010113          	addi	sp,sp,32
+    80002d28:	00008067          	ret
         this->tail = nullptr;
-    80002e9c:	00053423          	sd	zero,8(a0)
-    80002ea0:	fc9ff06f          	j	80002e68 <_ZN7DequeueI7_threadE9pop_frontEv+0x2c>
+    80002d2c:	00053423          	sd	zero,8(a0)
+    80002d30:	fc9ff06f          	j	80002cf8 <_ZN7DequeueI7_threadE9pop_frontEv+0x2c>
         return nullptr;
-    80002ea4:	00048913          	mv	s2,s1
-    80002ea8:	fd9ff06f          	j	80002e80 <_ZN7DequeueI7_threadE9pop_frontEv+0x44>
+    80002d34:	00048913          	mv	s2,s1
+    80002d38:	fd9ff06f          	j	80002d10 <_ZN7DequeueI7_threadE9pop_frontEv+0x44>
 
-0000000080002eac <_ZN7DequeueI7_threadE9push_backEPS0_>:
+0000000080002d3c <_ZN7DequeueI7_threadE9push_backEPS0_>:
 void Dequeue<T>::push_back(T* element)
-    80002eac:	fe010113          	addi	sp,sp,-32
-    80002eb0:	00113c23          	sd	ra,24(sp)
-    80002eb4:	00813823          	sd	s0,16(sp)
-    80002eb8:	00913423          	sd	s1,8(sp)
-    80002ebc:	01213023          	sd	s2,0(sp)
-    80002ec0:	02010413          	addi	s0,sp,32
-    80002ec4:	00050493          	mv	s1,a0
-    80002ec8:	00058913          	mv	s2,a1
+    80002d3c:	fe010113          	addi	sp,sp,-32
+    80002d40:	00113c23          	sd	ra,24(sp)
+    80002d44:	00813823          	sd	s0,16(sp)
+    80002d48:	00913423          	sd	s1,8(sp)
+    80002d4c:	01213023          	sd	s2,0(sp)
+    80002d50:	02010413          	addi	s0,sp,32
+    80002d54:	00050493          	mv	s1,a0
+    80002d58:	00058913          	mv	s2,a1
             return MemoryAllocator::getInstance().mem_alloc(n);
-    80002ecc:	00000097          	auipc	ra,0x0
-    80002ed0:	550080e7          	jalr	1360(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80002ed4:	01000593          	li	a1,16
-    80002ed8:	00000097          	auipc	ra,0x0
-    80002edc:	5a0080e7          	jalr	1440(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
+    80002d5c:	00000097          	auipc	ra,0x0
+    80002d60:	58c080e7          	jalr	1420(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80002d64:	01000593          	li	a1,16
+    80002d68:	00000097          	auipc	ra,0x0
+    80002d6c:	5dc080e7          	jalr	1500(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
             this->data = data;
-    80002ee0:	01253423          	sd	s2,8(a0)
+    80002d70:	01253423          	sd	s2,8(a0)
             this->next = next;
-    80002ee4:	00053023          	sd	zero,0(a0)
+    80002d74:	00053023          	sd	zero,0(a0)
     if (this->tail != nullptr)
-    80002ee8:	0084b783          	ld	a5,8(s1)
-    80002eec:	02078263          	beqz	a5,80002f10 <_ZN7DequeueI7_threadE9push_backEPS0_+0x64>
+    80002d78:	0084b783          	ld	a5,8(s1)
+    80002d7c:	02078263          	beqz	a5,80002da0 <_ZN7DequeueI7_threadE9push_backEPS0_+0x64>
         this->tail->next = node;
-    80002ef0:	00a7b023          	sd	a0,0(a5)
+    80002d80:	00a7b023          	sd	a0,0(a5)
         this->tail = node;
-    80002ef4:	00a4b423          	sd	a0,8(s1)
+    80002d84:	00a4b423          	sd	a0,8(s1)
 }
-    80002ef8:	01813083          	ld	ra,24(sp)
-    80002efc:	01013403          	ld	s0,16(sp)
-    80002f00:	00813483          	ld	s1,8(sp)
-    80002f04:	00013903          	ld	s2,0(sp)
-    80002f08:	02010113          	addi	sp,sp,32
-    80002f0c:	00008067          	ret
+    80002d88:	01813083          	ld	ra,24(sp)
+    80002d8c:	01013403          	ld	s0,16(sp)
+    80002d90:	00813483          	ld	s1,8(sp)
+    80002d94:	00013903          	ld	s2,0(sp)
+    80002d98:	02010113          	addi	sp,sp,32
+    80002d9c:	00008067          	ret
         this->tail = this->head = node;
-    80002f10:	00a4b023          	sd	a0,0(s1)
-    80002f14:	00a4b423          	sd	a0,8(s1)
+    80002da0:	00a4b023          	sd	a0,0(s1)
+    80002da4:	00a4b423          	sd	a0,8(s1)
 }
-    80002f18:	fe1ff06f          	j	80002ef8 <_ZN7DequeueI7_threadE9push_backEPS0_+0x4c>
+    80002da8:	fe1ff06f          	j	80002d88 <_ZN7DequeueI7_threadE9push_backEPS0_+0x4c>
 
-0000000080002f1c <_ZN9Scheduler11getInstanceEv>:
+0000000080002dac <_ZNK7DequeueI7_threadE8containsEPS0_>:
+
+template<typename T>
+bool Dequeue<T>::contains(T* t) const {
+    80002dac:	ff010113          	addi	sp,sp,-16
+    80002db0:	00813423          	sd	s0,8(sp)
+    80002db4:	01010413          	addi	s0,sp,16
+    Node* p = head;
+    80002db8:	00053783          	ld	a5,0(a0)
+    while(p){
+    80002dbc:	00078a63          	beqz	a5,80002dd0 <_ZNK7DequeueI7_threadE8containsEPS0_+0x24>
+        if(p->data==t) return true;
+    80002dc0:	0087b703          	ld	a4,8(a5)
+    80002dc4:	00b70e63          	beq	a4,a1,80002de0 <_ZNK7DequeueI7_threadE8containsEPS0_+0x34>
+        p = p->next;
+    80002dc8:	0007b783          	ld	a5,0(a5)
+    while(p){
+    80002dcc:	ff1ff06f          	j	80002dbc <_ZNK7DequeueI7_threadE8containsEPS0_+0x10>
+    }
+    return false;
+    80002dd0:	00000513          	li	a0,0
+}
+    80002dd4:	00813403          	ld	s0,8(sp)
+    80002dd8:	01010113          	addi	sp,sp,16
+    80002ddc:	00008067          	ret
+        if(p->data==t) return true;
+    80002de0:	00100513          	li	a0,1
+    80002de4:	ff1ff06f          	j	80002dd4 <_ZNK7DequeueI7_threadE8containsEPS0_+0x28>
+
+0000000080002de8 <_ZN9Scheduler11getInstanceEv>:
 {
     readyThreadQueue.push_back(ccb);
     count++;
 }
 
 Scheduler &Scheduler::getInstance() {
-    80002f1c:	ff010113          	addi	sp,sp,-16
-    80002f20:	00813423          	sd	s0,8(sp)
-    80002f24:	01010413          	addi	s0,sp,16
+    80002de8:	ff010113          	addi	sp,sp,-16
+    80002dec:	00813423          	sd	s0,8(sp)
+    80002df0:	01010413          	addi	s0,sp,16
     static Scheduler s;
-    80002f28:	00009797          	auipc	a5,0x9
-    80002f2c:	b987c783          	lbu	a5,-1128(a5) # 8000bac0 <_ZGVZN9Scheduler11getInstanceEvE1s>
-    80002f30:	00079863          	bnez	a5,80002f40 <_ZN9Scheduler11getInstanceEv+0x24>
-    80002f34:	00100793          	li	a5,1
-    80002f38:	00009717          	auipc	a4,0x9
-    80002f3c:	b8f70423          	sb	a5,-1144(a4) # 8000bac0 <_ZGVZN9Scheduler11getInstanceEvE1s>
+    80002df4:	00009797          	auipc	a5,0x9
+    80002df8:	d6c7c783          	lbu	a5,-660(a5) # 8000bb60 <_ZGVZN9Scheduler11getInstanceEvE1s>
+    80002dfc:	00079863          	bnez	a5,80002e0c <_ZN9Scheduler11getInstanceEv+0x24>
+    80002e00:	00100793          	li	a5,1
+    80002e04:	00009717          	auipc	a4,0x9
+    80002e08:	d4f70e23          	sb	a5,-676(a4) # 8000bb60 <_ZGVZN9Scheduler11getInstanceEvE1s>
     return s;
 }
-    80002f40:	00009517          	auipc	a0,0x9
-    80002f44:	b8850513          	addi	a0,a0,-1144 # 8000bac8 <_ZZN9Scheduler11getInstanceEvE1s>
-    80002f48:	00813403          	ld	s0,8(sp)
-    80002f4c:	01010113          	addi	sp,sp,16
-    80002f50:	00008067          	ret
+    80002e0c:	00009517          	auipc	a0,0x9
+    80002e10:	d5c50513          	addi	a0,a0,-676 # 8000bb68 <_ZZN9Scheduler11getInstanceEvE1s>
+    80002e14:	00813403          	ld	s0,8(sp)
+    80002e18:	01010113          	addi	sp,sp,16
+    80002e1c:	00008067          	ret
 
-0000000080002f54 <_ZN9Scheduler13numOfElementsEv>:
+0000000080002e20 <_ZN9Scheduler13numOfElementsEv>:
 
 bool Scheduler::isEmpty() {
     return readyThreadQueue.front()==nullptr;
 }
 
 int Scheduler::numOfElements() {
-    80002f54:	ff010113          	addi	sp,sp,-16
-    80002f58:	00813423          	sd	s0,8(sp)
-    80002f5c:	01010413          	addi	s0,sp,16
+    80002e20:	ff010113          	addi	sp,sp,-16
+    80002e24:	00813423          	sd	s0,8(sp)
+    80002e28:	01010413          	addi	s0,sp,16
     return count;
 }
-    80002f60:	00009517          	auipc	a0,0x9
-    80002f64:	b6c52503          	lw	a0,-1172(a0) # 8000bacc <_ZN9Scheduler5countE>
-    80002f68:	00813403          	ld	s0,8(sp)
-    80002f6c:	01010113          	addi	sp,sp,16
-    80002f70:	00008067          	ret
+    80002e2c:	00009517          	auipc	a0,0x9
+    80002e30:	d4052503          	lw	a0,-704(a0) # 8000bb6c <_ZN9Scheduler5countE>
+    80002e34:	00813403          	ld	s0,8(sp)
+    80002e38:	01010113          	addi	sp,sp,16
+    80002e3c:	00008067          	ret
 
-0000000080002f74 <_ZN9Scheduler3getEv>:
+0000000080002e40 <_ZN9Scheduler3getEv>:
 {
-    80002f74:	ff010113          	addi	sp,sp,-16
-    80002f78:	00113423          	sd	ra,8(sp)
-    80002f7c:	00813023          	sd	s0,0(sp)
-    80002f80:	01010413          	addi	s0,sp,16
+    80002e40:	ff010113          	addi	sp,sp,-16
+    80002e44:	00113423          	sd	ra,8(sp)
+    80002e48:	00813023          	sd	s0,0(sp)
+    80002e4c:	01010413          	addi	s0,sp,16
     count--;
-    80002f84:	00009717          	auipc	a4,0x9
-    80002f88:	b3c70713          	addi	a4,a4,-1220 # 8000bac0 <_ZGVZN9Scheduler11getInstanceEvE1s>
-    80002f8c:	00c72783          	lw	a5,12(a4)
-    80002f90:	fff7879b          	addiw	a5,a5,-1
-    80002f94:	00f72623          	sw	a5,12(a4)
+    80002e50:	00009717          	auipc	a4,0x9
+    80002e54:	d1070713          	addi	a4,a4,-752 # 8000bb60 <_ZGVZN9Scheduler11getInstanceEvE1s>
+    80002e58:	00c72783          	lw	a5,12(a4)
+    80002e5c:	fff7879b          	addiw	a5,a5,-1
+    80002e60:	00f72623          	sw	a5,12(a4)
     return readyThreadQueue.pop_front();
-    80002f98:	00009517          	auipc	a0,0x9
-    80002f9c:	b3850513          	addi	a0,a0,-1224 # 8000bad0 <_ZN9Scheduler16readyThreadQueueE>
-    80002fa0:	00000097          	auipc	ra,0x0
-    80002fa4:	e9c080e7          	jalr	-356(ra) # 80002e3c <_ZN7DequeueI7_threadE9pop_frontEv>
+    80002e64:	00009517          	auipc	a0,0x9
+    80002e68:	d0c50513          	addi	a0,a0,-756 # 8000bb70 <_ZN9Scheduler16readyThreadQueueE>
+    80002e6c:	00000097          	auipc	ra,0x0
+    80002e70:	e60080e7          	jalr	-416(ra) # 80002ccc <_ZN7DequeueI7_threadE9pop_frontEv>
 }
-    80002fa8:	00813083          	ld	ra,8(sp)
-    80002fac:	00013403          	ld	s0,0(sp)
-    80002fb0:	01010113          	addi	sp,sp,16
-    80002fb4:	00008067          	ret
+    80002e74:	00813083          	ld	ra,8(sp)
+    80002e78:	00013403          	ld	s0,0(sp)
+    80002e7c:	01010113          	addi	sp,sp,16
+    80002e80:	00008067          	ret
 
-0000000080002fb8 <_ZN9Scheduler3putEP7_thread>:
+0000000080002e84 <_ZN9Scheduler3putEP7_thread>:
 {
-    80002fb8:	fe010113          	addi	sp,sp,-32
-    80002fbc:	00113c23          	sd	ra,24(sp)
-    80002fc0:	00813823          	sd	s0,16(sp)
-    80002fc4:	00913423          	sd	s1,8(sp)
-    80002fc8:	02010413          	addi	s0,sp,32
-    80002fcc:	00050593          	mv	a1,a0
+    80002e84:	fe010113          	addi	sp,sp,-32
+    80002e88:	00113c23          	sd	ra,24(sp)
+    80002e8c:	00813823          	sd	s0,16(sp)
+    80002e90:	00913423          	sd	s1,8(sp)
+    80002e94:	02010413          	addi	s0,sp,32
+    80002e98:	00050593          	mv	a1,a0
     readyThreadQueue.push_back(ccb);
-    80002fd0:	00009497          	auipc	s1,0x9
-    80002fd4:	af048493          	addi	s1,s1,-1296 # 8000bac0 <_ZGVZN9Scheduler11getInstanceEvE1s>
-    80002fd8:	00009517          	auipc	a0,0x9
-    80002fdc:	af850513          	addi	a0,a0,-1288 # 8000bad0 <_ZN9Scheduler16readyThreadQueueE>
-    80002fe0:	00000097          	auipc	ra,0x0
-    80002fe4:	ecc080e7          	jalr	-308(ra) # 80002eac <_ZN7DequeueI7_threadE9push_backEPS0_>
+    80002e9c:	00009497          	auipc	s1,0x9
+    80002ea0:	cc448493          	addi	s1,s1,-828 # 8000bb60 <_ZGVZN9Scheduler11getInstanceEvE1s>
+    80002ea4:	00009517          	auipc	a0,0x9
+    80002ea8:	ccc50513          	addi	a0,a0,-820 # 8000bb70 <_ZN9Scheduler16readyThreadQueueE>
+    80002eac:	00000097          	auipc	ra,0x0
+    80002eb0:	e90080e7          	jalr	-368(ra) # 80002d3c <_ZN7DequeueI7_threadE9push_backEPS0_>
     count++;
-    80002fe8:	00c4a783          	lw	a5,12(s1)
-    80002fec:	0017879b          	addiw	a5,a5,1
-    80002ff0:	00f4a623          	sw	a5,12(s1)
+    80002eb4:	00c4a783          	lw	a5,12(s1)
+    80002eb8:	0017879b          	addiw	a5,a5,1
+    80002ebc:	00f4a623          	sw	a5,12(s1)
 }
-    80002ff4:	01813083          	ld	ra,24(sp)
-    80002ff8:	01013403          	ld	s0,16(sp)
-    80002ffc:	00813483          	ld	s1,8(sp)
-    80003000:	02010113          	addi	sp,sp,32
-    80003004:	00008067          	ret
+    80002ec0:	01813083          	ld	ra,24(sp)
+    80002ec4:	01013403          	ld	s0,16(sp)
+    80002ec8:	00813483          	ld	s1,8(sp)
+    80002ecc:	02010113          	addi	sp,sp,32
+    80002ed0:	00008067          	ret
 
-0000000080003008 <_ZN9Scheduler7isEmptyEv>:
+0000000080002ed4 <_ZN9Scheduler7isEmptyEv>:
 bool Scheduler::isEmpty() {
-    80003008:	ff010113          	addi	sp,sp,-16
-    8000300c:	00113423          	sd	ra,8(sp)
-    80003010:	00813023          	sd	s0,0(sp)
-    80003014:	01010413          	addi	s0,sp,16
+    80002ed4:	ff010113          	addi	sp,sp,-16
+    80002ed8:	00113423          	sd	ra,8(sp)
+    80002edc:	00813023          	sd	s0,0(sp)
+    80002ee0:	01010413          	addi	s0,sp,16
     return readyThreadQueue.front()==nullptr;
-    80003018:	00009517          	auipc	a0,0x9
-    8000301c:	ab850513          	addi	a0,a0,-1352 # 8000bad0 <_ZN9Scheduler16readyThreadQueueE>
-    80003020:	00000097          	auipc	ra,0x0
-    80003024:	df8080e7          	jalr	-520(ra) # 80002e18 <_ZNK7DequeueI7_threadE5frontEv>
+    80002ee4:	00009517          	auipc	a0,0x9
+    80002ee8:	c8c50513          	addi	a0,a0,-884 # 8000bb70 <_ZN9Scheduler16readyThreadQueueE>
+    80002eec:	00000097          	auipc	ra,0x0
+    80002ef0:	dbc080e7          	jalr	-580(ra) # 80002ca8 <_ZNK7DequeueI7_threadE5frontEv>
 }
-    80003028:	00153513          	seqz	a0,a0
-    8000302c:	00813083          	ld	ra,8(sp)
-    80003030:	00013403          	ld	s0,0(sp)
-    80003034:	01010113          	addi	sp,sp,16
-    80003038:	00008067          	ret
+    80002ef4:	00153513          	seqz	a0,a0
+    80002ef8:	00813083          	ld	ra,8(sp)
+    80002efc:	00013403          	ld	s0,0(sp)
+    80002f00:	01010113          	addi	sp,sp,16
+    80002f04:	00008067          	ret
 
-000000008000303c <_ZN8IOBuffer4initEv>:
+0000000080002f08 <_ZN8IOBuffer4initEv>:
 #include "../h/_console.hpp"
 
 IOBuffer IO::Input{};
 IOBuffer IO::Output{};
 
 void IOBuffer::init() {
-    8000303c:	fe010113          	addi	sp,sp,-32
-    80003040:	00113c23          	sd	ra,24(sp)
-    80003044:	00813823          	sd	s0,16(sp)
-    80003048:	00913423          	sd	s1,8(sp)
-    8000304c:	02010413          	addi	s0,sp,32
-    80003050:	00050493          	mv	s1,a0
+    80002f08:	fe010113          	addi	sp,sp,-32
+    80002f0c:	00113c23          	sd	ra,24(sp)
+    80002f10:	00813823          	sd	s0,16(sp)
+    80002f14:	00913423          	sd	s1,8(sp)
+    80002f18:	02010413          	addi	s0,sp,32
+    80002f1c:	00050493          	mv	s1,a0
     this->buffer.init();
-    80003054:	00000097          	auipc	ra,0x0
-    80003058:	1a0080e7          	jalr	416(ra) # 800031f4 <_ZN14CircularBufferIcE4initEv>
+    80002f20:	00000097          	auipc	ra,0x0
+    80002f24:	1a0080e7          	jalr	416(ra) # 800030c0 <_ZN14CircularBufferIcE4initEv>
     empty->open_sem(&empty,0);
-    8000305c:	00000593          	li	a1,0
-    80003060:	01848513          	addi	a0,s1,24
-    80003064:	00000097          	auipc	ra,0x0
-    80003068:	b40080e7          	jalr	-1216(ra) # 80002ba4 <_ZN4_sem8open_semEPPS_j>
+    80002f28:	00000593          	li	a1,0
+    80002f2c:	01848513          	addi	a0,s1,24
+    80002f30:	00000097          	auipc	ra,0x0
+    80002f34:	a3c080e7          	jalr	-1476(ra) # 8000296c <_ZN4_sem8open_semEPPS_j>
 }
-    8000306c:	01813083          	ld	ra,24(sp)
-    80003070:	01013403          	ld	s0,16(sp)
-    80003074:	00813483          	ld	s1,8(sp)
-    80003078:	02010113          	addi	sp,sp,32
-    8000307c:	00008067          	ret
+    80002f38:	01813083          	ld	ra,24(sp)
+    80002f3c:	01013403          	ld	s0,16(sp)
+    80002f40:	00813483          	ld	s1,8(sp)
+    80002f44:	02010113          	addi	sp,sp,32
+    80002f48:	00008067          	ret
 
-0000000080003080 <_ZN2IO4initEv>:
+0000000080002f4c <_ZN2IO4initEv>:
     empty->wait_sem();
     char ret = this->buffer.get();
     return ret;
 }
 
 void IO::init() {
-    80003080:	ff010113          	addi	sp,sp,-16
-    80003084:	00113423          	sd	ra,8(sp)
-    80003088:	00813023          	sd	s0,0(sp)
-    8000308c:	01010413          	addi	s0,sp,16
+    80002f4c:	ff010113          	addi	sp,sp,-16
+    80002f50:	00113423          	sd	ra,8(sp)
+    80002f54:	00813023          	sd	s0,0(sp)
+    80002f58:	01010413          	addi	s0,sp,16
     Input.init();
-    80003090:	00009517          	auipc	a0,0x9
-    80003094:	a5050513          	addi	a0,a0,-1456 # 8000bae0 <_ZN2IO5InputE>
-    80003098:	00000097          	auipc	ra,0x0
-    8000309c:	fa4080e7          	jalr	-92(ra) # 8000303c <_ZN8IOBuffer4initEv>
+    80002f5c:	00009517          	auipc	a0,0x9
+    80002f60:	c2450513          	addi	a0,a0,-988 # 8000bb80 <_ZN2IO5InputE>
+    80002f64:	00000097          	auipc	ra,0x0
+    80002f68:	fa4080e7          	jalr	-92(ra) # 80002f08 <_ZN8IOBuffer4initEv>
     Output.init();
-    800030a0:	00009517          	auipc	a0,0x9
-    800030a4:	a6050513          	addi	a0,a0,-1440 # 8000bb00 <_ZN2IO6OutputE>
-    800030a8:	00000097          	auipc	ra,0x0
-    800030ac:	f94080e7          	jalr	-108(ra) # 8000303c <_ZN8IOBuffer4initEv>
+    80002f6c:	00009517          	auipc	a0,0x9
+    80002f70:	c3450513          	addi	a0,a0,-972 # 8000bba0 <_ZN2IO6OutputE>
+    80002f74:	00000097          	auipc	ra,0x0
+    80002f78:	f94080e7          	jalr	-108(ra) # 80002f08 <_ZN8IOBuffer4initEv>
 }
-    800030b0:	00813083          	ld	ra,8(sp)
-    800030b4:	00013403          	ld	s0,0(sp)
-    800030b8:	01010113          	addi	sp,sp,16
-    800030bc:	00008067          	ret
+    80002f7c:	00813083          	ld	ra,8(sp)
+    80002f80:	00013403          	ld	s0,0(sp)
+    80002f84:	01010113          	addi	sp,sp,16
+    80002f88:	00008067          	ret
 
-00000000800030c0 <_ZN8IOBuffer3getEv>:
+0000000080002f8c <_ZN8IOBuffer3getEv>:
 char IOBuffer::get() {
-    800030c0:	fe010113          	addi	sp,sp,-32
-    800030c4:	00113c23          	sd	ra,24(sp)
-    800030c8:	00813823          	sd	s0,16(sp)
-    800030cc:	00913423          	sd	s1,8(sp)
-    800030d0:	02010413          	addi	s0,sp,32
-    800030d4:	00050493          	mv	s1,a0
+    80002f8c:	fe010113          	addi	sp,sp,-32
+    80002f90:	00113c23          	sd	ra,24(sp)
+    80002f94:	00813823          	sd	s0,16(sp)
+    80002f98:	00913423          	sd	s1,8(sp)
+    80002f9c:	02010413          	addi	s0,sp,32
+    80002fa0:	00050493          	mv	s1,a0
     empty->wait_sem();
-    800030d8:	01853503          	ld	a0,24(a0)
-    800030dc:	00000097          	auipc	ra,0x0
-    800030e0:	cf8080e7          	jalr	-776(ra) # 80002dd4 <_ZN4_sem8wait_semEv>
+    80002fa4:	01853503          	ld	a0,24(a0)
+    80002fa8:	00000097          	auipc	ra,0x0
+    80002fac:	bd8080e7          	jalr	-1064(ra) # 80002b80 <_ZN4_sem8wait_semEv>
     char ret = this->buffer.get();
-    800030e4:	00048513          	mv	a0,s1
-    800030e8:	00000097          	auipc	ra,0x0
-    800030ec:	164080e7          	jalr	356(ra) # 8000324c <_ZN14CircularBufferIcE3getEv>
+    80002fb0:	00048513          	mv	a0,s1
+    80002fb4:	00000097          	auipc	ra,0x0
+    80002fb8:	164080e7          	jalr	356(ra) # 80003118 <_ZN14CircularBufferIcE3getEv>
 }
-    800030f0:	01813083          	ld	ra,24(sp)
-    800030f4:	01013403          	ld	s0,16(sp)
-    800030f8:	00813483          	ld	s1,8(sp)
-    800030fc:	02010113          	addi	sp,sp,32
-    80003100:	00008067          	ret
+    80002fbc:	01813083          	ld	ra,24(sp)
+    80002fc0:	01013403          	ld	s0,16(sp)
+    80002fc4:	00813483          	ld	s1,8(sp)
+    80002fc8:	02010113          	addi	sp,sp,32
+    80002fcc:	00008067          	ret
 
-0000000080003104 <_ZN2IO5_getcEv>:
+0000000080002fd0 <_ZN2IO5_getcEv>:
 
 char IO::_getc() {
-    80003104:	ff010113          	addi	sp,sp,-16
-    80003108:	00113423          	sd	ra,8(sp)
-    8000310c:	00813023          	sd	s0,0(sp)
-    80003110:	01010413          	addi	s0,sp,16
+    80002fd0:	ff010113          	addi	sp,sp,-16
+    80002fd4:	00113423          	sd	ra,8(sp)
+    80002fd8:	00813023          	sd	s0,0(sp)
+    80002fdc:	01010413          	addi	s0,sp,16
     return Input.get();
-    80003114:	00009517          	auipc	a0,0x9
-    80003118:	9cc50513          	addi	a0,a0,-1588 # 8000bae0 <_ZN2IO5InputE>
-    8000311c:	00000097          	auipc	ra,0x0
-    80003120:	fa4080e7          	jalr	-92(ra) # 800030c0 <_ZN8IOBuffer3getEv>
+    80002fe0:	00009517          	auipc	a0,0x9
+    80002fe4:	ba050513          	addi	a0,a0,-1120 # 8000bb80 <_ZN2IO5InputE>
+    80002fe8:	00000097          	auipc	ra,0x0
+    80002fec:	fa4080e7          	jalr	-92(ra) # 80002f8c <_ZN8IOBuffer3getEv>
 }
-    80003124:	00813083          	ld	ra,8(sp)
-    80003128:	00013403          	ld	s0,0(sp)
-    8000312c:	01010113          	addi	sp,sp,16
-    80003130:	00008067          	ret
+    80002ff0:	00813083          	ld	ra,8(sp)
+    80002ff4:	00013403          	ld	s0,0(sp)
+    80002ff8:	01010113          	addi	sp,sp,16
+    80002ffc:	00008067          	ret
 
-0000000080003134 <_ZN8IOBuffer3putEc>:
+0000000080003000 <_ZN8IOBuffer3putEc>:
 void IOBuffer::put(char c) {
-    80003134:	fe010113          	addi	sp,sp,-32
-    80003138:	00113c23          	sd	ra,24(sp)
-    8000313c:	00813823          	sd	s0,16(sp)
-    80003140:	00913423          	sd	s1,8(sp)
-    80003144:	02010413          	addi	s0,sp,32
-    80003148:	00050493          	mv	s1,a0
+    80003000:	fe010113          	addi	sp,sp,-32
+    80003004:	00113c23          	sd	ra,24(sp)
+    80003008:	00813823          	sd	s0,16(sp)
+    8000300c:	00913423          	sd	s1,8(sp)
+    80003010:	02010413          	addi	s0,sp,32
+    80003014:	00050493          	mv	s1,a0
     this->buffer.put(c);
-    8000314c:	00000097          	auipc	ra,0x0
-    80003150:	1f4080e7          	jalr	500(ra) # 80003340 <_ZN14CircularBufferIcE3putEc>
+    80003018:	00000097          	auipc	ra,0x0
+    8000301c:	1f4080e7          	jalr	500(ra) # 8000320c <_ZN14CircularBufferIcE3putEc>
     empty->signal_sem();
-    80003154:	0184b503          	ld	a0,24(s1)
-    80003158:	00000097          	auipc	ra,0x0
-    8000315c:	bd8080e7          	jalr	-1064(ra) # 80002d30 <_ZN4_sem10signal_semEv>
+    80003020:	0184b503          	ld	a0,24(s1)
+    80003024:	00000097          	auipc	ra,0x0
+    80003028:	ab8080e7          	jalr	-1352(ra) # 80002adc <_ZN4_sem10signal_semEv>
 }
-    80003160:	01813083          	ld	ra,24(sp)
-    80003164:	01013403          	ld	s0,16(sp)
-    80003168:	00813483          	ld	s1,8(sp)
-    8000316c:	02010113          	addi	sp,sp,32
-    80003170:	00008067          	ret
+    8000302c:	01813083          	ld	ra,24(sp)
+    80003030:	01013403          	ld	s0,16(sp)
+    80003034:	00813483          	ld	s1,8(sp)
+    80003038:	02010113          	addi	sp,sp,32
+    8000303c:	00008067          	ret
 
-0000000080003174 <_ZN2IO5_putcEc>:
+0000000080003040 <_ZN2IO5_putcEc>:
 
 void IO::_putc(char c) {
-    80003174:	fe010113          	addi	sp,sp,-32
-    80003178:	00113c23          	sd	ra,24(sp)
-    8000317c:	00813823          	sd	s0,16(sp)
-    80003180:	00913423          	sd	s1,8(sp)
-    80003184:	02010413          	addi	s0,sp,32
+    80003040:	fe010113          	addi	sp,sp,-32
+    80003044:	00113c23          	sd	ra,24(sp)
+    80003048:	00813823          	sd	s0,16(sp)
+    8000304c:	00913423          	sd	s1,8(sp)
+    80003050:	02010413          	addi	s0,sp,32
     if (c == 127) {
-    80003188:	07f00793          	li	a5,127
-    8000318c:	02f50663          	beq	a0,a5,800031b8 <_ZN2IO5_putcEc+0x44>
-    80003190:	00050593          	mv	a1,a0
+    80003054:	07f00793          	li	a5,127
+    80003058:	02f50663          	beq	a0,a5,80003084 <_ZN2IO5_putcEc+0x44>
+    8000305c:	00050593          	mv	a1,a0
         Output.put(8);
         Output.put(' ');
         Output.put(8);
     } else {
         Output.put(c);
-    80003194:	00009517          	auipc	a0,0x9
-    80003198:	96c50513          	addi	a0,a0,-1684 # 8000bb00 <_ZN2IO6OutputE>
-    8000319c:	00000097          	auipc	ra,0x0
-    800031a0:	f98080e7          	jalr	-104(ra) # 80003134 <_ZN8IOBuffer3putEc>
+    80003060:	00009517          	auipc	a0,0x9
+    80003064:	b4050513          	addi	a0,a0,-1216 # 8000bba0 <_ZN2IO6OutputE>
+    80003068:	00000097          	auipc	ra,0x0
+    8000306c:	f98080e7          	jalr	-104(ra) # 80003000 <_ZN8IOBuffer3putEc>
     }
 }
-    800031a4:	01813083          	ld	ra,24(sp)
-    800031a8:	01013403          	ld	s0,16(sp)
-    800031ac:	00813483          	ld	s1,8(sp)
-    800031b0:	02010113          	addi	sp,sp,32
-    800031b4:	00008067          	ret
+    80003070:	01813083          	ld	ra,24(sp)
+    80003074:	01013403          	ld	s0,16(sp)
+    80003078:	00813483          	ld	s1,8(sp)
+    8000307c:	02010113          	addi	sp,sp,32
+    80003080:	00008067          	ret
         Output.put(8);
-    800031b8:	00009497          	auipc	s1,0x9
-    800031bc:	94848493          	addi	s1,s1,-1720 # 8000bb00 <_ZN2IO6OutputE>
-    800031c0:	00800593          	li	a1,8
-    800031c4:	00048513          	mv	a0,s1
-    800031c8:	00000097          	auipc	ra,0x0
-    800031cc:	f6c080e7          	jalr	-148(ra) # 80003134 <_ZN8IOBuffer3putEc>
+    80003084:	00009497          	auipc	s1,0x9
+    80003088:	b1c48493          	addi	s1,s1,-1252 # 8000bba0 <_ZN2IO6OutputE>
+    8000308c:	00800593          	li	a1,8
+    80003090:	00048513          	mv	a0,s1
+    80003094:	00000097          	auipc	ra,0x0
+    80003098:	f6c080e7          	jalr	-148(ra) # 80003000 <_ZN8IOBuffer3putEc>
         Output.put(' ');
-    800031d0:	02000593          	li	a1,32
-    800031d4:	00048513          	mv	a0,s1
-    800031d8:	00000097          	auipc	ra,0x0
-    800031dc:	f5c080e7          	jalr	-164(ra) # 80003134 <_ZN8IOBuffer3putEc>
+    8000309c:	02000593          	li	a1,32
+    800030a0:	00048513          	mv	a0,s1
+    800030a4:	00000097          	auipc	ra,0x0
+    800030a8:	f5c080e7          	jalr	-164(ra) # 80003000 <_ZN8IOBuffer3putEc>
         Output.put(8);
-    800031e0:	00800593          	li	a1,8
-    800031e4:	00048513          	mv	a0,s1
-    800031e8:	00000097          	auipc	ra,0x0
-    800031ec:	f4c080e7          	jalr	-180(ra) # 80003134 <_ZN8IOBuffer3putEc>
-    800031f0:	fb5ff06f          	j	800031a4 <_ZN2IO5_putcEc+0x30>
+    800030ac:	00800593          	li	a1,8
+    800030b0:	00048513          	mv	a0,s1
+    800030b4:	00000097          	auipc	ra,0x0
+    800030b8:	f4c080e7          	jalr	-180(ra) # 80003000 <_ZN8IOBuffer3putEc>
+    800030bc:	fb5ff06f          	j	80003070 <_ZN2IO5_putcEc+0x30>
 
-00000000800031f4 <_ZN14CircularBufferIcE4initEv>:
+00000000800030c0 <_ZN14CircularBufferIcE4initEv>:
     int size;
     int capacity;
 };
 
 template<typename T>
 void CircularBuffer<T>::init() {
-    800031f4:	fe010113          	addi	sp,sp,-32
-    800031f8:	00113c23          	sd	ra,24(sp)
-    800031fc:	00813823          	sd	s0,16(sp)
-    80003200:	00913423          	sd	s1,8(sp)
-    80003204:	02010413          	addi	s0,sp,32
-    80003208:	00050493          	mv	s1,a0
+    800030c0:	fe010113          	addi	sp,sp,-32
+    800030c4:	00113c23          	sd	ra,24(sp)
+    800030c8:	00813823          	sd	s0,16(sp)
+    800030cc:	00913423          	sd	s1,8(sp)
+    800030d0:	02010413          	addi	s0,sp,32
+    800030d4:	00050493          	mv	s1,a0
     this->head = 0;
-    8000320c:	00052423          	sw	zero,8(a0)
+    800030d8:	00052423          	sw	zero,8(a0)
     this->tail = 0;
-    80003210:	00052623          	sw	zero,12(a0)
+    800030dc:	00052623          	sw	zero,12(a0)
     this->size = 0;
-    80003214:	00052823          	sw	zero,16(a0)
+    800030e0:	00052823          	sw	zero,16(a0)
     this->capacity = CAPACITY;
-    80003218:	01000793          	li	a5,16
-    8000321c:	00f52a23          	sw	a5,20(a0)
+    800030e4:	01000793          	li	a5,16
+    800030e8:	00f52a23          	sw	a5,20(a0)
     this->queue = (T *) MemoryAllocator::getInstance().mem_alloc(sizeof(T) * CAPACITY);
-    80003220:	00000097          	auipc	ra,0x0
-    80003224:	1fc080e7          	jalr	508(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    80003228:	01000593          	li	a1,16
-    8000322c:	00000097          	auipc	ra,0x0
-    80003230:	24c080e7          	jalr	588(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
-    80003234:	00a4b023          	sd	a0,0(s1)
+    800030ec:	00000097          	auipc	ra,0x0
+    800030f0:	1fc080e7          	jalr	508(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    800030f4:	01000593          	li	a1,16
+    800030f8:	00000097          	auipc	ra,0x0
+    800030fc:	24c080e7          	jalr	588(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
+    80003100:	00a4b023          	sd	a0,0(s1)
 }
-    80003238:	01813083          	ld	ra,24(sp)
-    8000323c:	01013403          	ld	s0,16(sp)
-    80003240:	00813483          	ld	s1,8(sp)
-    80003244:	02010113          	addi	sp,sp,32
-    80003248:	00008067          	ret
+    80003104:	01813083          	ld	ra,24(sp)
+    80003108:	01013403          	ld	s0,16(sp)
+    8000310c:	00813483          	ld	s1,8(sp)
+    80003110:	02010113          	addi	sp,sp,32
+    80003114:	00008067          	ret
 
-000000008000324c <_ZN14CircularBufferIcE3getEv>:
+0000000080003118 <_ZN14CircularBufferIcE3getEv>:
     this->tail = (this->tail + 1) % this->capacity;
     this->size++;
 }
 
 template<typename T>
 T CircularBuffer<T>::get() {
-    8000324c:	ff010113          	addi	sp,sp,-16
-    80003250:	00813423          	sd	s0,8(sp)
-    80003254:	01010413          	addi	s0,sp,16
-    80003258:	00050793          	mv	a5,a0
+    80003118:	ff010113          	addi	sp,sp,-16
+    8000311c:	00813423          	sd	s0,8(sp)
+    80003120:	01010413          	addi	s0,sp,16
+    80003124:	00050793          	mv	a5,a0
     T ret = this->queue[this->head];
-    8000325c:	00053683          	ld	a3,0(a0)
-    80003260:	00852703          	lw	a4,8(a0)
-    80003264:	00e686b3          	add	a3,a3,a4
-    80003268:	0006c503          	lbu	a0,0(a3)
+    80003128:	00053683          	ld	a3,0(a0)
+    8000312c:	00852703          	lw	a4,8(a0)
+    80003130:	00e686b3          	add	a3,a3,a4
+    80003134:	0006c503          	lbu	a0,0(a3)
     this->head = (this->head + 1) % this->capacity;
-    8000326c:	0017071b          	addiw	a4,a4,1
-    80003270:	0147a683          	lw	a3,20(a5)
-    80003274:	02d7673b          	remw	a4,a4,a3
-    80003278:	00e7a423          	sw	a4,8(a5)
+    80003138:	0017071b          	addiw	a4,a4,1
+    8000313c:	0147a683          	lw	a3,20(a5)
+    80003140:	02d7673b          	remw	a4,a4,a3
+    80003144:	00e7a423          	sw	a4,8(a5)
     this->size--;
-    8000327c:	0107a703          	lw	a4,16(a5)
-    80003280:	fff7071b          	addiw	a4,a4,-1
-    80003284:	00e7a823          	sw	a4,16(a5)
+    80003148:	0107a703          	lw	a4,16(a5)
+    8000314c:	fff7071b          	addiw	a4,a4,-1
+    80003150:	00e7a823          	sw	a4,16(a5)
     return ret;
 }
-    80003288:	00813403          	ld	s0,8(sp)
-    8000328c:	01010113          	addi	sp,sp,16
-    80003290:	00008067          	ret
+    80003154:	00813403          	ld	s0,8(sp)
+    80003158:	01010113          	addi	sp,sp,16
+    8000315c:	00008067          	ret
 
-0000000080003294 <_ZN14CircularBufferIcE6extendEv>:
+0000000080003160 <_ZN14CircularBufferIcE6extendEv>:
 T &CircularBuffer<T>::peek() {
     return this->queue[this->head];
 }
 
 template<typename T>
 void CircularBuffer<T>::extend() {
-    80003294:	fe010113          	addi	sp,sp,-32
-    80003298:	00113c23          	sd	ra,24(sp)
-    8000329c:	00813823          	sd	s0,16(sp)
-    800032a0:	00913423          	sd	s1,8(sp)
-    800032a4:	01213023          	sd	s2,0(sp)
-    800032a8:	02010413          	addi	s0,sp,32
-    800032ac:	00050493          	mv	s1,a0
+    80003160:	fe010113          	addi	sp,sp,-32
+    80003164:	00113c23          	sd	ra,24(sp)
+    80003168:	00813823          	sd	s0,16(sp)
+    8000316c:	00913423          	sd	s1,8(sp)
+    80003170:	01213023          	sd	s2,0(sp)
+    80003174:	02010413          	addi	s0,sp,32
+    80003178:	00050493          	mv	s1,a0
     T *new_queue = (T *) MemoryAllocator::getInstance().mem_alloc(sizeof(T *) * this->capacity * 2);
-    800032b0:	00000097          	auipc	ra,0x0
-    800032b4:	16c080e7          	jalr	364(ra) # 8000341c <_ZN15MemoryAllocator11getInstanceEv>
-    800032b8:	0144a583          	lw	a1,20(s1)
-    800032bc:	00459593          	slli	a1,a1,0x4
-    800032c0:	00000097          	auipc	ra,0x0
-    800032c4:	1b8080e7          	jalr	440(ra) # 80003478 <_ZN15MemoryAllocator9mem_allocEm>
-    800032c8:	00050913          	mv	s2,a0
+    8000317c:	00000097          	auipc	ra,0x0
+    80003180:	16c080e7          	jalr	364(ra) # 800032e8 <_ZN15MemoryAllocator11getInstanceEv>
+    80003184:	0144a583          	lw	a1,20(s1)
+    80003188:	00459593          	slli	a1,a1,0x4
+    8000318c:	00000097          	auipc	ra,0x0
+    80003190:	1b8080e7          	jalr	440(ra) # 80003344 <_ZN15MemoryAllocator9mem_allocEm>
+    80003194:	00050913          	mv	s2,a0
     for (int i = 0, j = this->head; i < this->capacity; i++, j = (j + 1) % this->capacity)
-    800032cc:	0084a783          	lw	a5,8(s1)
-    800032d0:	00000713          	li	a4,0
-    800032d4:	0144a683          	lw	a3,20(s1)
-    800032d8:	02d75663          	bge	a4,a3,80003304 <_ZN14CircularBufferIcE6extendEv+0x70>
+    80003198:	0084a783          	lw	a5,8(s1)
+    8000319c:	00000713          	li	a4,0
+    800031a0:	0144a683          	lw	a3,20(s1)
+    800031a4:	02d75663          	bge	a4,a3,800031d0 <_ZN14CircularBufferIcE6extendEv+0x70>
         new_queue[i] = this->queue[j];
-    800032dc:	0004b683          	ld	a3,0(s1)
-    800032e0:	00e90633          	add	a2,s2,a4
-    800032e4:	00f686b3          	add	a3,a3,a5
-    800032e8:	0006c683          	lbu	a3,0(a3)
-    800032ec:	00d60023          	sb	a3,0(a2)
+    800031a8:	0004b683          	ld	a3,0(s1)
+    800031ac:	00e90633          	add	a2,s2,a4
+    800031b0:	00f686b3          	add	a3,a3,a5
+    800031b4:	0006c683          	lbu	a3,0(a3)
+    800031b8:	00d60023          	sb	a3,0(a2)
     for (int i = 0, j = this->head; i < this->capacity; i++, j = (j + 1) % this->capacity)
-    800032f0:	0017071b          	addiw	a4,a4,1
-    800032f4:	0017879b          	addiw	a5,a5,1
-    800032f8:	0144a683          	lw	a3,20(s1)
-    800032fc:	02d7e7bb          	remw	a5,a5,a3
-    80003300:	fd5ff06f          	j	800032d4 <_ZN14CircularBufferIcE6extendEv+0x40>
+    800031bc:	0017071b          	addiw	a4,a4,1
+    800031c0:	0017879b          	addiw	a5,a5,1
+    800031c4:	0144a683          	lw	a3,20(s1)
+    800031c8:	02d7e7bb          	remw	a5,a5,a3
+    800031cc:	fd5ff06f          	j	800031a0 <_ZN14CircularBufferIcE6extendEv+0x40>
     mem_free(queue);
-    80003304:	0004b503          	ld	a0,0(s1)
-    80003308:	ffffe097          	auipc	ra,0xffffe
-    8000330c:	044080e7          	jalr	68(ra) # 8000134c <mem_free>
+    800031d0:	0004b503          	ld	a0,0(s1)
+    800031d4:	ffffe097          	auipc	ra,0xffffe
+    800031d8:	178080e7          	jalr	376(ra) # 8000134c <mem_free>
     this->queue = new_queue;
-    80003310:	0124b023          	sd	s2,0(s1)
+    800031dc:	0124b023          	sd	s2,0(s1)
     this->head = 0;
-    80003314:	0004a423          	sw	zero,8(s1)
+    800031e0:	0004a423          	sw	zero,8(s1)
     this->tail = this->capacity;
-    80003318:	0144a783          	lw	a5,20(s1)
-    8000331c:	00f4a623          	sw	a5,12(s1)
+    800031e4:	0144a783          	lw	a5,20(s1)
+    800031e8:	00f4a623          	sw	a5,12(s1)
     this->capacity *= 2;
-    80003320:	0017979b          	slliw	a5,a5,0x1
-    80003324:	00f4aa23          	sw	a5,20(s1)
+    800031ec:	0017979b          	slliw	a5,a5,0x1
+    800031f0:	00f4aa23          	sw	a5,20(s1)
 }
-    80003328:	01813083          	ld	ra,24(sp)
-    8000332c:	01013403          	ld	s0,16(sp)
-    80003330:	00813483          	ld	s1,8(sp)
-    80003334:	00013903          	ld	s2,0(sp)
-    80003338:	02010113          	addi	sp,sp,32
-    8000333c:	00008067          	ret
+    800031f4:	01813083          	ld	ra,24(sp)
+    800031f8:	01013403          	ld	s0,16(sp)
+    800031fc:	00813483          	ld	s1,8(sp)
+    80003200:	00013903          	ld	s2,0(sp)
+    80003204:	02010113          	addi	sp,sp,32
+    80003208:	00008067          	ret
 
-0000000080003340 <_ZN14CircularBufferIcE3putEc>:
+000000008000320c <_ZN14CircularBufferIcE3putEc>:
 void CircularBuffer<T>::put(T element) {
-    80003340:	fe010113          	addi	sp,sp,-32
-    80003344:	00113c23          	sd	ra,24(sp)
-    80003348:	00813823          	sd	s0,16(sp)
-    8000334c:	00913423          	sd	s1,8(sp)
-    80003350:	01213023          	sd	s2,0(sp)
-    80003354:	02010413          	addi	s0,sp,32
-    80003358:	00050493          	mv	s1,a0
-    8000335c:	00058913          	mv	s2,a1
+    8000320c:	fe010113          	addi	sp,sp,-32
+    80003210:	00113c23          	sd	ra,24(sp)
+    80003214:	00813823          	sd	s0,16(sp)
+    80003218:	00913423          	sd	s1,8(sp)
+    8000321c:	01213023          	sd	s2,0(sp)
+    80003220:	02010413          	addi	s0,sp,32
+    80003224:	00050493          	mv	s1,a0
+    80003228:	00058913          	mv	s2,a1
     if (this->size == this->capacity) {
-    80003360:	01052703          	lw	a4,16(a0)
-    80003364:	01452783          	lw	a5,20(a0)
-    80003368:	04f70663          	beq	a4,a5,800033b4 <_ZN14CircularBufferIcE3putEc+0x74>
+    8000322c:	01052703          	lw	a4,16(a0)
+    80003230:	01452783          	lw	a5,20(a0)
+    80003234:	04f70663          	beq	a4,a5,80003280 <_ZN14CircularBufferIcE3putEc+0x74>
     this->queue[this->tail] = element;
-    8000336c:	0004b783          	ld	a5,0(s1)
-    80003370:	00c4a703          	lw	a4,12(s1)
-    80003374:	00e787b3          	add	a5,a5,a4
-    80003378:	01278023          	sb	s2,0(a5)
+    80003238:	0004b783          	ld	a5,0(s1)
+    8000323c:	00c4a703          	lw	a4,12(s1)
+    80003240:	00e787b3          	add	a5,a5,a4
+    80003244:	01278023          	sb	s2,0(a5)
     this->tail = (this->tail + 1) % this->capacity;
-    8000337c:	00c4a783          	lw	a5,12(s1)
-    80003380:	0017879b          	addiw	a5,a5,1
-    80003384:	0144a703          	lw	a4,20(s1)
-    80003388:	02e7e7bb          	remw	a5,a5,a4
-    8000338c:	00f4a623          	sw	a5,12(s1)
+    80003248:	00c4a783          	lw	a5,12(s1)
+    8000324c:	0017879b          	addiw	a5,a5,1
+    80003250:	0144a703          	lw	a4,20(s1)
+    80003254:	02e7e7bb          	remw	a5,a5,a4
+    80003258:	00f4a623          	sw	a5,12(s1)
     this->size++;
-    80003390:	0104a783          	lw	a5,16(s1)
-    80003394:	0017879b          	addiw	a5,a5,1
-    80003398:	00f4a823          	sw	a5,16(s1)
+    8000325c:	0104a783          	lw	a5,16(s1)
+    80003260:	0017879b          	addiw	a5,a5,1
+    80003264:	00f4a823          	sw	a5,16(s1)
 }
-    8000339c:	01813083          	ld	ra,24(sp)
-    800033a0:	01013403          	ld	s0,16(sp)
-    800033a4:	00813483          	ld	s1,8(sp)
-    800033a8:	00013903          	ld	s2,0(sp)
-    800033ac:	02010113          	addi	sp,sp,32
-    800033b0:	00008067          	ret
+    80003268:	01813083          	ld	ra,24(sp)
+    8000326c:	01013403          	ld	s0,16(sp)
+    80003270:	00813483          	ld	s1,8(sp)
+    80003274:	00013903          	ld	s2,0(sp)
+    80003278:	02010113          	addi	sp,sp,32
+    8000327c:	00008067          	ret
         this->extend();
-    800033b4:	00000097          	auipc	ra,0x0
-    800033b8:	ee0080e7          	jalr	-288(ra) # 80003294 <_ZN14CircularBufferIcE6extendEv>
-    800033bc:	fb1ff06f          	j	8000336c <_ZN14CircularBufferIcE3putEc+0x2c>
+    80003280:	00000097          	auipc	ra,0x0
+    80003284:	ee0080e7          	jalr	-288(ra) # 80003160 <_ZN14CircularBufferIcE6extendEv>
+    80003288:	fb1ff06f          	j	80003238 <_ZN14CircularBufferIcE3putEc+0x2c>
 
-00000000800033c0 <_ZN15MemoryAllocatorC1Ev>:
+000000008000328c <_ZN15MemoryAllocatorC1Ev>:
 // Created by os on 4/20/24.
 //
 
 #include "../h/MemoryAllocator.hpp"
 
 MemoryAllocator::MemoryAllocator(){
-    800033c0:	ff010113          	addi	sp,sp,-16
-    800033c4:	00813423          	sd	s0,8(sp)
-    800033c8:	01010413          	addi	s0,sp,16
+    8000328c:	ff010113          	addi	sp,sp,-16
+    80003290:	00813423          	sd	s0,8(sp)
+    80003294:	01010413          	addi	s0,sp,16
     start_address = (size_t) HEAP_START_ADDR;
-    800033cc:	00008797          	auipc	a5,0x8
-    800033d0:	62c7b783          	ld	a5,1580(a5) # 8000b9f8 <_GLOBAL_OFFSET_TABLE_+0x20>
-    800033d4:	0007b703          	ld	a4,0(a5)
+    80003298:	00009797          	auipc	a5,0x9
+    8000329c:	8007b783          	ld	a5,-2048(a5) # 8000ba98 <_GLOBAL_OFFSET_TABLE_+0x20>
+    800032a0:	0007b703          	ld	a4,0(a5)
     start_address = start_address-start_address%MEM_BLOCK_SIZE+MEM_BLOCK_SIZE;
-    800033d8:	fc077713          	andi	a4,a4,-64
-    800033dc:	04070693          	addi	a3,a4,64
-    800033e0:	00d53023          	sd	a3,0(a0)
+    800032a4:	fc077713          	andi	a4,a4,-64
+    800032a8:	04070693          	addi	a3,a4,64
+    800032ac:	00d53023          	sd	a3,0(a0)
     end_address = (size_t) HEAP_END_ADDR;
-    800033e4:	00008797          	auipc	a5,0x8
-    800033e8:	64c7b783          	ld	a5,1612(a5) # 8000ba30 <_GLOBAL_OFFSET_TABLE_+0x58>
-    800033ec:	0007b783          	ld	a5,0(a5)
-    800033f0:	00f53423          	sd	a5,8(a0)
+    800032b0:	00009797          	auipc	a5,0x9
+    800032b4:	8207b783          	ld	a5,-2016(a5) # 8000bad0 <_GLOBAL_OFFSET_TABLE_+0x58>
+    800032b8:	0007b783          	ld	a5,0(a5)
+    800032bc:	00f53423          	sd	a5,8(a0)
     free_mem =end_address-start_address;
-    800033f4:	40d787b3          	sub	a5,a5,a3
-    800033f8:	00f53823          	sd	a5,16(a0)
+    800032c0:	40d787b3          	sub	a5,a5,a3
+    800032c4:	00f53823          	sd	a5,16(a0)
     head = (BlockList*) start_address;
-    800033fc:	00d53c23          	sd	a3,24(a0)
+    800032c8:	00d53c23          	sd	a3,24(a0)
     head->size = this->end_address - this->start_address - sizeof(BlockList);
-    80003400:	ff078793          	addi	a5,a5,-16
-    80003404:	04f73023          	sd	a5,64(a4)
+    800032cc:	ff078793          	addi	a5,a5,-16
+    800032d0:	04f73023          	sd	a5,64(a4)
     head->next = nullptr;
-    80003408:	01853783          	ld	a5,24(a0)
-    8000340c:	0007b423          	sd	zero,8(a5)
+    800032d4:	01853783          	ld	a5,24(a0)
+    800032d8:	0007b423          	sd	zero,8(a5)
 }
-    80003410:	00813403          	ld	s0,8(sp)
-    80003414:	01010113          	addi	sp,sp,16
-    80003418:	00008067          	ret
+    800032dc:	00813403          	ld	s0,8(sp)
+    800032e0:	01010113          	addi	sp,sp,16
+    800032e4:	00008067          	ret
 
-000000008000341c <_ZN15MemoryAllocator11getInstanceEv>:
+00000000800032e8 <_ZN15MemoryAllocator11getInstanceEv>:
 
 MemoryAllocator &MemoryAllocator::getInstance() {
     static MemoryAllocator instance;
-    8000341c:	00008797          	auipc	a5,0x8
-    80003420:	7047c783          	lbu	a5,1796(a5) # 8000bb20 <_ZGVZN15MemoryAllocator11getInstanceEvE8instance>
-    80003424:	00078863          	beqz	a5,80003434 <_ZN15MemoryAllocator11getInstanceEv+0x18>
+    800032e8:	00009797          	auipc	a5,0x9
+    800032ec:	8d87c783          	lbu	a5,-1832(a5) # 8000bbc0 <_ZGVZN15MemoryAllocator11getInstanceEvE8instance>
+    800032f0:	00078863          	beqz	a5,80003300 <_ZN15MemoryAllocator11getInstanceEv+0x18>
     return instance;
 }
-    80003428:	00008517          	auipc	a0,0x8
-    8000342c:	70050513          	addi	a0,a0,1792 # 8000bb28 <_ZZN15MemoryAllocator11getInstanceEvE8instance>
-    80003430:	00008067          	ret
+    800032f4:	00009517          	auipc	a0,0x9
+    800032f8:	8d450513          	addi	a0,a0,-1836 # 8000bbc8 <_ZZN15MemoryAllocator11getInstanceEvE8instance>
+    800032fc:	00008067          	ret
 MemoryAllocator &MemoryAllocator::getInstance() {
-    80003434:	ff010113          	addi	sp,sp,-16
-    80003438:	00113423          	sd	ra,8(sp)
-    8000343c:	00813023          	sd	s0,0(sp)
-    80003440:	01010413          	addi	s0,sp,16
+    80003300:	ff010113          	addi	sp,sp,-16
+    80003304:	00113423          	sd	ra,8(sp)
+    80003308:	00813023          	sd	s0,0(sp)
+    8000330c:	01010413          	addi	s0,sp,16
     static MemoryAllocator instance;
-    80003444:	00008517          	auipc	a0,0x8
-    80003448:	6e450513          	addi	a0,a0,1764 # 8000bb28 <_ZZN15MemoryAllocator11getInstanceEvE8instance>
-    8000344c:	00000097          	auipc	ra,0x0
-    80003450:	f74080e7          	jalr	-140(ra) # 800033c0 <_ZN15MemoryAllocatorC1Ev>
-    80003454:	00100793          	li	a5,1
-    80003458:	00008717          	auipc	a4,0x8
-    8000345c:	6cf70423          	sb	a5,1736(a4) # 8000bb20 <_ZGVZN15MemoryAllocator11getInstanceEvE8instance>
+    80003310:	00009517          	auipc	a0,0x9
+    80003314:	8b850513          	addi	a0,a0,-1864 # 8000bbc8 <_ZZN15MemoryAllocator11getInstanceEvE8instance>
+    80003318:	00000097          	auipc	ra,0x0
+    8000331c:	f74080e7          	jalr	-140(ra) # 8000328c <_ZN15MemoryAllocatorC1Ev>
+    80003320:	00100793          	li	a5,1
+    80003324:	00009717          	auipc	a4,0x9
+    80003328:	88f70e23          	sb	a5,-1892(a4) # 8000bbc0 <_ZGVZN15MemoryAllocator11getInstanceEvE8instance>
 }
-    80003460:	00008517          	auipc	a0,0x8
-    80003464:	6c850513          	addi	a0,a0,1736 # 8000bb28 <_ZZN15MemoryAllocator11getInstanceEvE8instance>
-    80003468:	00813083          	ld	ra,8(sp)
-    8000346c:	00013403          	ld	s0,0(sp)
-    80003470:	01010113          	addi	sp,sp,16
-    80003474:	00008067          	ret
+    8000332c:	00009517          	auipc	a0,0x9
+    80003330:	89c50513          	addi	a0,a0,-1892 # 8000bbc8 <_ZZN15MemoryAllocator11getInstanceEvE8instance>
+    80003334:	00813083          	ld	ra,8(sp)
+    80003338:	00013403          	ld	s0,0(sp)
+    8000333c:	01010113          	addi	sp,sp,16
+    80003340:	00008067          	ret
 
-0000000080003478 <_ZN15MemoryAllocator9mem_allocEm>:
+0000000080003344 <_ZN15MemoryAllocator9mem_allocEm>:
 
 void *MemoryAllocator::mem_alloc(size_t size) {
-    80003478:	ff010113          	addi	sp,sp,-16
-    8000347c:	00813423          	sd	s0,8(sp)
-    80003480:	01010413          	addi	s0,sp,16
-    80003484:	00050613          	mv	a2,a0
+    80003344:	ff010113          	addi	sp,sp,-16
+    80003348:	00813423          	sd	s0,8(sp)
+    8000334c:	01010413          	addi	s0,sp,16
+    80003350:	00050613          	mv	a2,a0
     if (!head || size <= 0) return nullptr;
-    80003488:	01853503          	ld	a0,24(a0)
-    8000348c:	06050663          	beqz	a0,800034f8 <_ZN15MemoryAllocator9mem_allocEm+0x80>
-    80003490:	08058c63          	beqz	a1,80003528 <_ZN15MemoryAllocator9mem_allocEm+0xb0>
+    80003354:	01853503          	ld	a0,24(a0)
+    80003358:	06050663          	beqz	a0,800033c4 <_ZN15MemoryAllocator9mem_allocEm+0x80>
+    8000335c:	08058c63          	beqz	a1,800033f4 <_ZN15MemoryAllocator9mem_allocEm+0xb0>
     size_t number_of_blocks = (size + MEM_BLOCK_SIZE - 1) / MEM_BLOCK_SIZE;
-    80003494:	03f58693          	addi	a3,a1,63
+    80003360:	03f58693          	addi	a3,a1,63
     size_t rounded_number_of_bytes = number_of_blocks * MEM_BLOCK_SIZE;
-    80003498:	fc06f693          	andi	a3,a3,-64
+    80003364:	fc06f693          	andi	a3,a3,-64
     BlockList *current = head, *previous = nullptr;
-    8000349c:	00000713          	li	a4,0
-    800034a0:	00c0006f          	j	800034ac <_ZN15MemoryAllocator9mem_allocEm+0x34>
+    80003368:	00000713          	li	a4,0
+    8000336c:	00c0006f          	j	80003378 <_ZN15MemoryAllocator9mem_allocEm+0x34>
 
     for(;current!=nullptr;previous=current,current=current->next) {
-    800034a4:	00050713          	mv	a4,a0
-    800034a8:	00853503          	ld	a0,8(a0)
-    800034ac:	00050663          	beqz	a0,800034b8 <_ZN15MemoryAllocator9mem_allocEm+0x40>
+    80003370:	00050713          	mv	a4,a0
+    80003374:	00853503          	ld	a0,8(a0)
+    80003378:	00050663          	beqz	a0,80003384 <_ZN15MemoryAllocator9mem_allocEm+0x40>
         if(current->size>=size) break;
-    800034b0:	00053783          	ld	a5,0(a0)
-    800034b4:	feb7e8e3          	bltu	a5,a1,800034a4 <_ZN15MemoryAllocator9mem_allocEm+0x2c>
+    8000337c:	00053783          	ld	a5,0(a0)
+    80003380:	feb7e8e3          	bltu	a5,a1,80003370 <_ZN15MemoryAllocator9mem_allocEm+0x2c>
     }
 
     if (!current) return nullptr;
-    800034b8:	04050063          	beqz	a0,800034f8 <_ZN15MemoryAllocator9mem_allocEm+0x80>
+    80003384:	04050063          	beqz	a0,800033c4 <_ZN15MemoryAllocator9mem_allocEm+0x80>
 
     size_t remaining_size = current->size- rounded_number_of_bytes;
-    800034bc:	00053783          	ld	a5,0(a0)
-    800034c0:	40d787b3          	sub	a5,a5,a3
+    80003388:	00053783          	ld	a5,0(a0)
+    8000338c:	40d787b3          	sub	a5,a5,a3
     if (remaining_size > sizeof(BlockList) + MEM_BLOCK_SIZE) {
-    800034c4:	05000593          	li	a1,80
-    800034c8:	04f5f263          	bgeu	a1,a5,8000350c <_ZN15MemoryAllocator9mem_allocEm+0x94>
+    80003390:	05000593          	li	a1,80
+    80003394:	04f5f263          	bgeu	a1,a5,800033d8 <_ZN15MemoryAllocator9mem_allocEm+0x94>
         current->size = rounded_number_of_bytes;
-    800034cc:	00d53023          	sd	a3,0(a0)
+    80003398:	00d53023          	sd	a3,0(a0)
         auto *new_header = (BlockList*)((char *) current + sizeof(BlockList) + rounded_number_of_bytes);
-    800034d0:	01068693          	addi	a3,a3,16
-    800034d4:	00d506b3          	add	a3,a0,a3
+    8000339c:	01068693          	addi	a3,a3,16
+    800033a0:	00d506b3          	add	a3,a0,a3
         if (previous) previous->next = new_header;
-    800034d8:	02070663          	beqz	a4,80003504 <_ZN15MemoryAllocator9mem_allocEm+0x8c>
-    800034dc:	00d73423          	sd	a3,8(a4)
+    800033a4:	02070663          	beqz	a4,800033d0 <_ZN15MemoryAllocator9mem_allocEm+0x8c>
+    800033a8:	00d73423          	sd	a3,8(a4)
         else this->head = new_header;
         new_header->next = current->next;
-    800034e0:	00853703          	ld	a4,8(a0)
-    800034e4:	00e6b423          	sd	a4,8(a3)
+    800033ac:	00853703          	ld	a4,8(a0)
+    800033b0:	00e6b423          	sd	a4,8(a3)
         new_header->size = remaining_size - sizeof(BlockList);
-    800034e8:	ff078793          	addi	a5,a5,-16
-    800034ec:	00f6b023          	sd	a5,0(a3)
+    800033b4:	ff078793          	addi	a5,a5,-16
+    800033b8:	00f6b023          	sd	a5,0(a3)
     }
     else {
         if (previous) previous->next = current->next;
         else this->head = current->next;
     }
     current->next = nullptr;
-    800034f0:	00053423          	sd	zero,8(a0)
+    800033bc:	00053423          	sd	zero,8(a0)
     return (char *) current + sizeof(BlockList);
-    800034f4:	01050513          	addi	a0,a0,16
+    800033c0:	01050513          	addi	a0,a0,16
 }
-    800034f8:	00813403          	ld	s0,8(sp)
-    800034fc:	01010113          	addi	sp,sp,16
-    80003500:	00008067          	ret
+    800033c4:	00813403          	ld	s0,8(sp)
+    800033c8:	01010113          	addi	sp,sp,16
+    800033cc:	00008067          	ret
         else this->head = new_header;
-    80003504:	00d63c23          	sd	a3,24(a2)
-    80003508:	fd9ff06f          	j	800034e0 <_ZN15MemoryAllocator9mem_allocEm+0x68>
+    800033d0:	00d63c23          	sd	a3,24(a2)
+    800033d4:	fd9ff06f          	j	800033ac <_ZN15MemoryAllocator9mem_allocEm+0x68>
         if (previous) previous->next = current->next;
-    8000350c:	00070863          	beqz	a4,8000351c <_ZN15MemoryAllocator9mem_allocEm+0xa4>
-    80003510:	00853783          	ld	a5,8(a0)
-    80003514:	00f73423          	sd	a5,8(a4)
-    80003518:	fd9ff06f          	j	800034f0 <_ZN15MemoryAllocator9mem_allocEm+0x78>
+    800033d8:	00070863          	beqz	a4,800033e8 <_ZN15MemoryAllocator9mem_allocEm+0xa4>
+    800033dc:	00853783          	ld	a5,8(a0)
+    800033e0:	00f73423          	sd	a5,8(a4)
+    800033e4:	fd9ff06f          	j	800033bc <_ZN15MemoryAllocator9mem_allocEm+0x78>
         else this->head = current->next;
-    8000351c:	00853783          	ld	a5,8(a0)
-    80003520:	00f63c23          	sd	a5,24(a2)
-    80003524:	fcdff06f          	j	800034f0 <_ZN15MemoryAllocator9mem_allocEm+0x78>
+    800033e8:	00853783          	ld	a5,8(a0)
+    800033ec:	00f63c23          	sd	a5,24(a2)
+    800033f0:	fcdff06f          	j	800033bc <_ZN15MemoryAllocator9mem_allocEm+0x78>
     if (!head || size <= 0) return nullptr;
-    80003528:	00000513          	li	a0,0
-    8000352c:	fcdff06f          	j	800034f8 <_ZN15MemoryAllocator9mem_allocEm+0x80>
+    800033f4:	00000513          	li	a0,0
+    800033f8:	fcdff06f          	j	800033c4 <_ZN15MemoryAllocator9mem_allocEm+0x80>
 
-0000000080003530 <_ZN15MemoryAllocator8mem_freeEPv>:
+00000000800033fc <_ZN15MemoryAllocator8mem_freeEPv>:
 
 
 int MemoryAllocator::mem_free(void *ptr) {
-    80003530:	ff010113          	addi	sp,sp,-16
-    80003534:	00813423          	sd	s0,8(sp)
-    80003538:	01010413          	addi	s0,sp,16
+    800033fc:	ff010113          	addi	sp,sp,-16
+    80003400:	00813423          	sd	s0,8(sp)
+    80003404:	01010413          	addi	s0,sp,16
     if(ptr == nullptr) return -1;
-    8000353c:	06058a63          	beqz	a1,800035b0 <_ZN15MemoryAllocator8mem_freeEPv+0x80>
+    80003408:	06058a63          	beqz	a1,8000347c <_ZN15MemoryAllocator8mem_freeEPv+0x80>
     auto address = (size_t) ptr;
     if(address<start_address or address>=end_address) return -1;
-    80003540:	00053783          	ld	a5,0(a0)
-    80003544:	06f5ea63          	bltu	a1,a5,800035b8 <_ZN15MemoryAllocator8mem_freeEPv+0x88>
-    80003548:	00853783          	ld	a5,8(a0)
-    8000354c:	06f5fa63          	bgeu	a1,a5,800035c0 <_ZN15MemoryAllocator8mem_freeEPv+0x90>
+    8000340c:	00053783          	ld	a5,0(a0)
+    80003410:	06f5ea63          	bltu	a1,a5,80003484 <_ZN15MemoryAllocator8mem_freeEPv+0x88>
+    80003414:	00853783          	ld	a5,8(a0)
+    80003418:	06f5fa63          	bgeu	a1,a5,8000348c <_ZN15MemoryAllocator8mem_freeEPv+0x90>
     auto header = (BlockList*)((char *) ptr-sizeof(BlockList));
-    80003550:	ff058693          	addi	a3,a1,-16
+    8000341c:	ff058693          	addi	a3,a1,-16
     BlockList *current = head > header ? nullptr: head;
-    80003554:	01853603          	ld	a2,24(a0)
-    80003558:	00c6f663          	bgeu	a3,a2,80003564 <_ZN15MemoryAllocator8mem_freeEPv+0x34>
-    8000355c:	00000713          	li	a4,0
-    80003560:	0100006f          	j	80003570 <_ZN15MemoryAllocator8mem_freeEPv+0x40>
-    80003564:	00060713          	mv	a4,a2
-    80003568:	0080006f          	j	80003570 <_ZN15MemoryAllocator8mem_freeEPv+0x40>
+    80003420:	01853603          	ld	a2,24(a0)
+    80003424:	00c6f663          	bgeu	a3,a2,80003430 <_ZN15MemoryAllocator8mem_freeEPv+0x34>
+    80003428:	00000713          	li	a4,0
+    8000342c:	0100006f          	j	8000343c <_ZN15MemoryAllocator8mem_freeEPv+0x40>
+    80003430:	00060713          	mv	a4,a2
+    80003434:	0080006f          	j	8000343c <_ZN15MemoryAllocator8mem_freeEPv+0x40>
 
     while (current && current->next != nullptr && current->next < header){
         current = current->next;
-    8000356c:	00078713          	mv	a4,a5
+    80003438:	00078713          	mv	a4,a5
     while (current && current->next != nullptr && current->next < header){
-    80003570:	00070863          	beqz	a4,80003580 <_ZN15MemoryAllocator8mem_freeEPv+0x50>
-    80003574:	00873783          	ld	a5,8(a4)
-    80003578:	00078463          	beqz	a5,80003580 <_ZN15MemoryAllocator8mem_freeEPv+0x50>
-    8000357c:	fed7e8e3          	bltu	a5,a3,8000356c <_ZN15MemoryAllocator8mem_freeEPv+0x3c>
+    8000343c:	00070863          	beqz	a4,8000344c <_ZN15MemoryAllocator8mem_freeEPv+0x50>
+    80003440:	00873783          	ld	a5,8(a4)
+    80003444:	00078463          	beqz	a5,8000344c <_ZN15MemoryAllocator8mem_freeEPv+0x50>
+    80003448:	fed7e8e3          	bltu	a5,a3,80003438 <_ZN15MemoryAllocator8mem_freeEPv+0x3c>
     }
     if (current == nullptr) {
-    80003580:	02070063          	beqz	a4,800035a0 <_ZN15MemoryAllocator8mem_freeEPv+0x70>
+    8000344c:	02070063          	beqz	a4,8000346c <_ZN15MemoryAllocator8mem_freeEPv+0x70>
         header->next = head;
         head = header;
     }
     else {
         header->next = current->next;
-    80003584:	00873783          	ld	a5,8(a4)
-    80003588:	fef5bc23          	sd	a5,-8(a1)
+    80003450:	00873783          	ld	a5,8(a4)
+    80003454:	fef5bc23          	sd	a5,-8(a1)
         current->next = header;
-    8000358c:	00d73423          	sd	a3,8(a4)
+    80003458:	00d73423          	sd	a3,8(a4)
     }
     return 0;
-    80003590:	00000513          	li	a0,0
+    8000345c:	00000513          	li	a0,0
 }
-    80003594:	00813403          	ld	s0,8(sp)
-    80003598:	01010113          	addi	sp,sp,16
-    8000359c:	00008067          	ret
+    80003460:	00813403          	ld	s0,8(sp)
+    80003464:	01010113          	addi	sp,sp,16
+    80003468:	00008067          	ret
         header->next = head;
-    800035a0:	fec5bc23          	sd	a2,-8(a1)
+    8000346c:	fec5bc23          	sd	a2,-8(a1)
         head = header;
-    800035a4:	00d53c23          	sd	a3,24(a0)
+    80003470:	00d53c23          	sd	a3,24(a0)
     return 0;
-    800035a8:	00000513          	li	a0,0
-    800035ac:	fe9ff06f          	j	80003594 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
+    80003474:	00000513          	li	a0,0
+    80003478:	fe9ff06f          	j	80003460 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
     if(ptr == nullptr) return -1;
-    800035b0:	fff00513          	li	a0,-1
-    800035b4:	fe1ff06f          	j	80003594 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
+    8000347c:	fff00513          	li	a0,-1
+    80003480:	fe1ff06f          	j	80003460 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
     if(address<start_address or address>=end_address) return -1;
-    800035b8:	fff00513          	li	a0,-1
-    800035bc:	fd9ff06f          	j	80003594 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
-    800035c0:	fff00513          	li	a0,-1
-    800035c4:	fd1ff06f          	j	80003594 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
+    80003484:	fff00513          	li	a0,-1
+    80003488:	fd9ff06f          	j	80003460 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
+    8000348c:	fff00513          	li	a0,-1
+    80003490:	fd1ff06f          	j	80003460 <_ZN15MemoryAllocator8mem_freeEPv+0x64>
 
-00000000800035c8 <_Z12printString1PKc>:
+0000000080003494 <_Z12printString1PKc>:
 #include "../h/riscv.hpp"
 #include "../h/_console.hpp"
 #include "../h/syscall_c.hpp"
 
 void printString1(char const *string)
 {
-    800035c8:	fd010113          	addi	sp,sp,-48
-    800035cc:	02113423          	sd	ra,40(sp)
-    800035d0:	02813023          	sd	s0,32(sp)
-    800035d4:	00913c23          	sd	s1,24(sp)
-    800035d8:	01213823          	sd	s2,16(sp)
-    800035dc:	03010413          	addi	s0,sp,48
-    800035e0:	00050493          	mv	s1,a0
+    80003494:	fd010113          	addi	sp,sp,-48
+    80003498:	02113423          	sd	ra,40(sp)
+    8000349c:	02813023          	sd	s0,32(sp)
+    800034a0:	00913c23          	sd	s1,24(sp)
+    800034a4:	01213823          	sd	s2,16(sp)
+    800034a8:	03010413          	addi	s0,sp,48
+    800034ac:	00050493          	mv	s1,a0
     __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
-    800035e4:	100027f3          	csrr	a5,sstatus
-    800035e8:	fcf43c23          	sd	a5,-40(s0)
+    800034b0:	100027f3          	csrr	a5,sstatus
+    800034b4:	fcf43c23          	sd	a5,-40(s0)
     return sstatus;
-    800035ec:	fd843903          	ld	s2,-40(s0)
+    800034b8:	fd843903          	ld	s2,-40(s0)
     __asm__ volatile ("csrc sstatus, %[mask]" : : [mask] "r"(mask));
-    800035f0:	00200793          	li	a5,2
-    800035f4:	1007b073          	csrc	sstatus,a5
+    800034bc:	00200793          	li	a5,2
+    800034c0:	1007b073          	csrc	sstatus,a5
     uint64 sstatus = Riscv::r_sstatus();
     Riscv::mc_sstatus(Riscv::SSTATUS_SIE);
     while (*string != '\0')
-    800035f8:	0004c503          	lbu	a0,0(s1)
-    800035fc:	00050a63          	beqz	a0,80003610 <_Z12printString1PKc+0x48>
+    800034c4:	0004c503          	lbu	a0,0(s1)
+    800034c8:	00050a63          	beqz	a0,800034dc <_Z12printString1PKc+0x48>
     {
         IO::_putc(*string);
-    80003600:	00000097          	auipc	ra,0x0
-    80003604:	b74080e7          	jalr	-1164(ra) # 80003174 <_ZN2IO5_putcEc>
+    800034cc:	00000097          	auipc	ra,0x0
+    800034d0:	b74080e7          	jalr	-1164(ra) # 80003040 <_ZN2IO5_putcEc>
         string++;
-    80003608:	00148493          	addi	s1,s1,1
+    800034d4:	00148493          	addi	s1,s1,1
     while (*string != '\0')
-    8000360c:	fedff06f          	j	800035f8 <_Z12printString1PKc+0x30>
+    800034d8:	fedff06f          	j	800034c4 <_Z12printString1PKc+0x30>
     }
     Riscv::ms_sstatus(sstatus & Riscv::SSTATUS_SIE ? Riscv::SSTATUS_SIE : 0);
-    80003610:	0009091b          	sext.w	s2,s2
-    80003614:	00297913          	andi	s2,s2,2
-    80003618:	0009091b          	sext.w	s2,s2
+    800034dc:	0009091b          	sext.w	s2,s2
+    800034e0:	00297913          	andi	s2,s2,2
+    800034e4:	0009091b          	sext.w	s2,s2
     __asm__ volatile ("csrs sstatus, %[mask]" : : [mask] "r"(mask));
-    8000361c:	10092073          	csrs	sstatus,s2
+    800034e8:	10092073          	csrs	sstatus,s2
 }
-    80003620:	02813083          	ld	ra,40(sp)
-    80003624:	02013403          	ld	s0,32(sp)
-    80003628:	01813483          	ld	s1,24(sp)
-    8000362c:	01013903          	ld	s2,16(sp)
-    80003630:	03010113          	addi	sp,sp,48
-    80003634:	00008067          	ret
+    800034ec:	02813083          	ld	ra,40(sp)
+    800034f0:	02013403          	ld	s0,32(sp)
+    800034f4:	01813483          	ld	s1,24(sp)
+    800034f8:	01013903          	ld	s2,16(sp)
+    800034fc:	03010113          	addi	sp,sp,48
+    80003500:	00008067          	ret
 
-0000000080003638 <_Z13printInteger1m>:
+0000000080003504 <_Z13printInteger1m>:
 
 void printInteger1(uint64 integer)
 {
-    80003638:	fc010113          	addi	sp,sp,-64
-    8000363c:	02113c23          	sd	ra,56(sp)
-    80003640:	02813823          	sd	s0,48(sp)
-    80003644:	02913423          	sd	s1,40(sp)
-    80003648:	03213023          	sd	s2,32(sp)
-    8000364c:	04010413          	addi	s0,sp,64
+    80003504:	fc010113          	addi	sp,sp,-64
+    80003508:	02113c23          	sd	ra,56(sp)
+    8000350c:	02813823          	sd	s0,48(sp)
+    80003510:	02913423          	sd	s1,40(sp)
+    80003514:	03213023          	sd	s2,32(sp)
+    80003518:	04010413          	addi	s0,sp,64
     __asm__ volatile ("csrr %[sstatus], sstatus" : [sstatus] "=r"(sstatus));
-    80003650:	100027f3          	csrr	a5,sstatus
-    80003654:	fcf43423          	sd	a5,-56(s0)
+    8000351c:	100027f3          	csrr	a5,sstatus
+    80003520:	fcf43423          	sd	a5,-56(s0)
     return sstatus;
-    80003658:	fc843903          	ld	s2,-56(s0)
+    80003524:	fc843903          	ld	s2,-56(s0)
     __asm__ volatile ("csrc sstatus, %[mask]" : : [mask] "r"(mask));
-    8000365c:	00200793          	li	a5,2
-    80003660:	1007b073          	csrc	sstatus,a5
+    80003528:	00200793          	li	a5,2
+    8000352c:	1007b073          	csrc	sstatus,a5
     {
         neg = 1;
         x = -integer;
     } else
     {
         x = integer;
-    80003664:	0005051b          	sext.w	a0,a0
+    80003530:	0005051b          	sext.w	a0,a0
     }
 
     i = 0;
-    80003668:	00000493          	li	s1,0
+    80003534:	00000493          	li	s1,0
     do
     {
         buf[i++] = digits[x % 10];
-    8000366c:	00a00613          	li	a2,10
-    80003670:	02c5773b          	remuw	a4,a0,a2
-    80003674:	02071693          	slli	a3,a4,0x20
-    80003678:	0206d693          	srli	a3,a3,0x20
-    8000367c:	00006717          	auipc	a4,0x6
-    80003680:	abc70713          	addi	a4,a4,-1348 # 80009138 <_ZZ13printInteger1mE6digits>
-    80003684:	00d70733          	add	a4,a4,a3
-    80003688:	00074703          	lbu	a4,0(a4)
-    8000368c:	fe040693          	addi	a3,s0,-32
-    80003690:	009687b3          	add	a5,a3,s1
-    80003694:	0014849b          	addiw	s1,s1,1
-    80003698:	fee78823          	sb	a4,-16(a5)
+    80003538:	00a00613          	li	a2,10
+    8000353c:	02c5773b          	remuw	a4,a0,a2
+    80003540:	02071693          	slli	a3,a4,0x20
+    80003544:	0206d693          	srli	a3,a3,0x20
+    80003548:	00006717          	auipc	a4,0x6
+    8000354c:	b8870713          	addi	a4,a4,-1144 # 800090d0 <_ZZ13printInteger1mE6digits>
+    80003550:	00d70733          	add	a4,a4,a3
+    80003554:	00074703          	lbu	a4,0(a4)
+    80003558:	fe040693          	addi	a3,s0,-32
+    8000355c:	009687b3          	add	a5,a3,s1
+    80003560:	0014849b          	addiw	s1,s1,1
+    80003564:	fee78823          	sb	a4,-16(a5)
     } while ((x /= 10) != 0);
-    8000369c:	0005071b          	sext.w	a4,a0
-    800036a0:	02c5553b          	divuw	a0,a0,a2
-    800036a4:	00900793          	li	a5,9
-    800036a8:	fce7e2e3          	bltu	a5,a4,8000366c <_Z13printInteger1m+0x34>
+    80003568:	0005071b          	sext.w	a4,a0
+    8000356c:	02c5553b          	divuw	a0,a0,a2
+    80003570:	00900793          	li	a5,9
+    80003574:	fce7e2e3          	bltu	a5,a4,80003538 <_Z13printInteger1m+0x34>
     if (neg)
         buf[i++] = '-';
 
     while (--i >= 0) { IO::_putc(buf[i]); }
-    800036ac:	fff4849b          	addiw	s1,s1,-1
-    800036b0:	0004ce63          	bltz	s1,800036cc <_Z13printInteger1m+0x94>
-    800036b4:	fe040793          	addi	a5,s0,-32
-    800036b8:	009787b3          	add	a5,a5,s1
-    800036bc:	ff07c503          	lbu	a0,-16(a5)
-    800036c0:	00000097          	auipc	ra,0x0
-    800036c4:	ab4080e7          	jalr	-1356(ra) # 80003174 <_ZN2IO5_putcEc>
-    800036c8:	fe5ff06f          	j	800036ac <_Z13printInteger1m+0x74>
+    80003578:	fff4849b          	addiw	s1,s1,-1
+    8000357c:	0004ce63          	bltz	s1,80003598 <_Z13printInteger1m+0x94>
+    80003580:	fe040793          	addi	a5,s0,-32
+    80003584:	009787b3          	add	a5,a5,s1
+    80003588:	ff07c503          	lbu	a0,-16(a5)
+    8000358c:	00000097          	auipc	ra,0x0
+    80003590:	ab4080e7          	jalr	-1356(ra) # 80003040 <_ZN2IO5_putcEc>
+    80003594:	fe5ff06f          	j	80003578 <_Z13printInteger1m+0x74>
     Riscv::ms_sstatus(sstatus & Riscv::SSTATUS_SIE ? Riscv::SSTATUS_SIE : 0);
-    800036cc:	0009091b          	sext.w	s2,s2
-    800036d0:	00297913          	andi	s2,s2,2
-    800036d4:	0009091b          	sext.w	s2,s2
+    80003598:	0009091b          	sext.w	s2,s2
+    8000359c:	00297913          	andi	s2,s2,2
+    800035a0:	0009091b          	sext.w	s2,s2
     __asm__ volatile ("csrs sstatus, %[mask]" : : [mask] "r"(mask));
-    800036d8:	10092073          	csrs	sstatus,s2
-    800036dc:	03813083          	ld	ra,56(sp)
-    800036e0:	03013403          	ld	s0,48(sp)
-    800036e4:	02813483          	ld	s1,40(sp)
-    800036e8:	02013903          	ld	s2,32(sp)
-    800036ec:	04010113          	addi	sp,sp,64
-    800036f0:	00008067          	ret
+    800035a4:	10092073          	csrs	sstatus,s2
+    800035a8:	03813083          	ld	ra,56(sp)
+    800035ac:	03013403          	ld	s0,48(sp)
+    800035b0:	02813483          	ld	s1,40(sp)
+    800035b4:	02013903          	ld	s2,32(sp)
+    800035b8:	04010113          	addi	sp,sp,64
+    800035bc:	00008067          	ret
 
-00000000800036f4 <_ZL16producerKeyboardPv>:
+00000000800035c0 <_ZL16producerKeyboardPv>:
     sem_t wait;
 };
 
 static volatile int threadEnd = 0;
 
 static void producerKeyboard(void *arg) {
-    800036f4:	fe010113          	addi	sp,sp,-32
-    800036f8:	00113c23          	sd	ra,24(sp)
-    800036fc:	00813823          	sd	s0,16(sp)
-    80003700:	00913423          	sd	s1,8(sp)
-    80003704:	01213023          	sd	s2,0(sp)
-    80003708:	02010413          	addi	s0,sp,32
-    8000370c:	00050493          	mv	s1,a0
+    800035c0:	fe010113          	addi	sp,sp,-32
+    800035c4:	00113c23          	sd	ra,24(sp)
+    800035c8:	00813823          	sd	s0,16(sp)
+    800035cc:	00913423          	sd	s1,8(sp)
+    800035d0:	01213023          	sd	s2,0(sp)
+    800035d4:	02010413          	addi	s0,sp,32
+    800035d8:	00050493          	mv	s1,a0
     struct thread_data *data = (struct thread_data *) arg;
     int key;
     int i = 0;
-    80003710:	00000913          	li	s2,0
-    80003714:	00c0006f          	j	80003720 <_ZL16producerKeyboardPv+0x2c>
+    800035dc:	00000913          	li	s2,0
+    800035e0:	00c0006f          	j	800035ec <_ZL16producerKeyboardPv+0x2c>
     while ((key = getc()) != 49) {
         data->buffer->put(key);
         i++;
 
         if (i % (10 * data->id) == 0) {
             thread_dispatch();
-    80003718:	ffffe097          	auipc	ra,0xffffe
-    8000371c:	d3c080e7          	jalr	-708(ra) # 80001454 <thread_dispatch>
+    800035e4:	ffffe097          	auipc	ra,0xffffe
+    800035e8:	e70080e7          	jalr	-400(ra) # 80001454 <thread_dispatch>
     while ((key = getc()) != 49) {
-    80003720:	ffffe097          	auipc	ra,0xffffe
-    80003724:	f34080e7          	jalr	-204(ra) # 80001654 <getc>
-    80003728:	0005059b          	sext.w	a1,a0
-    8000372c:	03100793          	li	a5,49
-    80003730:	02f58a63          	beq	a1,a5,80003764 <_ZL16producerKeyboardPv+0x70>
+    800035ec:	ffffe097          	auipc	ra,0xffffe
+    800035f0:	068080e7          	jalr	104(ra) # 80001654 <getc>
+    800035f4:	0005059b          	sext.w	a1,a0
+    800035f8:	03100793          	li	a5,49
+    800035fc:	02f58a63          	beq	a1,a5,80003630 <_ZL16producerKeyboardPv+0x70>
         data->buffer->put(key);
-    80003734:	0084b503          	ld	a0,8(s1)
-    80003738:	00003097          	auipc	ra,0x3
-    8000373c:	400080e7          	jalr	1024(ra) # 80006b38 <_ZN6Buffer3putEi>
+    80003600:	0084b503          	ld	a0,8(s1)
+    80003604:	00003097          	auipc	ra,0x3
+    80003608:	400080e7          	jalr	1024(ra) # 80006a04 <_ZN6Buffer3putEi>
         i++;
-    80003740:	0019071b          	addiw	a4,s2,1
-    80003744:	0007091b          	sext.w	s2,a4
+    8000360c:	0019071b          	addiw	a4,s2,1
+    80003610:	0007091b          	sext.w	s2,a4
         if (i % (10 * data->id) == 0) {
-    80003748:	0004a683          	lw	a3,0(s1)
-    8000374c:	0026979b          	slliw	a5,a3,0x2
-    80003750:	00d787bb          	addw	a5,a5,a3
-    80003754:	0017979b          	slliw	a5,a5,0x1
-    80003758:	02f767bb          	remw	a5,a4,a5
-    8000375c:	fc0792e3          	bnez	a5,80003720 <_ZL16producerKeyboardPv+0x2c>
-    80003760:	fb9ff06f          	j	80003718 <_ZL16producerKeyboardPv+0x24>
+    80003614:	0004a683          	lw	a3,0(s1)
+    80003618:	0026979b          	slliw	a5,a3,0x2
+    8000361c:	00d787bb          	addw	a5,a5,a3
+    80003620:	0017979b          	slliw	a5,a5,0x1
+    80003624:	02f767bb          	remw	a5,a4,a5
+    80003628:	fc0792e3          	bnez	a5,800035ec <_ZL16producerKeyboardPv+0x2c>
+    8000362c:	fb9ff06f          	j	800035e4 <_ZL16producerKeyboardPv+0x24>
         }
     }
 
     threadEnd = 1;
-    80003764:	00100793          	li	a5,1
-    80003768:	00008717          	auipc	a4,0x8
-    8000376c:	3ef72023          	sw	a5,992(a4) # 8000bb48 <_ZL9threadEnd>
+    80003630:	00100793          	li	a5,1
+    80003634:	00008717          	auipc	a4,0x8
+    80003638:	5af72a23          	sw	a5,1460(a4) # 8000bbe8 <_ZL9threadEnd>
     data->buffer->put('!');
-    80003770:	02100593          	li	a1,33
-    80003774:	0084b503          	ld	a0,8(s1)
-    80003778:	00003097          	auipc	ra,0x3
-    8000377c:	3c0080e7          	jalr	960(ra) # 80006b38 <_ZN6Buffer3putEi>
+    8000363c:	02100593          	li	a1,33
+    80003640:	0084b503          	ld	a0,8(s1)
+    80003644:	00003097          	auipc	ra,0x3
+    80003648:	3c0080e7          	jalr	960(ra) # 80006a04 <_ZN6Buffer3putEi>
 
     sem_signal(data->wait);
-    80003780:	0104b503          	ld	a0,16(s1)
-    80003784:	ffffe097          	auipc	ra,0xffffe
-    80003788:	dd0080e7          	jalr	-560(ra) # 80001554 <sem_signal>
+    8000364c:	0104b503          	ld	a0,16(s1)
+    80003650:	ffffe097          	auipc	ra,0xffffe
+    80003654:	f04080e7          	jalr	-252(ra) # 80001554 <sem_signal>
 }
-    8000378c:	01813083          	ld	ra,24(sp)
-    80003790:	01013403          	ld	s0,16(sp)
-    80003794:	00813483          	ld	s1,8(sp)
-    80003798:	00013903          	ld	s2,0(sp)
-    8000379c:	02010113          	addi	sp,sp,32
-    800037a0:	00008067          	ret
+    80003658:	01813083          	ld	ra,24(sp)
+    8000365c:	01013403          	ld	s0,16(sp)
+    80003660:	00813483          	ld	s1,8(sp)
+    80003664:	00013903          	ld	s2,0(sp)
+    80003668:	02010113          	addi	sp,sp,32
+    8000366c:	00008067          	ret
 
-00000000800037a4 <_ZL8producerPv>:
+0000000080003670 <_ZL8producerPv>:
 
 static void producer(void *arg) {
-    800037a4:	fe010113          	addi	sp,sp,-32
-    800037a8:	00113c23          	sd	ra,24(sp)
-    800037ac:	00813823          	sd	s0,16(sp)
-    800037b0:	00913423          	sd	s1,8(sp)
-    800037b4:	01213023          	sd	s2,0(sp)
-    800037b8:	02010413          	addi	s0,sp,32
-    800037bc:	00050493          	mv	s1,a0
+    80003670:	fe010113          	addi	sp,sp,-32
+    80003674:	00113c23          	sd	ra,24(sp)
+    80003678:	00813823          	sd	s0,16(sp)
+    8000367c:	00913423          	sd	s1,8(sp)
+    80003680:	01213023          	sd	s2,0(sp)
+    80003684:	02010413          	addi	s0,sp,32
+    80003688:	00050493          	mv	s1,a0
     struct thread_data *data = (struct thread_data *) arg;
     int i = 0;
-    800037c0:	00000913          	li	s2,0
-    800037c4:	00c0006f          	j	800037d0 <_ZL8producerPv+0x2c>
+    8000368c:	00000913          	li	s2,0
+    80003690:	00c0006f          	j	8000369c <_ZL8producerPv+0x2c>
     while (!threadEnd) {
         data->buffer->put(data->id + '0');
         i++;
 
         if (i % (10 * data->id) == 0) {
             thread_dispatch();
-    800037c8:	ffffe097          	auipc	ra,0xffffe
-    800037cc:	c8c080e7          	jalr	-884(ra) # 80001454 <thread_dispatch>
+    80003694:	ffffe097          	auipc	ra,0xffffe
+    80003698:	dc0080e7          	jalr	-576(ra) # 80001454 <thread_dispatch>
     while (!threadEnd) {
-    800037d0:	00008797          	auipc	a5,0x8
-    800037d4:	3787a783          	lw	a5,888(a5) # 8000bb48 <_ZL9threadEnd>
-    800037d8:	02079e63          	bnez	a5,80003814 <_ZL8producerPv+0x70>
+    8000369c:	00008797          	auipc	a5,0x8
+    800036a0:	54c7a783          	lw	a5,1356(a5) # 8000bbe8 <_ZL9threadEnd>
+    800036a4:	02079e63          	bnez	a5,800036e0 <_ZL8producerPv+0x70>
         data->buffer->put(data->id + '0');
-    800037dc:	0004a583          	lw	a1,0(s1)
-    800037e0:	0305859b          	addiw	a1,a1,48
-    800037e4:	0084b503          	ld	a0,8(s1)
-    800037e8:	00003097          	auipc	ra,0x3
-    800037ec:	350080e7          	jalr	848(ra) # 80006b38 <_ZN6Buffer3putEi>
+    800036a8:	0004a583          	lw	a1,0(s1)
+    800036ac:	0305859b          	addiw	a1,a1,48
+    800036b0:	0084b503          	ld	a0,8(s1)
+    800036b4:	00003097          	auipc	ra,0x3
+    800036b8:	350080e7          	jalr	848(ra) # 80006a04 <_ZN6Buffer3putEi>
         i++;
-    800037f0:	0019071b          	addiw	a4,s2,1
-    800037f4:	0007091b          	sext.w	s2,a4
+    800036bc:	0019071b          	addiw	a4,s2,1
+    800036c0:	0007091b          	sext.w	s2,a4
         if (i % (10 * data->id) == 0) {
-    800037f8:	0004a683          	lw	a3,0(s1)
-    800037fc:	0026979b          	slliw	a5,a3,0x2
-    80003800:	00d787bb          	addw	a5,a5,a3
-    80003804:	0017979b          	slliw	a5,a5,0x1
-    80003808:	02f767bb          	remw	a5,a4,a5
-    8000380c:	fc0792e3          	bnez	a5,800037d0 <_ZL8producerPv+0x2c>
-    80003810:	fb9ff06f          	j	800037c8 <_ZL8producerPv+0x24>
+    800036c4:	0004a683          	lw	a3,0(s1)
+    800036c8:	0026979b          	slliw	a5,a3,0x2
+    800036cc:	00d787bb          	addw	a5,a5,a3
+    800036d0:	0017979b          	slliw	a5,a5,0x1
+    800036d4:	02f767bb          	remw	a5,a4,a5
+    800036d8:	fc0792e3          	bnez	a5,8000369c <_ZL8producerPv+0x2c>
+    800036dc:	fb9ff06f          	j	80003694 <_ZL8producerPv+0x24>
         }
     }
 
     sem_signal(data->wait);
-    80003814:	0104b503          	ld	a0,16(s1)
-    80003818:	ffffe097          	auipc	ra,0xffffe
-    8000381c:	d3c080e7          	jalr	-708(ra) # 80001554 <sem_signal>
+    800036e0:	0104b503          	ld	a0,16(s1)
+    800036e4:	ffffe097          	auipc	ra,0xffffe
+    800036e8:	e70080e7          	jalr	-400(ra) # 80001554 <sem_signal>
 }
-    80003820:	01813083          	ld	ra,24(sp)
-    80003824:	01013403          	ld	s0,16(sp)
-    80003828:	00813483          	ld	s1,8(sp)
-    8000382c:	00013903          	ld	s2,0(sp)
-    80003830:	02010113          	addi	sp,sp,32
-    80003834:	00008067          	ret
+    800036ec:	01813083          	ld	ra,24(sp)
+    800036f0:	01013403          	ld	s0,16(sp)
+    800036f4:	00813483          	ld	s1,8(sp)
+    800036f8:	00013903          	ld	s2,0(sp)
+    800036fc:	02010113          	addi	sp,sp,32
+    80003700:	00008067          	ret
 
-0000000080003838 <_ZL8consumerPv>:
+0000000080003704 <_ZL8consumerPv>:
 
 static void consumer(void *arg) {
-    80003838:	fd010113          	addi	sp,sp,-48
-    8000383c:	02113423          	sd	ra,40(sp)
-    80003840:	02813023          	sd	s0,32(sp)
-    80003844:	00913c23          	sd	s1,24(sp)
-    80003848:	01213823          	sd	s2,16(sp)
-    8000384c:	01313423          	sd	s3,8(sp)
-    80003850:	03010413          	addi	s0,sp,48
-    80003854:	00050913          	mv	s2,a0
+    80003704:	fd010113          	addi	sp,sp,-48
+    80003708:	02113423          	sd	ra,40(sp)
+    8000370c:	02813023          	sd	s0,32(sp)
+    80003710:	00913c23          	sd	s1,24(sp)
+    80003714:	01213823          	sd	s2,16(sp)
+    80003718:	01313423          	sd	s3,8(sp)
+    8000371c:	03010413          	addi	s0,sp,48
+    80003720:	00050913          	mv	s2,a0
     struct thread_data *data = (struct thread_data *) arg;
     int i = 0;
-    80003858:	00000993          	li	s3,0
-    8000385c:	01c0006f          	j	80003878 <_ZL8consumerPv+0x40>
+    80003724:	00000993          	li	s3,0
+    80003728:	01c0006f          	j	80003744 <_ZL8consumerPv+0x40>
         i++;
 
         putc(key);
 
         if (i % (5 * data->id) == 0) {
             thread_dispatch();
-    80003860:	ffffe097          	auipc	ra,0xffffe
-    80003864:	bf4080e7          	jalr	-1036(ra) # 80001454 <thread_dispatch>
-    80003868:	0500006f          	j	800038b8 <_ZL8consumerPv+0x80>
+    8000372c:	ffffe097          	auipc	ra,0xffffe
+    80003730:	d28080e7          	jalr	-728(ra) # 80001454 <thread_dispatch>
+    80003734:	0500006f          	j	80003784 <_ZL8consumerPv+0x80>
         }
 
         if (i % 80 == 0) {
             putc('\n');
-    8000386c:	00a00513          	li	a0,10
-    80003870:	ffffe097          	auipc	ra,0xffffe
-    80003874:	e24080e7          	jalr	-476(ra) # 80001694 <putc>
+    80003738:	00a00513          	li	a0,10
+    8000373c:	ffffe097          	auipc	ra,0xffffe
+    80003740:	f58080e7          	jalr	-168(ra) # 80001694 <putc>
     while (!threadEnd) {
-    80003878:	00008797          	auipc	a5,0x8
-    8000387c:	2d07a783          	lw	a5,720(a5) # 8000bb48 <_ZL9threadEnd>
-    80003880:	06079063          	bnez	a5,800038e0 <_ZL8consumerPv+0xa8>
+    80003744:	00008797          	auipc	a5,0x8
+    80003748:	4a47a783          	lw	a5,1188(a5) # 8000bbe8 <_ZL9threadEnd>
+    8000374c:	06079063          	bnez	a5,800037ac <_ZL8consumerPv+0xa8>
         int key = data->buffer->get();
-    80003884:	00893503          	ld	a0,8(s2)
-    80003888:	00003097          	auipc	ra,0x3
-    8000388c:	340080e7          	jalr	832(ra) # 80006bc8 <_ZN6Buffer3getEv>
+    80003750:	00893503          	ld	a0,8(s2)
+    80003754:	00003097          	auipc	ra,0x3
+    80003758:	340080e7          	jalr	832(ra) # 80006a94 <_ZN6Buffer3getEv>
         i++;
-    80003890:	0019849b          	addiw	s1,s3,1
-    80003894:	0004899b          	sext.w	s3,s1
+    8000375c:	0019849b          	addiw	s1,s3,1
+    80003760:	0004899b          	sext.w	s3,s1
         putc(key);
-    80003898:	0ff57513          	andi	a0,a0,255
-    8000389c:	ffffe097          	auipc	ra,0xffffe
-    800038a0:	df8080e7          	jalr	-520(ra) # 80001694 <putc>
+    80003764:	0ff57513          	andi	a0,a0,255
+    80003768:	ffffe097          	auipc	ra,0xffffe
+    8000376c:	f2c080e7          	jalr	-212(ra) # 80001694 <putc>
         if (i % (5 * data->id) == 0) {
-    800038a4:	00092703          	lw	a4,0(s2)
-    800038a8:	0027179b          	slliw	a5,a4,0x2
-    800038ac:	00e787bb          	addw	a5,a5,a4
-    800038b0:	02f4e7bb          	remw	a5,s1,a5
-    800038b4:	fa0786e3          	beqz	a5,80003860 <_ZL8consumerPv+0x28>
+    80003770:	00092703          	lw	a4,0(s2)
+    80003774:	0027179b          	slliw	a5,a4,0x2
+    80003778:	00e787bb          	addw	a5,a5,a4
+    8000377c:	02f4e7bb          	remw	a5,s1,a5
+    80003780:	fa0786e3          	beqz	a5,8000372c <_ZL8consumerPv+0x28>
         if (i % 80 == 0) {
-    800038b8:	05000793          	li	a5,80
-    800038bc:	02f4e4bb          	remw	s1,s1,a5
-    800038c0:	fa049ce3          	bnez	s1,80003878 <_ZL8consumerPv+0x40>
-    800038c4:	fa9ff06f          	j	8000386c <_ZL8consumerPv+0x34>
+    80003784:	05000793          	li	a5,80
+    80003788:	02f4e4bb          	remw	s1,s1,a5
+    8000378c:	fa049ce3          	bnez	s1,80003744 <_ZL8consumerPv+0x40>
+    80003790:	fa9ff06f          	j	80003738 <_ZL8consumerPv+0x34>
         }
     }
 
     while (data->buffer->getCnt() > 0) {
         int key = data->buffer->get();
-    800038c8:	00893503          	ld	a0,8(s2)
-    800038cc:	00003097          	auipc	ra,0x3
-    800038d0:	2fc080e7          	jalr	764(ra) # 80006bc8 <_ZN6Buffer3getEv>
+    80003794:	00893503          	ld	a0,8(s2)
+    80003798:	00003097          	auipc	ra,0x3
+    8000379c:	2fc080e7          	jalr	764(ra) # 80006a94 <_ZN6Buffer3getEv>
         putc(key);
-    800038d4:	0ff57513          	andi	a0,a0,255
-    800038d8:	ffffe097          	auipc	ra,0xffffe
-    800038dc:	dbc080e7          	jalr	-580(ra) # 80001694 <putc>
+    800037a0:	0ff57513          	andi	a0,a0,255
+    800037a4:	ffffe097          	auipc	ra,0xffffe
+    800037a8:	ef0080e7          	jalr	-272(ra) # 80001694 <putc>
     while (data->buffer->getCnt() > 0) {
-    800038e0:	00893503          	ld	a0,8(s2)
-    800038e4:	00003097          	auipc	ra,0x3
-    800038e8:	370080e7          	jalr	880(ra) # 80006c54 <_ZN6Buffer6getCntEv>
-    800038ec:	fca04ee3          	bgtz	a0,800038c8 <_ZL8consumerPv+0x90>
+    800037ac:	00893503          	ld	a0,8(s2)
+    800037b0:	00003097          	auipc	ra,0x3
+    800037b4:	370080e7          	jalr	880(ra) # 80006b20 <_ZN6Buffer6getCntEv>
+    800037b8:	fca04ee3          	bgtz	a0,80003794 <_ZL8consumerPv+0x90>
     }
 
     sem_signal(data->wait);
-    800038f0:	01093503          	ld	a0,16(s2)
-    800038f4:	ffffe097          	auipc	ra,0xffffe
-    800038f8:	c60080e7          	jalr	-928(ra) # 80001554 <sem_signal>
+    800037bc:	01093503          	ld	a0,16(s2)
+    800037c0:	ffffe097          	auipc	ra,0xffffe
+    800037c4:	d94080e7          	jalr	-620(ra) # 80001554 <sem_signal>
 }
-    800038fc:	02813083          	ld	ra,40(sp)
-    80003900:	02013403          	ld	s0,32(sp)
-    80003904:	01813483          	ld	s1,24(sp)
-    80003908:	01013903          	ld	s2,16(sp)
-    8000390c:	00813983          	ld	s3,8(sp)
-    80003910:	03010113          	addi	sp,sp,48
-    80003914:	00008067          	ret
+    800037c8:	02813083          	ld	ra,40(sp)
+    800037cc:	02013403          	ld	s0,32(sp)
+    800037d0:	01813483          	ld	s1,24(sp)
+    800037d4:	01013903          	ld	s2,16(sp)
+    800037d8:	00813983          	ld	s3,8(sp)
+    800037dc:	03010113          	addi	sp,sp,48
+    800037e0:	00008067          	ret
 
-0000000080003918 <_Z22producerConsumer_C_APIv>:
+00000000800037e4 <_Z22producerConsumer_C_APIv>:
 
 void producerConsumer_C_API() {
-    80003918:	f9010113          	addi	sp,sp,-112
-    8000391c:	06113423          	sd	ra,104(sp)
-    80003920:	06813023          	sd	s0,96(sp)
-    80003924:	04913c23          	sd	s1,88(sp)
-    80003928:	05213823          	sd	s2,80(sp)
-    8000392c:	05313423          	sd	s3,72(sp)
-    80003930:	05413023          	sd	s4,64(sp)
-    80003934:	03513c23          	sd	s5,56(sp)
-    80003938:	03613823          	sd	s6,48(sp)
-    8000393c:	07010413          	addi	s0,sp,112
+    800037e4:	f9010113          	addi	sp,sp,-112
+    800037e8:	06113423          	sd	ra,104(sp)
+    800037ec:	06813023          	sd	s0,96(sp)
+    800037f0:	04913c23          	sd	s1,88(sp)
+    800037f4:	05213823          	sd	s2,80(sp)
+    800037f8:	05313423          	sd	s3,72(sp)
+    800037fc:	05413023          	sd	s4,64(sp)
+    80003800:	03513c23          	sd	s5,56(sp)
+    80003804:	03613823          	sd	s6,48(sp)
+    80003808:	07010413          	addi	s0,sp,112
     for (int i = 0; i <= threadNum; i++) {
         sem_wait(waitForAll);
     }
 
     sem_close(waitForAll);
     delete buffer;
-    80003940:	00010b13          	mv	s6,sp
+    8000380c:	00010b13          	mv	s6,sp
     printString("Unesite broj proizvodjaca?\n");
-    80003944:	00006517          	auipc	a0,0x6
-    80003948:	80450513          	addi	a0,a0,-2044 # 80009148 <_ZZ13printInteger1mE6digits+0x10>
-    8000394c:	00002097          	auipc	ra,0x2
-    80003950:	220080e7          	jalr	544(ra) # 80005b6c <_Z11printStringPKc>
+    80003810:	00006517          	auipc	a0,0x6
+    80003814:	8d050513          	addi	a0,a0,-1840 # 800090e0 <_ZZ13printInteger1mE6digits+0x10>
+    80003818:	00002097          	auipc	ra,0x2
+    8000381c:	220080e7          	jalr	544(ra) # 80005a38 <_Z11printStringPKc>
     getString(input, 30);
-    80003954:	01e00593          	li	a1,30
-    80003958:	fa040493          	addi	s1,s0,-96
-    8000395c:	00048513          	mv	a0,s1
-    80003960:	00002097          	auipc	ra,0x2
-    80003964:	294080e7          	jalr	660(ra) # 80005bf4 <_Z9getStringPci>
+    80003820:	01e00593          	li	a1,30
+    80003824:	fa040493          	addi	s1,s0,-96
+    80003828:	00048513          	mv	a0,s1
+    8000382c:	00002097          	auipc	ra,0x2
+    80003830:	294080e7          	jalr	660(ra) # 80005ac0 <_Z9getStringPci>
     threadNum = stringToInt(input);
-    80003968:	00048513          	mv	a0,s1
-    8000396c:	00002097          	auipc	ra,0x2
-    80003970:	360080e7          	jalr	864(ra) # 80005ccc <_Z11stringToIntPKc>
-    80003974:	00050913          	mv	s2,a0
+    80003834:	00048513          	mv	a0,s1
+    80003838:	00002097          	auipc	ra,0x2
+    8000383c:	360080e7          	jalr	864(ra) # 80005b98 <_Z11stringToIntPKc>
+    80003840:	00050913          	mv	s2,a0
     printString("Unesite velicinu bafera?\n");
-    80003978:	00005517          	auipc	a0,0x5
-    8000397c:	7f050513          	addi	a0,a0,2032 # 80009168 <_ZZ13printInteger1mE6digits+0x30>
-    80003980:	00002097          	auipc	ra,0x2
-    80003984:	1ec080e7          	jalr	492(ra) # 80005b6c <_Z11printStringPKc>
+    80003844:	00006517          	auipc	a0,0x6
+    80003848:	8bc50513          	addi	a0,a0,-1860 # 80009100 <_ZZ13printInteger1mE6digits+0x30>
+    8000384c:	00002097          	auipc	ra,0x2
+    80003850:	1ec080e7          	jalr	492(ra) # 80005a38 <_Z11printStringPKc>
     getString(input, 30);
-    80003988:	01e00593          	li	a1,30
-    8000398c:	00048513          	mv	a0,s1
-    80003990:	00002097          	auipc	ra,0x2
-    80003994:	264080e7          	jalr	612(ra) # 80005bf4 <_Z9getStringPci>
+    80003854:	01e00593          	li	a1,30
+    80003858:	00048513          	mv	a0,s1
+    8000385c:	00002097          	auipc	ra,0x2
+    80003860:	264080e7          	jalr	612(ra) # 80005ac0 <_Z9getStringPci>
     n = stringToInt(input);
-    80003998:	00048513          	mv	a0,s1
-    8000399c:	00002097          	auipc	ra,0x2
-    800039a0:	330080e7          	jalr	816(ra) # 80005ccc <_Z11stringToIntPKc>
-    800039a4:	00050493          	mv	s1,a0
+    80003864:	00048513          	mv	a0,s1
+    80003868:	00002097          	auipc	ra,0x2
+    8000386c:	330080e7          	jalr	816(ra) # 80005b98 <_Z11stringToIntPKc>
+    80003870:	00050493          	mv	s1,a0
     printString("Broj proizvodjaca "); printInt(threadNum);
-    800039a8:	00005517          	auipc	a0,0x5
-    800039ac:	7e050513          	addi	a0,a0,2016 # 80009188 <_ZZ13printInteger1mE6digits+0x50>
-    800039b0:	00002097          	auipc	ra,0x2
-    800039b4:	1bc080e7          	jalr	444(ra) # 80005b6c <_Z11printStringPKc>
-    800039b8:	00000613          	li	a2,0
-    800039bc:	00a00593          	li	a1,10
-    800039c0:	00090513          	mv	a0,s2
-    800039c4:	00002097          	auipc	ra,0x2
-    800039c8:	358080e7          	jalr	856(ra) # 80005d1c <_Z8printIntiii>
+    80003874:	00006517          	auipc	a0,0x6
+    80003878:	8ac50513          	addi	a0,a0,-1876 # 80009120 <_ZZ13printInteger1mE6digits+0x50>
+    8000387c:	00002097          	auipc	ra,0x2
+    80003880:	1bc080e7          	jalr	444(ra) # 80005a38 <_Z11printStringPKc>
+    80003884:	00000613          	li	a2,0
+    80003888:	00a00593          	li	a1,10
+    8000388c:	00090513          	mv	a0,s2
+    80003890:	00002097          	auipc	ra,0x2
+    80003894:	358080e7          	jalr	856(ra) # 80005be8 <_Z8printIntiii>
     printString(" i velicina bafera "); printInt(n);
-    800039cc:	00005517          	auipc	a0,0x5
-    800039d0:	7d450513          	addi	a0,a0,2004 # 800091a0 <_ZZ13printInteger1mE6digits+0x68>
-    800039d4:	00002097          	auipc	ra,0x2
-    800039d8:	198080e7          	jalr	408(ra) # 80005b6c <_Z11printStringPKc>
-    800039dc:	00000613          	li	a2,0
-    800039e0:	00a00593          	li	a1,10
-    800039e4:	00048513          	mv	a0,s1
-    800039e8:	00002097          	auipc	ra,0x2
-    800039ec:	334080e7          	jalr	820(ra) # 80005d1c <_Z8printIntiii>
+    80003898:	00006517          	auipc	a0,0x6
+    8000389c:	8a050513          	addi	a0,a0,-1888 # 80009138 <_ZZ13printInteger1mE6digits+0x68>
+    800038a0:	00002097          	auipc	ra,0x2
+    800038a4:	198080e7          	jalr	408(ra) # 80005a38 <_Z11printStringPKc>
+    800038a8:	00000613          	li	a2,0
+    800038ac:	00a00593          	li	a1,10
+    800038b0:	00048513          	mv	a0,s1
+    800038b4:	00002097          	auipc	ra,0x2
+    800038b8:	334080e7          	jalr	820(ra) # 80005be8 <_Z8printIntiii>
     printString(".\n");
-    800039f0:	00005517          	auipc	a0,0x5
-    800039f4:	7c850513          	addi	a0,a0,1992 # 800091b8 <_ZZ13printInteger1mE6digits+0x80>
-    800039f8:	00002097          	auipc	ra,0x2
-    800039fc:	174080e7          	jalr	372(ra) # 80005b6c <_Z11printStringPKc>
+    800038bc:	00006517          	auipc	a0,0x6
+    800038c0:	89450513          	addi	a0,a0,-1900 # 80009150 <_ZZ13printInteger1mE6digits+0x80>
+    800038c4:	00002097          	auipc	ra,0x2
+    800038c8:	174080e7          	jalr	372(ra) # 80005a38 <_Z11printStringPKc>
     if(threadNum > n) {
-    80003a00:	0324c463          	blt	s1,s2,80003a28 <_Z22producerConsumer_C_APIv+0x110>
+    800038cc:	0324c463          	blt	s1,s2,800038f4 <_Z22producerConsumer_C_APIv+0x110>
     } else if (threadNum < 1) {
-    80003a04:	03205c63          	blez	s2,80003a3c <_Z22producerConsumer_C_APIv+0x124>
+    800038d0:	03205c63          	blez	s2,80003908 <_Z22producerConsumer_C_APIv+0x124>
     Buffer *buffer = new Buffer(n);
-    80003a08:	03800513          	li	a0,56
-    80003a0c:	ffffe097          	auipc	ra,0xffffe
-    80003a10:	548080e7          	jalr	1352(ra) # 80001f54 <_Znwm>
-    80003a14:	00050a13          	mv	s4,a0
-    80003a18:	00048593          	mv	a1,s1
-    80003a1c:	00003097          	auipc	ra,0x3
-    80003a20:	080080e7          	jalr	128(ra) # 80006a9c <_ZN6BufferC1Ei>
-    80003a24:	0300006f          	j	80003a54 <_Z22producerConsumer_C_APIv+0x13c>
+    800038d4:	03800513          	li	a0,56
+    800038d8:	ffffe097          	auipc	ra,0xffffe
+    800038dc:	278080e7          	jalr	632(ra) # 80001b50 <_Znwm>
+    800038e0:	00050a13          	mv	s4,a0
+    800038e4:	00048593          	mv	a1,s1
+    800038e8:	00003097          	auipc	ra,0x3
+    800038ec:	080080e7          	jalr	128(ra) # 80006968 <_ZN6BufferC1Ei>
+    800038f0:	0300006f          	j	80003920 <_Z22producerConsumer_C_APIv+0x13c>
         printString("Broj proizvodjaca ne sme biti manji od velicine bafera!\n");
-    80003a28:	00005517          	auipc	a0,0x5
-    80003a2c:	79850513          	addi	a0,a0,1944 # 800091c0 <_ZZ13printInteger1mE6digits+0x88>
-    80003a30:	00002097          	auipc	ra,0x2
-    80003a34:	13c080e7          	jalr	316(ra) # 80005b6c <_Z11printStringPKc>
+    800038f4:	00006517          	auipc	a0,0x6
+    800038f8:	86450513          	addi	a0,a0,-1948 # 80009158 <_ZZ13printInteger1mE6digits+0x88>
+    800038fc:	00002097          	auipc	ra,0x2
+    80003900:	13c080e7          	jalr	316(ra) # 80005a38 <_Z11printStringPKc>
         return;
-    80003a38:	0140006f          	j	80003a4c <_Z22producerConsumer_C_APIv+0x134>
+    80003904:	0140006f          	j	80003918 <_Z22producerConsumer_C_APIv+0x134>
         printString("Broj proizvodjaca mora biti veci od nula!\n");
-    80003a3c:	00005517          	auipc	a0,0x5
-    80003a40:	7c450513          	addi	a0,a0,1988 # 80009200 <_ZZ13printInteger1mE6digits+0xc8>
-    80003a44:	00002097          	auipc	ra,0x2
-    80003a48:	128080e7          	jalr	296(ra) # 80005b6c <_Z11printStringPKc>
+    80003908:	00006517          	auipc	a0,0x6
+    8000390c:	89050513          	addi	a0,a0,-1904 # 80009198 <_ZZ13printInteger1mE6digits+0xc8>
+    80003910:	00002097          	auipc	ra,0x2
+    80003914:	128080e7          	jalr	296(ra) # 80005a38 <_Z11printStringPKc>
         return;
-    80003a4c:	000b0113          	mv	sp,s6
-    80003a50:	1500006f          	j	80003ba0 <_Z22producerConsumer_C_APIv+0x288>
+    80003918:	000b0113          	mv	sp,s6
+    8000391c:	1500006f          	j	80003a6c <_Z22producerConsumer_C_APIv+0x288>
     sem_open(&waitForAll, 0);
-    80003a54:	00000593          	li	a1,0
-    80003a58:	00008517          	auipc	a0,0x8
-    80003a5c:	0f850513          	addi	a0,a0,248 # 8000bb50 <_ZL10waitForAll>
-    80003a60:	ffffe097          	auipc	ra,0xffffe
-    80003a64:	a30080e7          	jalr	-1488(ra) # 80001490 <sem_open>
+    80003920:	00000593          	li	a1,0
+    80003924:	00008517          	auipc	a0,0x8
+    80003928:	2cc50513          	addi	a0,a0,716 # 8000bbf0 <_ZL10waitForAll>
+    8000392c:	ffffe097          	auipc	ra,0xffffe
+    80003930:	b64080e7          	jalr	-1180(ra) # 80001490 <sem_open>
     thread_t threads[threadNum];
-    80003a68:	00391793          	slli	a5,s2,0x3
-    80003a6c:	00f78793          	addi	a5,a5,15
-    80003a70:	ff07f793          	andi	a5,a5,-16
-    80003a74:	40f10133          	sub	sp,sp,a5
-    80003a78:	00010a93          	mv	s5,sp
+    80003934:	00391793          	slli	a5,s2,0x3
+    80003938:	00f78793          	addi	a5,a5,15
+    8000393c:	ff07f793          	andi	a5,a5,-16
+    80003940:	40f10133          	sub	sp,sp,a5
+    80003944:	00010a93          	mv	s5,sp
     struct thread_data data[threadNum + 1];
-    80003a7c:	0019071b          	addiw	a4,s2,1
-    80003a80:	00171793          	slli	a5,a4,0x1
-    80003a84:	00e787b3          	add	a5,a5,a4
-    80003a88:	00379793          	slli	a5,a5,0x3
-    80003a8c:	00f78793          	addi	a5,a5,15
-    80003a90:	ff07f793          	andi	a5,a5,-16
-    80003a94:	40f10133          	sub	sp,sp,a5
-    80003a98:	00010993          	mv	s3,sp
+    80003948:	0019071b          	addiw	a4,s2,1
+    8000394c:	00171793          	slli	a5,a4,0x1
+    80003950:	00e787b3          	add	a5,a5,a4
+    80003954:	00379793          	slli	a5,a5,0x3
+    80003958:	00f78793          	addi	a5,a5,15
+    8000395c:	ff07f793          	andi	a5,a5,-16
+    80003960:	40f10133          	sub	sp,sp,a5
+    80003964:	00010993          	mv	s3,sp
     data[threadNum].id = threadNum;
-    80003a9c:	00191613          	slli	a2,s2,0x1
-    80003aa0:	012607b3          	add	a5,a2,s2
-    80003aa4:	00379793          	slli	a5,a5,0x3
-    80003aa8:	00f987b3          	add	a5,s3,a5
-    80003aac:	0127a023          	sw	s2,0(a5)
+    80003968:	00191613          	slli	a2,s2,0x1
+    8000396c:	012607b3          	add	a5,a2,s2
+    80003970:	00379793          	slli	a5,a5,0x3
+    80003974:	00f987b3          	add	a5,s3,a5
+    80003978:	0127a023          	sw	s2,0(a5)
     data[threadNum].buffer = buffer;
-    80003ab0:	0147b423          	sd	s4,8(a5)
+    8000397c:	0147b423          	sd	s4,8(a5)
     data[threadNum].wait = waitForAll;
-    80003ab4:	00008717          	auipc	a4,0x8
-    80003ab8:	09c73703          	ld	a4,156(a4) # 8000bb50 <_ZL10waitForAll>
-    80003abc:	00e7b823          	sd	a4,16(a5)
+    80003980:	00008717          	auipc	a4,0x8
+    80003984:	27073703          	ld	a4,624(a4) # 8000bbf0 <_ZL10waitForAll>
+    80003988:	00e7b823          	sd	a4,16(a5)
     thread_create(&consumerThread, consumer, data + threadNum);
-    80003ac0:	00078613          	mv	a2,a5
-    80003ac4:	00000597          	auipc	a1,0x0
-    80003ac8:	d7458593          	addi	a1,a1,-652 # 80003838 <_ZL8consumerPv>
-    80003acc:	f9840513          	addi	a0,s0,-104
-    80003ad0:	ffffe097          	auipc	ra,0xffffe
-    80003ad4:	8bc080e7          	jalr	-1860(ra) # 8000138c <thread_create>
+    8000398c:	00078613          	mv	a2,a5
+    80003990:	00000597          	auipc	a1,0x0
+    80003994:	d7458593          	addi	a1,a1,-652 # 80003704 <_ZL8consumerPv>
+    80003998:	f9840513          	addi	a0,s0,-104
+    8000399c:	ffffe097          	auipc	ra,0xffffe
+    800039a0:	9f0080e7          	jalr	-1552(ra) # 8000138c <thread_create>
     for (int i = 0; i < threadNum; i++) {
-    80003ad8:	00000493          	li	s1,0
-    80003adc:	0280006f          	j	80003b04 <_Z22producerConsumer_C_APIv+0x1ec>
+    800039a4:	00000493          	li	s1,0
+    800039a8:	0280006f          	j	800039d0 <_Z22producerConsumer_C_APIv+0x1ec>
         thread_create(threads + i,i > 0 ? producer : producerKeyboard,data + i);
-    80003ae0:	00000597          	auipc	a1,0x0
-    80003ae4:	c1458593          	addi	a1,a1,-1004 # 800036f4 <_ZL16producerKeyboardPv>
-    80003ae8:	00179613          	slli	a2,a5,0x1
-    80003aec:	00f60633          	add	a2,a2,a5
-    80003af0:	00361613          	slli	a2,a2,0x3
-    80003af4:	00c98633          	add	a2,s3,a2
-    80003af8:	ffffe097          	auipc	ra,0xffffe
-    80003afc:	894080e7          	jalr	-1900(ra) # 8000138c <thread_create>
+    800039ac:	00000597          	auipc	a1,0x0
+    800039b0:	c1458593          	addi	a1,a1,-1004 # 800035c0 <_ZL16producerKeyboardPv>
+    800039b4:	00179613          	slli	a2,a5,0x1
+    800039b8:	00f60633          	add	a2,a2,a5
+    800039bc:	00361613          	slli	a2,a2,0x3
+    800039c0:	00c98633          	add	a2,s3,a2
+    800039c4:	ffffe097          	auipc	ra,0xffffe
+    800039c8:	9c8080e7          	jalr	-1592(ra) # 8000138c <thread_create>
     for (int i = 0; i < threadNum; i++) {
-    80003b00:	0014849b          	addiw	s1,s1,1
-    80003b04:	0524d263          	bge	s1,s2,80003b48 <_Z22producerConsumer_C_APIv+0x230>
+    800039cc:	0014849b          	addiw	s1,s1,1
+    800039d0:	0524d263          	bge	s1,s2,80003a14 <_Z22producerConsumer_C_APIv+0x230>
         data[i].id = i;
-    80003b08:	00149793          	slli	a5,s1,0x1
-    80003b0c:	009787b3          	add	a5,a5,s1
-    80003b10:	00379793          	slli	a5,a5,0x3
-    80003b14:	00f987b3          	add	a5,s3,a5
-    80003b18:	0097a023          	sw	s1,0(a5)
+    800039d4:	00149793          	slli	a5,s1,0x1
+    800039d8:	009787b3          	add	a5,a5,s1
+    800039dc:	00379793          	slli	a5,a5,0x3
+    800039e0:	00f987b3          	add	a5,s3,a5
+    800039e4:	0097a023          	sw	s1,0(a5)
         data[i].buffer = buffer;
-    80003b1c:	0147b423          	sd	s4,8(a5)
+    800039e8:	0147b423          	sd	s4,8(a5)
         data[i].wait = waitForAll;
-    80003b20:	00008717          	auipc	a4,0x8
-    80003b24:	03073703          	ld	a4,48(a4) # 8000bb50 <_ZL10waitForAll>
-    80003b28:	00e7b823          	sd	a4,16(a5)
+    800039ec:	00008717          	auipc	a4,0x8
+    800039f0:	20473703          	ld	a4,516(a4) # 8000bbf0 <_ZL10waitForAll>
+    800039f4:	00e7b823          	sd	a4,16(a5)
         thread_create(threads + i,i > 0 ? producer : producerKeyboard,data + i);
-    80003b2c:	00048793          	mv	a5,s1
-    80003b30:	00349513          	slli	a0,s1,0x3
-    80003b34:	00aa8533          	add	a0,s5,a0
-    80003b38:	fa9054e3          	blez	s1,80003ae0 <_Z22producerConsumer_C_APIv+0x1c8>
-    80003b3c:	00000597          	auipc	a1,0x0
-    80003b40:	c6858593          	addi	a1,a1,-920 # 800037a4 <_ZL8producerPv>
-    80003b44:	fa5ff06f          	j	80003ae8 <_Z22producerConsumer_C_APIv+0x1d0>
+    800039f8:	00048793          	mv	a5,s1
+    800039fc:	00349513          	slli	a0,s1,0x3
+    80003a00:	00aa8533          	add	a0,s5,a0
+    80003a04:	fa9054e3          	blez	s1,800039ac <_Z22producerConsumer_C_APIv+0x1c8>
+    80003a08:	00000597          	auipc	a1,0x0
+    80003a0c:	c6858593          	addi	a1,a1,-920 # 80003670 <_ZL8producerPv>
+    80003a10:	fa5ff06f          	j	800039b4 <_Z22producerConsumer_C_APIv+0x1d0>
     thread_dispatch();
-    80003b48:	ffffe097          	auipc	ra,0xffffe
-    80003b4c:	90c080e7          	jalr	-1780(ra) # 80001454 <thread_dispatch>
+    80003a14:	ffffe097          	auipc	ra,0xffffe
+    80003a18:	a40080e7          	jalr	-1472(ra) # 80001454 <thread_dispatch>
     for (int i = 0; i <= threadNum; i++) {
-    80003b50:	00000493          	li	s1,0
-    80003b54:	00994e63          	blt	s2,s1,80003b70 <_Z22producerConsumer_C_APIv+0x258>
+    80003a1c:	00000493          	li	s1,0
+    80003a20:	00994e63          	blt	s2,s1,80003a3c <_Z22producerConsumer_C_APIv+0x258>
         sem_wait(waitForAll);
-    80003b58:	00008517          	auipc	a0,0x8
-    80003b5c:	ff853503          	ld	a0,-8(a0) # 8000bb50 <_ZL10waitForAll>
-    80003b60:	ffffe097          	auipc	ra,0xffffe
-    80003b64:	9b4080e7          	jalr	-1612(ra) # 80001514 <sem_wait>
+    80003a24:	00008517          	auipc	a0,0x8
+    80003a28:	1cc53503          	ld	a0,460(a0) # 8000bbf0 <_ZL10waitForAll>
+    80003a2c:	ffffe097          	auipc	ra,0xffffe
+    80003a30:	ae8080e7          	jalr	-1304(ra) # 80001514 <sem_wait>
     for (int i = 0; i <= threadNum; i++) {
-    80003b68:	0014849b          	addiw	s1,s1,1
-    80003b6c:	fe9ff06f          	j	80003b54 <_Z22producerConsumer_C_APIv+0x23c>
+    80003a34:	0014849b          	addiw	s1,s1,1
+    80003a38:	fe9ff06f          	j	80003a20 <_Z22producerConsumer_C_APIv+0x23c>
     sem_close(waitForAll);
-    80003b70:	00008517          	auipc	a0,0x8
-    80003b74:	fe053503          	ld	a0,-32(a0) # 8000bb50 <_ZL10waitForAll>
-    80003b78:	ffffe097          	auipc	ra,0xffffe
-    80003b7c:	95c080e7          	jalr	-1700(ra) # 800014d4 <sem_close>
+    80003a3c:	00008517          	auipc	a0,0x8
+    80003a40:	1b453503          	ld	a0,436(a0) # 8000bbf0 <_ZL10waitForAll>
+    80003a44:	ffffe097          	auipc	ra,0xffffe
+    80003a48:	a90080e7          	jalr	-1392(ra) # 800014d4 <sem_close>
     delete buffer;
-    80003b80:	000a0e63          	beqz	s4,80003b9c <_Z22producerConsumer_C_APIv+0x284>
-    80003b84:	000a0513          	mv	a0,s4
-    80003b88:	00003097          	auipc	ra,0x3
-    80003b8c:	154080e7          	jalr	340(ra) # 80006cdc <_ZN6BufferD1Ev>
-    80003b90:	000a0513          	mv	a0,s4
-    80003b94:	ffffe097          	auipc	ra,0xffffe
-    80003b98:	410080e7          	jalr	1040(ra) # 80001fa4 <_ZdlPv>
-    80003b9c:	000b0113          	mv	sp,s6
+    80003a4c:	000a0e63          	beqz	s4,80003a68 <_Z22producerConsumer_C_APIv+0x284>
+    80003a50:	000a0513          	mv	a0,s4
+    80003a54:	00003097          	auipc	ra,0x3
+    80003a58:	154080e7          	jalr	340(ra) # 80006ba8 <_ZN6BufferD1Ev>
+    80003a5c:	000a0513          	mv	a0,s4
+    80003a60:	ffffe097          	auipc	ra,0xffffe
+    80003a64:	140080e7          	jalr	320(ra) # 80001ba0 <_ZdlPv>
+    80003a68:	000b0113          	mv	sp,s6
 
 }
-    80003ba0:	f9040113          	addi	sp,s0,-112
-    80003ba4:	06813083          	ld	ra,104(sp)
-    80003ba8:	06013403          	ld	s0,96(sp)
-    80003bac:	05813483          	ld	s1,88(sp)
-    80003bb0:	05013903          	ld	s2,80(sp)
-    80003bb4:	04813983          	ld	s3,72(sp)
-    80003bb8:	04013a03          	ld	s4,64(sp)
-    80003bbc:	03813a83          	ld	s5,56(sp)
-    80003bc0:	03013b03          	ld	s6,48(sp)
-    80003bc4:	07010113          	addi	sp,sp,112
-    80003bc8:	00008067          	ret
-    80003bcc:	00050493          	mv	s1,a0
+    80003a6c:	f9040113          	addi	sp,s0,-112
+    80003a70:	06813083          	ld	ra,104(sp)
+    80003a74:	06013403          	ld	s0,96(sp)
+    80003a78:	05813483          	ld	s1,88(sp)
+    80003a7c:	05013903          	ld	s2,80(sp)
+    80003a80:	04813983          	ld	s3,72(sp)
+    80003a84:	04013a03          	ld	s4,64(sp)
+    80003a88:	03813a83          	ld	s5,56(sp)
+    80003a8c:	03013b03          	ld	s6,48(sp)
+    80003a90:	07010113          	addi	sp,sp,112
+    80003a94:	00008067          	ret
+    80003a98:	00050493          	mv	s1,a0
     Buffer *buffer = new Buffer(n);
-    80003bd0:	000a0513          	mv	a0,s4
-    80003bd4:	ffffe097          	auipc	ra,0xffffe
-    80003bd8:	3d0080e7          	jalr	976(ra) # 80001fa4 <_ZdlPv>
-    80003bdc:	00048513          	mv	a0,s1
-    80003be0:	00009097          	auipc	ra,0x9
-    80003be4:	088080e7          	jalr	136(ra) # 8000cc68 <_Unwind_Resume>
+    80003a9c:	000a0513          	mv	a0,s4
+    80003aa0:	ffffe097          	auipc	ra,0xffffe
+    80003aa4:	100080e7          	jalr	256(ra) # 80001ba0 <_ZdlPv>
+    80003aa8:	00048513          	mv	a0,s1
+    80003aac:	00009097          	auipc	ra,0x9
+    80003ab0:	25c080e7          	jalr	604(ra) # 8000cd08 <_Unwind_Resume>
 
-0000000080003be8 <_ZL9fibonaccim>:
+0000000080003ab4 <_ZL9fibonaccim>:
 static volatile bool finishedA = false;
 static volatile bool finishedB = false;
 static volatile bool finishedC = false;
 static volatile bool finishedD = false;
 
 static uint64 fibonacci(uint64 n) {
-    80003be8:	fe010113          	addi	sp,sp,-32
-    80003bec:	00113c23          	sd	ra,24(sp)
-    80003bf0:	00813823          	sd	s0,16(sp)
-    80003bf4:	00913423          	sd	s1,8(sp)
-    80003bf8:	01213023          	sd	s2,0(sp)
-    80003bfc:	02010413          	addi	s0,sp,32
-    80003c00:	00050493          	mv	s1,a0
+    80003ab4:	fe010113          	addi	sp,sp,-32
+    80003ab8:	00113c23          	sd	ra,24(sp)
+    80003abc:	00813823          	sd	s0,16(sp)
+    80003ac0:	00913423          	sd	s1,8(sp)
+    80003ac4:	01213023          	sd	s2,0(sp)
+    80003ac8:	02010413          	addi	s0,sp,32
+    80003acc:	00050493          	mv	s1,a0
     if (n == 0 || n == 1) { return n; }
-    80003c04:	00100793          	li	a5,1
-    80003c08:	02a7f863          	bgeu	a5,a0,80003c38 <_ZL9fibonaccim+0x50>
+    80003ad0:	00100793          	li	a5,1
+    80003ad4:	02a7f863          	bgeu	a5,a0,80003b04 <_ZL9fibonaccim+0x50>
     if (n % 10 == 0) { thread_dispatch(); }
-    80003c0c:	00a00793          	li	a5,10
-    80003c10:	02f577b3          	remu	a5,a0,a5
-    80003c14:	02078e63          	beqz	a5,80003c50 <_ZL9fibonaccim+0x68>
+    80003ad8:	00a00793          	li	a5,10
+    80003adc:	02f577b3          	remu	a5,a0,a5
+    80003ae0:	02078e63          	beqz	a5,80003b1c <_ZL9fibonaccim+0x68>
     return fibonacci(n - 1) + fibonacci(n - 2);
-    80003c18:	fff48513          	addi	a0,s1,-1
-    80003c1c:	00000097          	auipc	ra,0x0
-    80003c20:	fcc080e7          	jalr	-52(ra) # 80003be8 <_ZL9fibonaccim>
-    80003c24:	00050913          	mv	s2,a0
-    80003c28:	ffe48513          	addi	a0,s1,-2
-    80003c2c:	00000097          	auipc	ra,0x0
-    80003c30:	fbc080e7          	jalr	-68(ra) # 80003be8 <_ZL9fibonaccim>
-    80003c34:	00a90533          	add	a0,s2,a0
+    80003ae4:	fff48513          	addi	a0,s1,-1
+    80003ae8:	00000097          	auipc	ra,0x0
+    80003aec:	fcc080e7          	jalr	-52(ra) # 80003ab4 <_ZL9fibonaccim>
+    80003af0:	00050913          	mv	s2,a0
+    80003af4:	ffe48513          	addi	a0,s1,-2
+    80003af8:	00000097          	auipc	ra,0x0
+    80003afc:	fbc080e7          	jalr	-68(ra) # 80003ab4 <_ZL9fibonaccim>
+    80003b00:	00a90533          	add	a0,s2,a0
 }
-    80003c38:	01813083          	ld	ra,24(sp)
-    80003c3c:	01013403          	ld	s0,16(sp)
-    80003c40:	00813483          	ld	s1,8(sp)
-    80003c44:	00013903          	ld	s2,0(sp)
-    80003c48:	02010113          	addi	sp,sp,32
-    80003c4c:	00008067          	ret
+    80003b04:	01813083          	ld	ra,24(sp)
+    80003b08:	01013403          	ld	s0,16(sp)
+    80003b0c:	00813483          	ld	s1,8(sp)
+    80003b10:	00013903          	ld	s2,0(sp)
+    80003b14:	02010113          	addi	sp,sp,32
+    80003b18:	00008067          	ret
     if (n % 10 == 0) { thread_dispatch(); }
-    80003c50:	ffffe097          	auipc	ra,0xffffe
-    80003c54:	804080e7          	jalr	-2044(ra) # 80001454 <thread_dispatch>
-    80003c58:	fc1ff06f          	j	80003c18 <_ZL9fibonaccim+0x30>
+    80003b1c:	ffffe097          	auipc	ra,0xffffe
+    80003b20:	938080e7          	jalr	-1736(ra) # 80001454 <thread_dispatch>
+    80003b24:	fc1ff06f          	j	80003ae4 <_ZL9fibonaccim+0x30>
 
-0000000080003c5c <_ZN7WorkerA11workerBodyAEPv>:
+0000000080003b28 <_ZN7WorkerA11workerBodyAEPv>:
     void run() override {
         workerBodyD(nullptr);
     }
 };
 
 void WorkerA::workerBodyA(void *arg) {
-    80003c5c:	fe010113          	addi	sp,sp,-32
-    80003c60:	00113c23          	sd	ra,24(sp)
-    80003c64:	00813823          	sd	s0,16(sp)
-    80003c68:	00913423          	sd	s1,8(sp)
-    80003c6c:	01213023          	sd	s2,0(sp)
-    80003c70:	02010413          	addi	s0,sp,32
+    80003b28:	fe010113          	addi	sp,sp,-32
+    80003b2c:	00113c23          	sd	ra,24(sp)
+    80003b30:	00813823          	sd	s0,16(sp)
+    80003b34:	00913423          	sd	s1,8(sp)
+    80003b38:	01213023          	sd	s2,0(sp)
+    80003b3c:	02010413          	addi	s0,sp,32
     for (uint64 i = 0; i < 10; i++) {
-    80003c74:	00000913          	li	s2,0
-    80003c78:	0380006f          	j	80003cb0 <_ZN7WorkerA11workerBodyAEPv+0x54>
+    80003b40:	00000913          	li	s2,0
+    80003b44:	0380006f          	j	80003b7c <_ZN7WorkerA11workerBodyAEPv+0x54>
         printString("A: i="); printInt(i); printString("\n");
         for (uint64 j = 0; j < 10000; j++) {
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
             thread_dispatch();
-    80003c7c:	ffffd097          	auipc	ra,0xffffd
-    80003c80:	7d8080e7          	jalr	2008(ra) # 80001454 <thread_dispatch>
+    80003b48:	ffffe097          	auipc	ra,0xffffe
+    80003b4c:	90c080e7          	jalr	-1780(ra) # 80001454 <thread_dispatch>
         for (uint64 j = 0; j < 10000; j++) {
-    80003c84:	00148493          	addi	s1,s1,1
-    80003c88:	000027b7          	lui	a5,0x2
-    80003c8c:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80003c90:	0097ee63          	bltu	a5,s1,80003cac <_ZN7WorkerA11workerBodyAEPv+0x50>
+    80003b50:	00148493          	addi	s1,s1,1
+    80003b54:	000027b7          	lui	a5,0x2
+    80003b58:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
+    80003b5c:	0097ee63          	bltu	a5,s1,80003b78 <_ZN7WorkerA11workerBodyAEPv+0x50>
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
-    80003c94:	00000713          	li	a4,0
-    80003c98:	000077b7          	lui	a5,0x7
-    80003c9c:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80003ca0:	fce7eee3          	bltu	a5,a4,80003c7c <_ZN7WorkerA11workerBodyAEPv+0x20>
-    80003ca4:	00170713          	addi	a4,a4,1
-    80003ca8:	ff1ff06f          	j	80003c98 <_ZN7WorkerA11workerBodyAEPv+0x3c>
+    80003b60:	00000713          	li	a4,0
+    80003b64:	000077b7          	lui	a5,0x7
+    80003b68:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
+    80003b6c:	fce7eee3          	bltu	a5,a4,80003b48 <_ZN7WorkerA11workerBodyAEPv+0x20>
+    80003b70:	00170713          	addi	a4,a4,1
+    80003b74:	ff1ff06f          	j	80003b64 <_ZN7WorkerA11workerBodyAEPv+0x3c>
     for (uint64 i = 0; i < 10; i++) {
-    80003cac:	00190913          	addi	s2,s2,1
-    80003cb0:	00900793          	li	a5,9
-    80003cb4:	0527e063          	bltu	a5,s2,80003cf4 <_ZN7WorkerA11workerBodyAEPv+0x98>
+    80003b78:	00190913          	addi	s2,s2,1
+    80003b7c:	00900793          	li	a5,9
+    80003b80:	0527e063          	bltu	a5,s2,80003bc0 <_ZN7WorkerA11workerBodyAEPv+0x98>
         printString("A: i="); printInt(i); printString("\n");
-    80003cb8:	00005517          	auipc	a0,0x5
-    80003cbc:	36850513          	addi	a0,a0,872 # 80009020 <CONSOLE_STATUS+0x10>
-    80003cc0:	00002097          	auipc	ra,0x2
-    80003cc4:	eac080e7          	jalr	-340(ra) # 80005b6c <_Z11printStringPKc>
-    80003cc8:	00000613          	li	a2,0
-    80003ccc:	00a00593          	li	a1,10
-    80003cd0:	0009051b          	sext.w	a0,s2
-    80003cd4:	00002097          	auipc	ra,0x2
-    80003cd8:	048080e7          	jalr	72(ra) # 80005d1c <_Z8printIntiii>
-    80003cdc:	00005517          	auipc	a0,0x5
-    80003ce0:	76c50513          	addi	a0,a0,1900 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003ce4:	00002097          	auipc	ra,0x2
-    80003ce8:	e88080e7          	jalr	-376(ra) # 80005b6c <_Z11printStringPKc>
+    80003b84:	00005517          	auipc	a0,0x5
+    80003b88:	64450513          	addi	a0,a0,1604 # 800091c8 <_ZZ13printInteger1mE6digits+0xf8>
+    80003b8c:	00002097          	auipc	ra,0x2
+    80003b90:	eac080e7          	jalr	-340(ra) # 80005a38 <_Z11printStringPKc>
+    80003b94:	00000613          	li	a2,0
+    80003b98:	00a00593          	li	a1,10
+    80003b9c:	0009051b          	sext.w	a0,s2
+    80003ba0:	00002097          	auipc	ra,0x2
+    80003ba4:	048080e7          	jalr	72(ra) # 80005be8 <_Z8printIntiii>
+    80003ba8:	00006517          	auipc	a0,0x6
+    80003bac:	88050513          	addi	a0,a0,-1920 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003bb0:	00002097          	auipc	ra,0x2
+    80003bb4:	e88080e7          	jalr	-376(ra) # 80005a38 <_Z11printStringPKc>
         for (uint64 j = 0; j < 10000; j++) {
-    80003cec:	00000493          	li	s1,0
-    80003cf0:	f99ff06f          	j	80003c88 <_ZN7WorkerA11workerBodyAEPv+0x2c>
+    80003bb8:	00000493          	li	s1,0
+    80003bbc:	f99ff06f          	j	80003b54 <_ZN7WorkerA11workerBodyAEPv+0x2c>
         }
     }
     printString("A finished!\n");
-    80003cf4:	00005517          	auipc	a0,0x5
-    80003cf8:	53c50513          	addi	a0,a0,1340 # 80009230 <_ZZ13printInteger1mE6digits+0xf8>
-    80003cfc:	00002097          	auipc	ra,0x2
-    80003d00:	e70080e7          	jalr	-400(ra) # 80005b6c <_Z11printStringPKc>
+    80003bc0:	00005517          	auipc	a0,0x5
+    80003bc4:	61050513          	addi	a0,a0,1552 # 800091d0 <_ZZ13printInteger1mE6digits+0x100>
+    80003bc8:	00002097          	auipc	ra,0x2
+    80003bcc:	e70080e7          	jalr	-400(ra) # 80005a38 <_Z11printStringPKc>
     finishedA = true;
-    80003d04:	00100793          	li	a5,1
-    80003d08:	00008717          	auipc	a4,0x8
-    80003d0c:	e4f70823          	sb	a5,-432(a4) # 8000bb58 <_ZL9finishedA>
+    80003bd0:	00100793          	li	a5,1
+    80003bd4:	00008717          	auipc	a4,0x8
+    80003bd8:	02f70223          	sb	a5,36(a4) # 8000bbf8 <_ZL9finishedA>
 }
-    80003d10:	01813083          	ld	ra,24(sp)
-    80003d14:	01013403          	ld	s0,16(sp)
-    80003d18:	00813483          	ld	s1,8(sp)
-    80003d1c:	00013903          	ld	s2,0(sp)
-    80003d20:	02010113          	addi	sp,sp,32
-    80003d24:	00008067          	ret
+    80003bdc:	01813083          	ld	ra,24(sp)
+    80003be0:	01013403          	ld	s0,16(sp)
+    80003be4:	00813483          	ld	s1,8(sp)
+    80003be8:	00013903          	ld	s2,0(sp)
+    80003bec:	02010113          	addi	sp,sp,32
+    80003bf0:	00008067          	ret
 
-0000000080003d28 <_ZN7WorkerB11workerBodyBEPv>:
+0000000080003bf4 <_ZN7WorkerB11workerBodyBEPv>:
 
 void WorkerB::workerBodyB(void *arg) {
-    80003d28:	fe010113          	addi	sp,sp,-32
-    80003d2c:	00113c23          	sd	ra,24(sp)
-    80003d30:	00813823          	sd	s0,16(sp)
-    80003d34:	00913423          	sd	s1,8(sp)
-    80003d38:	01213023          	sd	s2,0(sp)
-    80003d3c:	02010413          	addi	s0,sp,32
+    80003bf4:	fe010113          	addi	sp,sp,-32
+    80003bf8:	00113c23          	sd	ra,24(sp)
+    80003bfc:	00813823          	sd	s0,16(sp)
+    80003c00:	00913423          	sd	s1,8(sp)
+    80003c04:	01213023          	sd	s2,0(sp)
+    80003c08:	02010413          	addi	s0,sp,32
     for (uint64 i = 0; i < 16; i++) {
-    80003d40:	00000913          	li	s2,0
-    80003d44:	0380006f          	j	80003d7c <_ZN7WorkerB11workerBodyBEPv+0x54>
+    80003c0c:	00000913          	li	s2,0
+    80003c10:	0380006f          	j	80003c48 <_ZN7WorkerB11workerBodyBEPv+0x54>
         printString("B: i="); printInt(i); printString("\n");
         for (uint64 j = 0; j < 10000; j++) {
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
             thread_dispatch();
-    80003d48:	ffffd097          	auipc	ra,0xffffd
-    80003d4c:	70c080e7          	jalr	1804(ra) # 80001454 <thread_dispatch>
+    80003c14:	ffffe097          	auipc	ra,0xffffe
+    80003c18:	840080e7          	jalr	-1984(ra) # 80001454 <thread_dispatch>
         for (uint64 j = 0; j < 10000; j++) {
-    80003d50:	00148493          	addi	s1,s1,1
-    80003d54:	000027b7          	lui	a5,0x2
-    80003d58:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80003d5c:	0097ee63          	bltu	a5,s1,80003d78 <_ZN7WorkerB11workerBodyBEPv+0x50>
+    80003c1c:	00148493          	addi	s1,s1,1
+    80003c20:	000027b7          	lui	a5,0x2
+    80003c24:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
+    80003c28:	0097ee63          	bltu	a5,s1,80003c44 <_ZN7WorkerB11workerBodyBEPv+0x50>
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
-    80003d60:	00000713          	li	a4,0
-    80003d64:	000077b7          	lui	a5,0x7
-    80003d68:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80003d6c:	fce7eee3          	bltu	a5,a4,80003d48 <_ZN7WorkerB11workerBodyBEPv+0x20>
-    80003d70:	00170713          	addi	a4,a4,1
-    80003d74:	ff1ff06f          	j	80003d64 <_ZN7WorkerB11workerBodyBEPv+0x3c>
+    80003c2c:	00000713          	li	a4,0
+    80003c30:	000077b7          	lui	a5,0x7
+    80003c34:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
+    80003c38:	fce7eee3          	bltu	a5,a4,80003c14 <_ZN7WorkerB11workerBodyBEPv+0x20>
+    80003c3c:	00170713          	addi	a4,a4,1
+    80003c40:	ff1ff06f          	j	80003c30 <_ZN7WorkerB11workerBodyBEPv+0x3c>
     for (uint64 i = 0; i < 16; i++) {
-    80003d78:	00190913          	addi	s2,s2,1
-    80003d7c:	00f00793          	li	a5,15
-    80003d80:	0527e063          	bltu	a5,s2,80003dc0 <_ZN7WorkerB11workerBodyBEPv+0x98>
+    80003c44:	00190913          	addi	s2,s2,1
+    80003c48:	00f00793          	li	a5,15
+    80003c4c:	0527e063          	bltu	a5,s2,80003c8c <_ZN7WorkerB11workerBodyBEPv+0x98>
         printString("B: i="); printInt(i); printString("\n");
-    80003d84:	00005517          	auipc	a0,0x5
-    80003d88:	2a450513          	addi	a0,a0,676 # 80009028 <CONSOLE_STATUS+0x18>
-    80003d8c:	00002097          	auipc	ra,0x2
-    80003d90:	de0080e7          	jalr	-544(ra) # 80005b6c <_Z11printStringPKc>
-    80003d94:	00000613          	li	a2,0
-    80003d98:	00a00593          	li	a1,10
-    80003d9c:	0009051b          	sext.w	a0,s2
-    80003da0:	00002097          	auipc	ra,0x2
-    80003da4:	f7c080e7          	jalr	-132(ra) # 80005d1c <_Z8printIntiii>
-    80003da8:	00005517          	auipc	a0,0x5
-    80003dac:	6a050513          	addi	a0,a0,1696 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003db0:	00002097          	auipc	ra,0x2
-    80003db4:	dbc080e7          	jalr	-580(ra) # 80005b6c <_Z11printStringPKc>
+    80003c50:	00005517          	auipc	a0,0x5
+    80003c54:	59050513          	addi	a0,a0,1424 # 800091e0 <_ZZ13printInteger1mE6digits+0x110>
+    80003c58:	00002097          	auipc	ra,0x2
+    80003c5c:	de0080e7          	jalr	-544(ra) # 80005a38 <_Z11printStringPKc>
+    80003c60:	00000613          	li	a2,0
+    80003c64:	00a00593          	li	a1,10
+    80003c68:	0009051b          	sext.w	a0,s2
+    80003c6c:	00002097          	auipc	ra,0x2
+    80003c70:	f7c080e7          	jalr	-132(ra) # 80005be8 <_Z8printIntiii>
+    80003c74:	00005517          	auipc	a0,0x5
+    80003c78:	7b450513          	addi	a0,a0,1972 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003c7c:	00002097          	auipc	ra,0x2
+    80003c80:	dbc080e7          	jalr	-580(ra) # 80005a38 <_Z11printStringPKc>
         for (uint64 j = 0; j < 10000; j++) {
-    80003db8:	00000493          	li	s1,0
-    80003dbc:	f99ff06f          	j	80003d54 <_ZN7WorkerB11workerBodyBEPv+0x2c>
+    80003c84:	00000493          	li	s1,0
+    80003c88:	f99ff06f          	j	80003c20 <_ZN7WorkerB11workerBodyBEPv+0x2c>
         }
     }
     printString("B finished!\n");
-    80003dc0:	00005517          	auipc	a0,0x5
-    80003dc4:	48050513          	addi	a0,a0,1152 # 80009240 <_ZZ13printInteger1mE6digits+0x108>
-    80003dc8:	00002097          	auipc	ra,0x2
-    80003dcc:	da4080e7          	jalr	-604(ra) # 80005b6c <_Z11printStringPKc>
+    80003c8c:	00005517          	auipc	a0,0x5
+    80003c90:	55c50513          	addi	a0,a0,1372 # 800091e8 <_ZZ13printInteger1mE6digits+0x118>
+    80003c94:	00002097          	auipc	ra,0x2
+    80003c98:	da4080e7          	jalr	-604(ra) # 80005a38 <_Z11printStringPKc>
     finishedB = true;
-    80003dd0:	00100793          	li	a5,1
-    80003dd4:	00008717          	auipc	a4,0x8
-    80003dd8:	d8f702a3          	sb	a5,-635(a4) # 8000bb59 <_ZL9finishedB>
+    80003c9c:	00100793          	li	a5,1
+    80003ca0:	00008717          	auipc	a4,0x8
+    80003ca4:	f4f70ca3          	sb	a5,-167(a4) # 8000bbf9 <_ZL9finishedB>
     thread_dispatch();
-    80003ddc:	ffffd097          	auipc	ra,0xffffd
-    80003de0:	678080e7          	jalr	1656(ra) # 80001454 <thread_dispatch>
+    80003ca8:	ffffd097          	auipc	ra,0xffffd
+    80003cac:	7ac080e7          	jalr	1964(ra) # 80001454 <thread_dispatch>
 }
-    80003de4:	01813083          	ld	ra,24(sp)
-    80003de8:	01013403          	ld	s0,16(sp)
-    80003dec:	00813483          	ld	s1,8(sp)
-    80003df0:	00013903          	ld	s2,0(sp)
-    80003df4:	02010113          	addi	sp,sp,32
-    80003df8:	00008067          	ret
+    80003cb0:	01813083          	ld	ra,24(sp)
+    80003cb4:	01013403          	ld	s0,16(sp)
+    80003cb8:	00813483          	ld	s1,8(sp)
+    80003cbc:	00013903          	ld	s2,0(sp)
+    80003cc0:	02010113          	addi	sp,sp,32
+    80003cc4:	00008067          	ret
 
-0000000080003dfc <_ZN7WorkerC11workerBodyCEPv>:
+0000000080003cc8 <_ZN7WorkerC11workerBodyCEPv>:
 
 void WorkerC::workerBodyC(void *arg) {
-    80003dfc:	fe010113          	addi	sp,sp,-32
-    80003e00:	00113c23          	sd	ra,24(sp)
-    80003e04:	00813823          	sd	s0,16(sp)
-    80003e08:	00913423          	sd	s1,8(sp)
-    80003e0c:	01213023          	sd	s2,0(sp)
-    80003e10:	02010413          	addi	s0,sp,32
+    80003cc8:	fe010113          	addi	sp,sp,-32
+    80003ccc:	00113c23          	sd	ra,24(sp)
+    80003cd0:	00813823          	sd	s0,16(sp)
+    80003cd4:	00913423          	sd	s1,8(sp)
+    80003cd8:	01213023          	sd	s2,0(sp)
+    80003cdc:	02010413          	addi	s0,sp,32
     uint8 i = 0;
-    80003e14:	00000493          	li	s1,0
-    80003e18:	0400006f          	j	80003e58 <_ZN7WorkerC11workerBodyCEPv+0x5c>
+    80003ce0:	00000493          	li	s1,0
+    80003ce4:	0400006f          	j	80003d24 <_ZN7WorkerC11workerBodyCEPv+0x5c>
     for (; i < 3; i++) {
         printString("C: i="); printInt(i); printString("\n");
-    80003e1c:	00005517          	auipc	a0,0x5
-    80003e20:	21450513          	addi	a0,a0,532 # 80009030 <CONSOLE_STATUS+0x20>
-    80003e24:	00002097          	auipc	ra,0x2
-    80003e28:	d48080e7          	jalr	-696(ra) # 80005b6c <_Z11printStringPKc>
-    80003e2c:	00000613          	li	a2,0
-    80003e30:	00a00593          	li	a1,10
-    80003e34:	00048513          	mv	a0,s1
-    80003e38:	00002097          	auipc	ra,0x2
-    80003e3c:	ee4080e7          	jalr	-284(ra) # 80005d1c <_Z8printIntiii>
-    80003e40:	00005517          	auipc	a0,0x5
-    80003e44:	60850513          	addi	a0,a0,1544 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003e48:	00002097          	auipc	ra,0x2
-    80003e4c:	d24080e7          	jalr	-732(ra) # 80005b6c <_Z11printStringPKc>
+    80003ce8:	00005517          	auipc	a0,0x5
+    80003cec:	51050513          	addi	a0,a0,1296 # 800091f8 <_ZZ13printInteger1mE6digits+0x128>
+    80003cf0:	00002097          	auipc	ra,0x2
+    80003cf4:	d48080e7          	jalr	-696(ra) # 80005a38 <_Z11printStringPKc>
+    80003cf8:	00000613          	li	a2,0
+    80003cfc:	00a00593          	li	a1,10
+    80003d00:	00048513          	mv	a0,s1
+    80003d04:	00002097          	auipc	ra,0x2
+    80003d08:	ee4080e7          	jalr	-284(ra) # 80005be8 <_Z8printIntiii>
+    80003d0c:	00005517          	auipc	a0,0x5
+    80003d10:	71c50513          	addi	a0,a0,1820 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003d14:	00002097          	auipc	ra,0x2
+    80003d18:	d24080e7          	jalr	-732(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 3; i++) {
-    80003e50:	0014849b          	addiw	s1,s1,1
-    80003e54:	0ff4f493          	andi	s1,s1,255
-    80003e58:	00200793          	li	a5,2
-    80003e5c:	fc97f0e3          	bgeu	a5,s1,80003e1c <_ZN7WorkerC11workerBodyCEPv+0x20>
+    80003d1c:	0014849b          	addiw	s1,s1,1
+    80003d20:	0ff4f493          	andi	s1,s1,255
+    80003d24:	00200793          	li	a5,2
+    80003d28:	fc97f0e3          	bgeu	a5,s1,80003ce8 <_ZN7WorkerC11workerBodyCEPv+0x20>
     }
 
     printString("C: dispatch\n");
-    80003e60:	00005517          	auipc	a0,0x5
-    80003e64:	3f050513          	addi	a0,a0,1008 # 80009250 <_ZZ13printInteger1mE6digits+0x118>
-    80003e68:	00002097          	auipc	ra,0x2
-    80003e6c:	d04080e7          	jalr	-764(ra) # 80005b6c <_Z11printStringPKc>
+    80003d2c:	00005517          	auipc	a0,0x5
+    80003d30:	4d450513          	addi	a0,a0,1236 # 80009200 <_ZZ13printInteger1mE6digits+0x130>
+    80003d34:	00002097          	auipc	ra,0x2
+    80003d38:	d04080e7          	jalr	-764(ra) # 80005a38 <_Z11printStringPKc>
     __asm__ ("li t1, 7");
-    80003e70:	00700313          	li	t1,7
+    80003d3c:	00700313          	li	t1,7
     thread_dispatch();
-    80003e74:	ffffd097          	auipc	ra,0xffffd
-    80003e78:	5e0080e7          	jalr	1504(ra) # 80001454 <thread_dispatch>
+    80003d40:	ffffd097          	auipc	ra,0xffffd
+    80003d44:	714080e7          	jalr	1812(ra) # 80001454 <thread_dispatch>
 
     uint64 t1 = 0;
     __asm__ ("mv %[t1], t1" : [t1] "=r"(t1));
-    80003e7c:	00030913          	mv	s2,t1
+    80003d48:	00030913          	mv	s2,t1
 
     printString("C: t1="); printInt(t1); printString("\n");
-    80003e80:	00005517          	auipc	a0,0x5
-    80003e84:	1c850513          	addi	a0,a0,456 # 80009048 <CONSOLE_STATUS+0x38>
-    80003e88:	00002097          	auipc	ra,0x2
-    80003e8c:	ce4080e7          	jalr	-796(ra) # 80005b6c <_Z11printStringPKc>
-    80003e90:	00000613          	li	a2,0
-    80003e94:	00a00593          	li	a1,10
-    80003e98:	0009051b          	sext.w	a0,s2
-    80003e9c:	00002097          	auipc	ra,0x2
-    80003ea0:	e80080e7          	jalr	-384(ra) # 80005d1c <_Z8printIntiii>
-    80003ea4:	00005517          	auipc	a0,0x5
-    80003ea8:	5a450513          	addi	a0,a0,1444 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003eac:	00002097          	auipc	ra,0x2
-    80003eb0:	cc0080e7          	jalr	-832(ra) # 80005b6c <_Z11printStringPKc>
+    80003d4c:	00005517          	auipc	a0,0x5
+    80003d50:	4c450513          	addi	a0,a0,1220 # 80009210 <_ZZ13printInteger1mE6digits+0x140>
+    80003d54:	00002097          	auipc	ra,0x2
+    80003d58:	ce4080e7          	jalr	-796(ra) # 80005a38 <_Z11printStringPKc>
+    80003d5c:	00000613          	li	a2,0
+    80003d60:	00a00593          	li	a1,10
+    80003d64:	0009051b          	sext.w	a0,s2
+    80003d68:	00002097          	auipc	ra,0x2
+    80003d6c:	e80080e7          	jalr	-384(ra) # 80005be8 <_Z8printIntiii>
+    80003d70:	00005517          	auipc	a0,0x5
+    80003d74:	6b850513          	addi	a0,a0,1720 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003d78:	00002097          	auipc	ra,0x2
+    80003d7c:	cc0080e7          	jalr	-832(ra) # 80005a38 <_Z11printStringPKc>
 
     uint64 result = fibonacci(12);
-    80003eb4:	00c00513          	li	a0,12
-    80003eb8:	00000097          	auipc	ra,0x0
-    80003ebc:	d30080e7          	jalr	-720(ra) # 80003be8 <_ZL9fibonaccim>
-    80003ec0:	00050913          	mv	s2,a0
+    80003d80:	00c00513          	li	a0,12
+    80003d84:	00000097          	auipc	ra,0x0
+    80003d88:	d30080e7          	jalr	-720(ra) # 80003ab4 <_ZL9fibonaccim>
+    80003d8c:	00050913          	mv	s2,a0
     printString("C: fibonaci="); printInt(result); printString("\n");
-    80003ec4:	00005517          	auipc	a0,0x5
-    80003ec8:	18c50513          	addi	a0,a0,396 # 80009050 <CONSOLE_STATUS+0x40>
-    80003ecc:	00002097          	auipc	ra,0x2
-    80003ed0:	ca0080e7          	jalr	-864(ra) # 80005b6c <_Z11printStringPKc>
-    80003ed4:	00000613          	li	a2,0
-    80003ed8:	00a00593          	li	a1,10
-    80003edc:	0009051b          	sext.w	a0,s2
-    80003ee0:	00002097          	auipc	ra,0x2
-    80003ee4:	e3c080e7          	jalr	-452(ra) # 80005d1c <_Z8printIntiii>
-    80003ee8:	00005517          	auipc	a0,0x5
-    80003eec:	56050513          	addi	a0,a0,1376 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003ef0:	00002097          	auipc	ra,0x2
-    80003ef4:	c7c080e7          	jalr	-900(ra) # 80005b6c <_Z11printStringPKc>
-    80003ef8:	0400006f          	j	80003f38 <_ZN7WorkerC11workerBodyCEPv+0x13c>
+    80003d90:	00005517          	auipc	a0,0x5
+    80003d94:	48850513          	addi	a0,a0,1160 # 80009218 <_ZZ13printInteger1mE6digits+0x148>
+    80003d98:	00002097          	auipc	ra,0x2
+    80003d9c:	ca0080e7          	jalr	-864(ra) # 80005a38 <_Z11printStringPKc>
+    80003da0:	00000613          	li	a2,0
+    80003da4:	00a00593          	li	a1,10
+    80003da8:	0009051b          	sext.w	a0,s2
+    80003dac:	00002097          	auipc	ra,0x2
+    80003db0:	e3c080e7          	jalr	-452(ra) # 80005be8 <_Z8printIntiii>
+    80003db4:	00005517          	auipc	a0,0x5
+    80003db8:	67450513          	addi	a0,a0,1652 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003dbc:	00002097          	auipc	ra,0x2
+    80003dc0:	c7c080e7          	jalr	-900(ra) # 80005a38 <_Z11printStringPKc>
+    80003dc4:	0400006f          	j	80003e04 <_ZN7WorkerC11workerBodyCEPv+0x13c>
 
     for (; i < 6; i++) {
         printString("C: i="); printInt(i); printString("\n");
-    80003efc:	00005517          	auipc	a0,0x5
-    80003f00:	13450513          	addi	a0,a0,308 # 80009030 <CONSOLE_STATUS+0x20>
-    80003f04:	00002097          	auipc	ra,0x2
-    80003f08:	c68080e7          	jalr	-920(ra) # 80005b6c <_Z11printStringPKc>
-    80003f0c:	00000613          	li	a2,0
-    80003f10:	00a00593          	li	a1,10
-    80003f14:	00048513          	mv	a0,s1
-    80003f18:	00002097          	auipc	ra,0x2
-    80003f1c:	e04080e7          	jalr	-508(ra) # 80005d1c <_Z8printIntiii>
-    80003f20:	00005517          	auipc	a0,0x5
-    80003f24:	52850513          	addi	a0,a0,1320 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003f28:	00002097          	auipc	ra,0x2
-    80003f2c:	c44080e7          	jalr	-956(ra) # 80005b6c <_Z11printStringPKc>
+    80003dc8:	00005517          	auipc	a0,0x5
+    80003dcc:	43050513          	addi	a0,a0,1072 # 800091f8 <_ZZ13printInteger1mE6digits+0x128>
+    80003dd0:	00002097          	auipc	ra,0x2
+    80003dd4:	c68080e7          	jalr	-920(ra) # 80005a38 <_Z11printStringPKc>
+    80003dd8:	00000613          	li	a2,0
+    80003ddc:	00a00593          	li	a1,10
+    80003de0:	00048513          	mv	a0,s1
+    80003de4:	00002097          	auipc	ra,0x2
+    80003de8:	e04080e7          	jalr	-508(ra) # 80005be8 <_Z8printIntiii>
+    80003dec:	00005517          	auipc	a0,0x5
+    80003df0:	63c50513          	addi	a0,a0,1596 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003df4:	00002097          	auipc	ra,0x2
+    80003df8:	c44080e7          	jalr	-956(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 6; i++) {
-    80003f30:	0014849b          	addiw	s1,s1,1
-    80003f34:	0ff4f493          	andi	s1,s1,255
-    80003f38:	00500793          	li	a5,5
-    80003f3c:	fc97f0e3          	bgeu	a5,s1,80003efc <_ZN7WorkerC11workerBodyCEPv+0x100>
+    80003dfc:	0014849b          	addiw	s1,s1,1
+    80003e00:	0ff4f493          	andi	s1,s1,255
+    80003e04:	00500793          	li	a5,5
+    80003e08:	fc97f0e3          	bgeu	a5,s1,80003dc8 <_ZN7WorkerC11workerBodyCEPv+0x100>
     }
 
     printString("C finished!\n");
-    80003f40:	00005517          	auipc	a0,0x5
-    80003f44:	32050513          	addi	a0,a0,800 # 80009260 <_ZZ13printInteger1mE6digits+0x128>
-    80003f48:	00002097          	auipc	ra,0x2
-    80003f4c:	c24080e7          	jalr	-988(ra) # 80005b6c <_Z11printStringPKc>
+    80003e0c:	00005517          	auipc	a0,0x5
+    80003e10:	41c50513          	addi	a0,a0,1052 # 80009228 <_ZZ13printInteger1mE6digits+0x158>
+    80003e14:	00002097          	auipc	ra,0x2
+    80003e18:	c24080e7          	jalr	-988(ra) # 80005a38 <_Z11printStringPKc>
     finishedC = true;
-    80003f50:	00100793          	li	a5,1
-    80003f54:	00008717          	auipc	a4,0x8
-    80003f58:	c0f70323          	sb	a5,-1018(a4) # 8000bb5a <_ZL9finishedC>
+    80003e1c:	00100793          	li	a5,1
+    80003e20:	00008717          	auipc	a4,0x8
+    80003e24:	dcf70d23          	sb	a5,-550(a4) # 8000bbfa <_ZL9finishedC>
     thread_dispatch();
-    80003f5c:	ffffd097          	auipc	ra,0xffffd
-    80003f60:	4f8080e7          	jalr	1272(ra) # 80001454 <thread_dispatch>
+    80003e28:	ffffd097          	auipc	ra,0xffffd
+    80003e2c:	62c080e7          	jalr	1580(ra) # 80001454 <thread_dispatch>
 }
-    80003f64:	01813083          	ld	ra,24(sp)
-    80003f68:	01013403          	ld	s0,16(sp)
-    80003f6c:	00813483          	ld	s1,8(sp)
-    80003f70:	00013903          	ld	s2,0(sp)
-    80003f74:	02010113          	addi	sp,sp,32
-    80003f78:	00008067          	ret
+    80003e30:	01813083          	ld	ra,24(sp)
+    80003e34:	01013403          	ld	s0,16(sp)
+    80003e38:	00813483          	ld	s1,8(sp)
+    80003e3c:	00013903          	ld	s2,0(sp)
+    80003e40:	02010113          	addi	sp,sp,32
+    80003e44:	00008067          	ret
 
-0000000080003f7c <_ZN7WorkerD11workerBodyDEPv>:
+0000000080003e48 <_ZN7WorkerD11workerBodyDEPv>:
 
 void WorkerD::workerBodyD(void* arg) {
-    80003f7c:	fe010113          	addi	sp,sp,-32
-    80003f80:	00113c23          	sd	ra,24(sp)
-    80003f84:	00813823          	sd	s0,16(sp)
-    80003f88:	00913423          	sd	s1,8(sp)
-    80003f8c:	01213023          	sd	s2,0(sp)
-    80003f90:	02010413          	addi	s0,sp,32
+    80003e48:	fe010113          	addi	sp,sp,-32
+    80003e4c:	00113c23          	sd	ra,24(sp)
+    80003e50:	00813823          	sd	s0,16(sp)
+    80003e54:	00913423          	sd	s1,8(sp)
+    80003e58:	01213023          	sd	s2,0(sp)
+    80003e5c:	02010413          	addi	s0,sp,32
     uint8 i = 10;
-    80003f94:	00a00493          	li	s1,10
-    80003f98:	0400006f          	j	80003fd8 <_ZN7WorkerD11workerBodyDEPv+0x5c>
+    80003e60:	00a00493          	li	s1,10
+    80003e64:	0400006f          	j	80003ea4 <_ZN7WorkerD11workerBodyDEPv+0x5c>
     for (; i < 13; i++) {
         printString("D: i="); printInt(i); printString("\n");
-    80003f9c:	00005517          	auipc	a0,0x5
-    80003fa0:	0c450513          	addi	a0,a0,196 # 80009060 <CONSOLE_STATUS+0x50>
-    80003fa4:	00002097          	auipc	ra,0x2
-    80003fa8:	bc8080e7          	jalr	-1080(ra) # 80005b6c <_Z11printStringPKc>
-    80003fac:	00000613          	li	a2,0
-    80003fb0:	00a00593          	li	a1,10
-    80003fb4:	00048513          	mv	a0,s1
-    80003fb8:	00002097          	auipc	ra,0x2
-    80003fbc:	d64080e7          	jalr	-668(ra) # 80005d1c <_Z8printIntiii>
-    80003fc0:	00005517          	auipc	a0,0x5
-    80003fc4:	48850513          	addi	a0,a0,1160 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80003fc8:	00002097          	auipc	ra,0x2
-    80003fcc:	ba4080e7          	jalr	-1116(ra) # 80005b6c <_Z11printStringPKc>
+    80003e68:	00005517          	auipc	a0,0x5
+    80003e6c:	3d050513          	addi	a0,a0,976 # 80009238 <_ZZ13printInteger1mE6digits+0x168>
+    80003e70:	00002097          	auipc	ra,0x2
+    80003e74:	bc8080e7          	jalr	-1080(ra) # 80005a38 <_Z11printStringPKc>
+    80003e78:	00000613          	li	a2,0
+    80003e7c:	00a00593          	li	a1,10
+    80003e80:	00048513          	mv	a0,s1
+    80003e84:	00002097          	auipc	ra,0x2
+    80003e88:	d64080e7          	jalr	-668(ra) # 80005be8 <_Z8printIntiii>
+    80003e8c:	00005517          	auipc	a0,0x5
+    80003e90:	59c50513          	addi	a0,a0,1436 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003e94:	00002097          	auipc	ra,0x2
+    80003e98:	ba4080e7          	jalr	-1116(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 13; i++) {
-    80003fd0:	0014849b          	addiw	s1,s1,1
-    80003fd4:	0ff4f493          	andi	s1,s1,255
-    80003fd8:	00c00793          	li	a5,12
-    80003fdc:	fc97f0e3          	bgeu	a5,s1,80003f9c <_ZN7WorkerD11workerBodyDEPv+0x20>
+    80003e9c:	0014849b          	addiw	s1,s1,1
+    80003ea0:	0ff4f493          	andi	s1,s1,255
+    80003ea4:	00c00793          	li	a5,12
+    80003ea8:	fc97f0e3          	bgeu	a5,s1,80003e68 <_ZN7WorkerD11workerBodyDEPv+0x20>
     }
 
     printString("D: dispatch\n");
-    80003fe0:	00005517          	auipc	a0,0x5
-    80003fe4:	29050513          	addi	a0,a0,656 # 80009270 <_ZZ13printInteger1mE6digits+0x138>
-    80003fe8:	00002097          	auipc	ra,0x2
-    80003fec:	b84080e7          	jalr	-1148(ra) # 80005b6c <_Z11printStringPKc>
+    80003eac:	00005517          	auipc	a0,0x5
+    80003eb0:	39450513          	addi	a0,a0,916 # 80009240 <_ZZ13printInteger1mE6digits+0x170>
+    80003eb4:	00002097          	auipc	ra,0x2
+    80003eb8:	b84080e7          	jalr	-1148(ra) # 80005a38 <_Z11printStringPKc>
     __asm__ ("li t1, 5");
-    80003ff0:	00500313          	li	t1,5
+    80003ebc:	00500313          	li	t1,5
     thread_dispatch();
-    80003ff4:	ffffd097          	auipc	ra,0xffffd
-    80003ff8:	460080e7          	jalr	1120(ra) # 80001454 <thread_dispatch>
+    80003ec0:	ffffd097          	auipc	ra,0xffffd
+    80003ec4:	594080e7          	jalr	1428(ra) # 80001454 <thread_dispatch>
 
     uint64 result = fibonacci(16);
-    80003ffc:	01000513          	li	a0,16
-    80004000:	00000097          	auipc	ra,0x0
-    80004004:	be8080e7          	jalr	-1048(ra) # 80003be8 <_ZL9fibonaccim>
-    80004008:	00050913          	mv	s2,a0
+    80003ec8:	01000513          	li	a0,16
+    80003ecc:	00000097          	auipc	ra,0x0
+    80003ed0:	be8080e7          	jalr	-1048(ra) # 80003ab4 <_ZL9fibonaccim>
+    80003ed4:	00050913          	mv	s2,a0
     printString("D: fibonaci="); printInt(result); printString("\n");
-    8000400c:	00005517          	auipc	a0,0x5
-    80004010:	06c50513          	addi	a0,a0,108 # 80009078 <CONSOLE_STATUS+0x68>
-    80004014:	00002097          	auipc	ra,0x2
-    80004018:	b58080e7          	jalr	-1192(ra) # 80005b6c <_Z11printStringPKc>
-    8000401c:	00000613          	li	a2,0
-    80004020:	00a00593          	li	a1,10
-    80004024:	0009051b          	sext.w	a0,s2
-    80004028:	00002097          	auipc	ra,0x2
-    8000402c:	cf4080e7          	jalr	-780(ra) # 80005d1c <_Z8printIntiii>
-    80004030:	00005517          	auipc	a0,0x5
-    80004034:	41850513          	addi	a0,a0,1048 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004038:	00002097          	auipc	ra,0x2
-    8000403c:	b34080e7          	jalr	-1228(ra) # 80005b6c <_Z11printStringPKc>
-    80004040:	0400006f          	j	80004080 <_ZN7WorkerD11workerBodyDEPv+0x104>
+    80003ed8:	00005517          	auipc	a0,0x5
+    80003edc:	37850513          	addi	a0,a0,888 # 80009250 <_ZZ13printInteger1mE6digits+0x180>
+    80003ee0:	00002097          	auipc	ra,0x2
+    80003ee4:	b58080e7          	jalr	-1192(ra) # 80005a38 <_Z11printStringPKc>
+    80003ee8:	00000613          	li	a2,0
+    80003eec:	00a00593          	li	a1,10
+    80003ef0:	0009051b          	sext.w	a0,s2
+    80003ef4:	00002097          	auipc	ra,0x2
+    80003ef8:	cf4080e7          	jalr	-780(ra) # 80005be8 <_Z8printIntiii>
+    80003efc:	00005517          	auipc	a0,0x5
+    80003f00:	52c50513          	addi	a0,a0,1324 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003f04:	00002097          	auipc	ra,0x2
+    80003f08:	b34080e7          	jalr	-1228(ra) # 80005a38 <_Z11printStringPKc>
+    80003f0c:	0400006f          	j	80003f4c <_ZN7WorkerD11workerBodyDEPv+0x104>
 
     for (; i < 16; i++) {
         printString("D: i="); printInt(i); printString("\n");
-    80004044:	00005517          	auipc	a0,0x5
-    80004048:	01c50513          	addi	a0,a0,28 # 80009060 <CONSOLE_STATUS+0x50>
-    8000404c:	00002097          	auipc	ra,0x2
-    80004050:	b20080e7          	jalr	-1248(ra) # 80005b6c <_Z11printStringPKc>
-    80004054:	00000613          	li	a2,0
-    80004058:	00a00593          	li	a1,10
-    8000405c:	00048513          	mv	a0,s1
-    80004060:	00002097          	auipc	ra,0x2
-    80004064:	cbc080e7          	jalr	-836(ra) # 80005d1c <_Z8printIntiii>
-    80004068:	00005517          	auipc	a0,0x5
-    8000406c:	3e050513          	addi	a0,a0,992 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004070:	00002097          	auipc	ra,0x2
-    80004074:	afc080e7          	jalr	-1284(ra) # 80005b6c <_Z11printStringPKc>
+    80003f10:	00005517          	auipc	a0,0x5
+    80003f14:	32850513          	addi	a0,a0,808 # 80009238 <_ZZ13printInteger1mE6digits+0x168>
+    80003f18:	00002097          	auipc	ra,0x2
+    80003f1c:	b20080e7          	jalr	-1248(ra) # 80005a38 <_Z11printStringPKc>
+    80003f20:	00000613          	li	a2,0
+    80003f24:	00a00593          	li	a1,10
+    80003f28:	00048513          	mv	a0,s1
+    80003f2c:	00002097          	auipc	ra,0x2
+    80003f30:	cbc080e7          	jalr	-836(ra) # 80005be8 <_Z8printIntiii>
+    80003f34:	00005517          	auipc	a0,0x5
+    80003f38:	4f450513          	addi	a0,a0,1268 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80003f3c:	00002097          	auipc	ra,0x2
+    80003f40:	afc080e7          	jalr	-1284(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 16; i++) {
-    80004078:	0014849b          	addiw	s1,s1,1
-    8000407c:	0ff4f493          	andi	s1,s1,255
-    80004080:	00f00793          	li	a5,15
-    80004084:	fc97f0e3          	bgeu	a5,s1,80004044 <_ZN7WorkerD11workerBodyDEPv+0xc8>
+    80003f44:	0014849b          	addiw	s1,s1,1
+    80003f48:	0ff4f493          	andi	s1,s1,255
+    80003f4c:	00f00793          	li	a5,15
+    80003f50:	fc97f0e3          	bgeu	a5,s1,80003f10 <_ZN7WorkerD11workerBodyDEPv+0xc8>
     }
 
     printString("D finished!\n");
-    80004088:	00005517          	auipc	a0,0x5
-    8000408c:	1f850513          	addi	a0,a0,504 # 80009280 <_ZZ13printInteger1mE6digits+0x148>
-    80004090:	00002097          	auipc	ra,0x2
-    80004094:	adc080e7          	jalr	-1316(ra) # 80005b6c <_Z11printStringPKc>
+    80003f54:	00005517          	auipc	a0,0x5
+    80003f58:	30c50513          	addi	a0,a0,780 # 80009260 <_ZZ13printInteger1mE6digits+0x190>
+    80003f5c:	00002097          	auipc	ra,0x2
+    80003f60:	adc080e7          	jalr	-1316(ra) # 80005a38 <_Z11printStringPKc>
     finishedD = true;
-    80004098:	00100793          	li	a5,1
-    8000409c:	00008717          	auipc	a4,0x8
-    800040a0:	aaf70fa3          	sb	a5,-1345(a4) # 8000bb5b <_ZL9finishedD>
+    80003f64:	00100793          	li	a5,1
+    80003f68:	00008717          	auipc	a4,0x8
+    80003f6c:	c8f709a3          	sb	a5,-877(a4) # 8000bbfb <_ZL9finishedD>
     thread_dispatch();
-    800040a4:	ffffd097          	auipc	ra,0xffffd
-    800040a8:	3b0080e7          	jalr	944(ra) # 80001454 <thread_dispatch>
+    80003f70:	ffffd097          	auipc	ra,0xffffd
+    80003f74:	4e4080e7          	jalr	1252(ra) # 80001454 <thread_dispatch>
 }
-    800040ac:	01813083          	ld	ra,24(sp)
-    800040b0:	01013403          	ld	s0,16(sp)
-    800040b4:	00813483          	ld	s1,8(sp)
-    800040b8:	00013903          	ld	s2,0(sp)
-    800040bc:	02010113          	addi	sp,sp,32
-    800040c0:	00008067          	ret
+    80003f78:	01813083          	ld	ra,24(sp)
+    80003f7c:	01013403          	ld	s0,16(sp)
+    80003f80:	00813483          	ld	s1,8(sp)
+    80003f84:	00013903          	ld	s2,0(sp)
+    80003f88:	02010113          	addi	sp,sp,32
+    80003f8c:	00008067          	ret
 
-00000000800040c4 <_Z20Threads_CPP_API_testv>:
+0000000080003f90 <_Z20Threads_CPP_API_testv>:
 
 
 void Threads_CPP_API_test() {
-    800040c4:	fc010113          	addi	sp,sp,-64
-    800040c8:	02113c23          	sd	ra,56(sp)
-    800040cc:	02813823          	sd	s0,48(sp)
-    800040d0:	02913423          	sd	s1,40(sp)
-    800040d4:	03213023          	sd	s2,32(sp)
-    800040d8:	04010413          	addi	s0,sp,64
+    80003f90:	fc010113          	addi	sp,sp,-64
+    80003f94:	02113c23          	sd	ra,56(sp)
+    80003f98:	02813823          	sd	s0,48(sp)
+    80003f9c:	02913423          	sd	s1,40(sp)
+    80003fa0:	03213023          	sd	s2,32(sp)
+    80003fa4:	04010413          	addi	s0,sp,64
     Thread* threads[4];
 
     threads[0] = new WorkerA();
-    800040dc:	02000513          	li	a0,32
-    800040e0:	ffffe097          	auipc	ra,0xffffe
-    800040e4:	e74080e7          	jalr	-396(ra) # 80001f54 <_Znwm>
-    800040e8:	00050493          	mv	s1,a0
+    80003fa8:	02000513          	li	a0,32
+    80003fac:	ffffe097          	auipc	ra,0xffffe
+    80003fb0:	ba4080e7          	jalr	-1116(ra) # 80001b50 <_Znwm>
+    80003fb4:	00050493          	mv	s1,a0
     WorkerA():Thread() {}
-    800040ec:	ffffe097          	auipc	ra,0xffffe
-    800040f0:	0cc080e7          	jalr	204(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    800040f4:	00007797          	auipc	a5,0x7
-    800040f8:	74c78793          	addi	a5,a5,1868 # 8000b840 <_ZTV7WorkerA+0x10>
-    800040fc:	00f4b023          	sd	a5,0(s1)
+    80003fb8:	ffffe097          	auipc	ra,0xffffe
+    80003fbc:	dfc080e7          	jalr	-516(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80003fc0:	00008797          	auipc	a5,0x8
+    80003fc4:	92078793          	addi	a5,a5,-1760 # 8000b8e0 <_ZTV7WorkerA+0x10>
+    80003fc8:	00f4b023          	sd	a5,0(s1)
     threads[0] = new WorkerA();
-    80004100:	fc943023          	sd	s1,-64(s0)
+    80003fcc:	fc943023          	sd	s1,-64(s0)
     printString("ThreadA created\n");
-    80004104:	00005517          	auipc	a0,0x5
-    80004108:	18c50513          	addi	a0,a0,396 # 80009290 <_ZZ13printInteger1mE6digits+0x158>
-    8000410c:	00002097          	auipc	ra,0x2
-    80004110:	a60080e7          	jalr	-1440(ra) # 80005b6c <_Z11printStringPKc>
+    80003fd0:	00005517          	auipc	a0,0x5
+    80003fd4:	2a050513          	addi	a0,a0,672 # 80009270 <_ZZ13printInteger1mE6digits+0x1a0>
+    80003fd8:	00002097          	auipc	ra,0x2
+    80003fdc:	a60080e7          	jalr	-1440(ra) # 80005a38 <_Z11printStringPKc>
 
     threads[1] = new WorkerB();
-    80004114:	02000513          	li	a0,32
-    80004118:	ffffe097          	auipc	ra,0xffffe
-    8000411c:	e3c080e7          	jalr	-452(ra) # 80001f54 <_Znwm>
-    80004120:	00050493          	mv	s1,a0
+    80003fe0:	02000513          	li	a0,32
+    80003fe4:	ffffe097          	auipc	ra,0xffffe
+    80003fe8:	b6c080e7          	jalr	-1172(ra) # 80001b50 <_Znwm>
+    80003fec:	00050493          	mv	s1,a0
     WorkerB():Thread() {}
-    80004124:	ffffe097          	auipc	ra,0xffffe
-    80004128:	094080e7          	jalr	148(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    8000412c:	00007797          	auipc	a5,0x7
-    80004130:	73c78793          	addi	a5,a5,1852 # 8000b868 <_ZTV7WorkerB+0x10>
-    80004134:	00f4b023          	sd	a5,0(s1)
+    80003ff0:	ffffe097          	auipc	ra,0xffffe
+    80003ff4:	dc4080e7          	jalr	-572(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80003ff8:	00008797          	auipc	a5,0x8
+    80003ffc:	91078793          	addi	a5,a5,-1776 # 8000b908 <_ZTV7WorkerB+0x10>
+    80004000:	00f4b023          	sd	a5,0(s1)
     threads[1] = new WorkerB();
-    80004138:	fc943423          	sd	s1,-56(s0)
+    80004004:	fc943423          	sd	s1,-56(s0)
     printString("ThreadB created\n");
-    8000413c:	00005517          	auipc	a0,0x5
-    80004140:	16c50513          	addi	a0,a0,364 # 800092a8 <_ZZ13printInteger1mE6digits+0x170>
-    80004144:	00002097          	auipc	ra,0x2
-    80004148:	a28080e7          	jalr	-1496(ra) # 80005b6c <_Z11printStringPKc>
+    80004008:	00005517          	auipc	a0,0x5
+    8000400c:	28050513          	addi	a0,a0,640 # 80009288 <_ZZ13printInteger1mE6digits+0x1b8>
+    80004010:	00002097          	auipc	ra,0x2
+    80004014:	a28080e7          	jalr	-1496(ra) # 80005a38 <_Z11printStringPKc>
 
     threads[2] = new WorkerC();
-    8000414c:	02000513          	li	a0,32
-    80004150:	ffffe097          	auipc	ra,0xffffe
-    80004154:	e04080e7          	jalr	-508(ra) # 80001f54 <_Znwm>
-    80004158:	00050493          	mv	s1,a0
+    80004018:	02000513          	li	a0,32
+    8000401c:	ffffe097          	auipc	ra,0xffffe
+    80004020:	b34080e7          	jalr	-1228(ra) # 80001b50 <_Znwm>
+    80004024:	00050493          	mv	s1,a0
     WorkerC():Thread() {}
-    8000415c:	ffffe097          	auipc	ra,0xffffe
-    80004160:	05c080e7          	jalr	92(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    80004164:	00007797          	auipc	a5,0x7
-    80004168:	72c78793          	addi	a5,a5,1836 # 8000b890 <_ZTV7WorkerC+0x10>
-    8000416c:	00f4b023          	sd	a5,0(s1)
+    80004028:	ffffe097          	auipc	ra,0xffffe
+    8000402c:	d8c080e7          	jalr	-628(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80004030:	00008797          	auipc	a5,0x8
+    80004034:	90078793          	addi	a5,a5,-1792 # 8000b930 <_ZTV7WorkerC+0x10>
+    80004038:	00f4b023          	sd	a5,0(s1)
     threads[2] = new WorkerC();
-    80004170:	fc943823          	sd	s1,-48(s0)
+    8000403c:	fc943823          	sd	s1,-48(s0)
     printString("ThreadC created\n");
-    80004174:	00005517          	auipc	a0,0x5
-    80004178:	14c50513          	addi	a0,a0,332 # 800092c0 <_ZZ13printInteger1mE6digits+0x188>
-    8000417c:	00002097          	auipc	ra,0x2
-    80004180:	9f0080e7          	jalr	-1552(ra) # 80005b6c <_Z11printStringPKc>
+    80004040:	00005517          	auipc	a0,0x5
+    80004044:	26050513          	addi	a0,a0,608 # 800092a0 <_ZZ13printInteger1mE6digits+0x1d0>
+    80004048:	00002097          	auipc	ra,0x2
+    8000404c:	9f0080e7          	jalr	-1552(ra) # 80005a38 <_Z11printStringPKc>
 
     threads[3] = new WorkerD();
-    80004184:	02000513          	li	a0,32
-    80004188:	ffffe097          	auipc	ra,0xffffe
-    8000418c:	dcc080e7          	jalr	-564(ra) # 80001f54 <_Znwm>
-    80004190:	00050493          	mv	s1,a0
+    80004050:	02000513          	li	a0,32
+    80004054:	ffffe097          	auipc	ra,0xffffe
+    80004058:	afc080e7          	jalr	-1284(ra) # 80001b50 <_Znwm>
+    8000405c:	00050493          	mv	s1,a0
     WorkerD():Thread() {}
-    80004194:	ffffe097          	auipc	ra,0xffffe
-    80004198:	024080e7          	jalr	36(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    8000419c:	00007797          	auipc	a5,0x7
-    800041a0:	71c78793          	addi	a5,a5,1820 # 8000b8b8 <_ZTV7WorkerD+0x10>
-    800041a4:	00f4b023          	sd	a5,0(s1)
+    80004060:	ffffe097          	auipc	ra,0xffffe
+    80004064:	d54080e7          	jalr	-684(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80004068:	00008797          	auipc	a5,0x8
+    8000406c:	8f078793          	addi	a5,a5,-1808 # 8000b958 <_ZTV7WorkerD+0x10>
+    80004070:	00f4b023          	sd	a5,0(s1)
     threads[3] = new WorkerD();
-    800041a8:	fc943c23          	sd	s1,-40(s0)
+    80004074:	fc943c23          	sd	s1,-40(s0)
     printString("ThreadD created\n");
-    800041ac:	00005517          	auipc	a0,0x5
-    800041b0:	12c50513          	addi	a0,a0,300 # 800092d8 <_ZZ13printInteger1mE6digits+0x1a0>
-    800041b4:	00002097          	auipc	ra,0x2
-    800041b8:	9b8080e7          	jalr	-1608(ra) # 80005b6c <_Z11printStringPKc>
+    80004078:	00005517          	auipc	a0,0x5
+    8000407c:	24050513          	addi	a0,a0,576 # 800092b8 <_ZZ13printInteger1mE6digits+0x1e8>
+    80004080:	00002097          	auipc	ra,0x2
+    80004084:	9b8080e7          	jalr	-1608(ra) # 80005a38 <_Z11printStringPKc>
 
     for(int i=0; i<4; i++) {
-    800041bc:	00000493          	li	s1,0
-    800041c0:	00300793          	li	a5,3
-    800041c4:	0297c663          	blt	a5,s1,800041f0 <_Z20Threads_CPP_API_testv+0x12c>
+    80004088:	00000493          	li	s1,0
+    8000408c:	00300793          	li	a5,3
+    80004090:	0297c663          	blt	a5,s1,800040bc <_Z20Threads_CPP_API_testv+0x12c>
         threads[i]->start();
-    800041c8:	00349793          	slli	a5,s1,0x3
-    800041cc:	fe040713          	addi	a4,s0,-32
-    800041d0:	00f707b3          	add	a5,a4,a5
-    800041d4:	fe07b503          	ld	a0,-32(a5)
-    800041d8:	ffffe097          	auipc	ra,0xffffe
-    800041dc:	f64080e7          	jalr	-156(ra) # 8000213c <_ZN6Thread5startEv>
+    80004094:	00349793          	slli	a5,s1,0x3
+    80004098:	fe040713          	addi	a4,s0,-32
+    8000409c:	00f707b3          	add	a5,a4,a5
+    800040a0:	fe07b503          	ld	a0,-32(a5)
+    800040a4:	ffffe097          	auipc	ra,0xffffe
+    800040a8:	c94080e7          	jalr	-876(ra) # 80001d38 <_ZN6Thread5startEv>
     for(int i=0; i<4; i++) {
-    800041e0:	0014849b          	addiw	s1,s1,1
-    800041e4:	fddff06f          	j	800041c0 <_Z20Threads_CPP_API_testv+0xfc>
+    800040ac:	0014849b          	addiw	s1,s1,1
+    800040b0:	fddff06f          	j	8000408c <_Z20Threads_CPP_API_testv+0xfc>
     }
 
     while (!(finishedA && finishedB && finishedC && finishedD)) {
         Thread::dispatch();
-    800041e8:	ffffe097          	auipc	ra,0xffffe
-    800041ec:	fa8080e7          	jalr	-88(ra) # 80002190 <_ZN6Thread8dispatchEv>
+    800040b4:	ffffe097          	auipc	ra,0xffffe
+    800040b8:	cd8080e7          	jalr	-808(ra) # 80001d8c <_ZN6Thread8dispatchEv>
     while (!(finishedA && finishedB && finishedC && finishedD)) {
-    800041f0:	00008797          	auipc	a5,0x8
-    800041f4:	9687c783          	lbu	a5,-1688(a5) # 8000bb58 <_ZL9finishedA>
-    800041f8:	fe0788e3          	beqz	a5,800041e8 <_Z20Threads_CPP_API_testv+0x124>
-    800041fc:	00008797          	auipc	a5,0x8
-    80004200:	95d7c783          	lbu	a5,-1699(a5) # 8000bb59 <_ZL9finishedB>
-    80004204:	fe0782e3          	beqz	a5,800041e8 <_Z20Threads_CPP_API_testv+0x124>
-    80004208:	00008797          	auipc	a5,0x8
-    8000420c:	9527c783          	lbu	a5,-1710(a5) # 8000bb5a <_ZL9finishedC>
-    80004210:	fc078ce3          	beqz	a5,800041e8 <_Z20Threads_CPP_API_testv+0x124>
-    80004214:	00008797          	auipc	a5,0x8
-    80004218:	9477c783          	lbu	a5,-1721(a5) # 8000bb5b <_ZL9finishedD>
-    8000421c:	fc0786e3          	beqz	a5,800041e8 <_Z20Threads_CPP_API_testv+0x124>
-    80004220:	fc040493          	addi	s1,s0,-64
-    80004224:	0080006f          	j	8000422c <_Z20Threads_CPP_API_testv+0x168>
+    800040bc:	00008797          	auipc	a5,0x8
+    800040c0:	b3c7c783          	lbu	a5,-1220(a5) # 8000bbf8 <_ZL9finishedA>
+    800040c4:	fe0788e3          	beqz	a5,800040b4 <_Z20Threads_CPP_API_testv+0x124>
+    800040c8:	00008797          	auipc	a5,0x8
+    800040cc:	b317c783          	lbu	a5,-1231(a5) # 8000bbf9 <_ZL9finishedB>
+    800040d0:	fe0782e3          	beqz	a5,800040b4 <_Z20Threads_CPP_API_testv+0x124>
+    800040d4:	00008797          	auipc	a5,0x8
+    800040d8:	b267c783          	lbu	a5,-1242(a5) # 8000bbfa <_ZL9finishedC>
+    800040dc:	fc078ce3          	beqz	a5,800040b4 <_Z20Threads_CPP_API_testv+0x124>
+    800040e0:	00008797          	auipc	a5,0x8
+    800040e4:	b1b7c783          	lbu	a5,-1253(a5) # 8000bbfb <_ZL9finishedD>
+    800040e8:	fc0786e3          	beqz	a5,800040b4 <_Z20Threads_CPP_API_testv+0x124>
+    800040ec:	fc040493          	addi	s1,s0,-64
+    800040f0:	0080006f          	j	800040f8 <_Z20Threads_CPP_API_testv+0x168>
     }
 
     for (auto thread: threads) { delete thread; }
-    80004228:	00848493          	addi	s1,s1,8
-    8000422c:	fe040793          	addi	a5,s0,-32
-    80004230:	08f48663          	beq	s1,a5,800042bc <_Z20Threads_CPP_API_testv+0x1f8>
-    80004234:	0004b503          	ld	a0,0(s1)
-    80004238:	fe0508e3          	beqz	a0,80004228 <_Z20Threads_CPP_API_testv+0x164>
-    8000423c:	00053783          	ld	a5,0(a0)
-    80004240:	0087b783          	ld	a5,8(a5)
-    80004244:	000780e7          	jalr	a5
-    80004248:	fe1ff06f          	j	80004228 <_Z20Threads_CPP_API_testv+0x164>
-    8000424c:	00050913          	mv	s2,a0
+    800040f4:	00848493          	addi	s1,s1,8
+    800040f8:	fe040793          	addi	a5,s0,-32
+    800040fc:	08f48663          	beq	s1,a5,80004188 <_Z20Threads_CPP_API_testv+0x1f8>
+    80004100:	0004b503          	ld	a0,0(s1)
+    80004104:	fe0508e3          	beqz	a0,800040f4 <_Z20Threads_CPP_API_testv+0x164>
+    80004108:	00053783          	ld	a5,0(a0)
+    8000410c:	0087b783          	ld	a5,8(a5)
+    80004110:	000780e7          	jalr	a5
+    80004114:	fe1ff06f          	j	800040f4 <_Z20Threads_CPP_API_testv+0x164>
+    80004118:	00050913          	mv	s2,a0
     threads[0] = new WorkerA();
-    80004250:	00048513          	mv	a0,s1
-    80004254:	ffffe097          	auipc	ra,0xffffe
-    80004258:	d50080e7          	jalr	-688(ra) # 80001fa4 <_ZdlPv>
-    8000425c:	00090513          	mv	a0,s2
-    80004260:	00009097          	auipc	ra,0x9
-    80004264:	a08080e7          	jalr	-1528(ra) # 8000cc68 <_Unwind_Resume>
-    80004268:	00050913          	mv	s2,a0
+    8000411c:	00048513          	mv	a0,s1
+    80004120:	ffffe097          	auipc	ra,0xffffe
+    80004124:	a80080e7          	jalr	-1408(ra) # 80001ba0 <_ZdlPv>
+    80004128:	00090513          	mv	a0,s2
+    8000412c:	00009097          	auipc	ra,0x9
+    80004130:	bdc080e7          	jalr	-1060(ra) # 8000cd08 <_Unwind_Resume>
+    80004134:	00050913          	mv	s2,a0
     threads[1] = new WorkerB();
-    8000426c:	00048513          	mv	a0,s1
-    80004270:	ffffe097          	auipc	ra,0xffffe
-    80004274:	d34080e7          	jalr	-716(ra) # 80001fa4 <_ZdlPv>
-    80004278:	00090513          	mv	a0,s2
-    8000427c:	00009097          	auipc	ra,0x9
-    80004280:	9ec080e7          	jalr	-1556(ra) # 8000cc68 <_Unwind_Resume>
-    80004284:	00050913          	mv	s2,a0
+    80004138:	00048513          	mv	a0,s1
+    8000413c:	ffffe097          	auipc	ra,0xffffe
+    80004140:	a64080e7          	jalr	-1436(ra) # 80001ba0 <_ZdlPv>
+    80004144:	00090513          	mv	a0,s2
+    80004148:	00009097          	auipc	ra,0x9
+    8000414c:	bc0080e7          	jalr	-1088(ra) # 8000cd08 <_Unwind_Resume>
+    80004150:	00050913          	mv	s2,a0
     threads[2] = new WorkerC();
-    80004288:	00048513          	mv	a0,s1
-    8000428c:	ffffe097          	auipc	ra,0xffffe
-    80004290:	d18080e7          	jalr	-744(ra) # 80001fa4 <_ZdlPv>
-    80004294:	00090513          	mv	a0,s2
-    80004298:	00009097          	auipc	ra,0x9
-    8000429c:	9d0080e7          	jalr	-1584(ra) # 8000cc68 <_Unwind_Resume>
-    800042a0:	00050913          	mv	s2,a0
+    80004154:	00048513          	mv	a0,s1
+    80004158:	ffffe097          	auipc	ra,0xffffe
+    8000415c:	a48080e7          	jalr	-1464(ra) # 80001ba0 <_ZdlPv>
+    80004160:	00090513          	mv	a0,s2
+    80004164:	00009097          	auipc	ra,0x9
+    80004168:	ba4080e7          	jalr	-1116(ra) # 8000cd08 <_Unwind_Resume>
+    8000416c:	00050913          	mv	s2,a0
     threads[3] = new WorkerD();
-    800042a4:	00048513          	mv	a0,s1
-    800042a8:	ffffe097          	auipc	ra,0xffffe
-    800042ac:	cfc080e7          	jalr	-772(ra) # 80001fa4 <_ZdlPv>
-    800042b0:	00090513          	mv	a0,s2
-    800042b4:	00009097          	auipc	ra,0x9
-    800042b8:	9b4080e7          	jalr	-1612(ra) # 8000cc68 <_Unwind_Resume>
+    80004170:	00048513          	mv	a0,s1
+    80004174:	ffffe097          	auipc	ra,0xffffe
+    80004178:	a2c080e7          	jalr	-1492(ra) # 80001ba0 <_ZdlPv>
+    8000417c:	00090513          	mv	a0,s2
+    80004180:	00009097          	auipc	ra,0x9
+    80004184:	b88080e7          	jalr	-1144(ra) # 8000cd08 <_Unwind_Resume>
 }
-    800042bc:	03813083          	ld	ra,56(sp)
-    800042c0:	03013403          	ld	s0,48(sp)
-    800042c4:	02813483          	ld	s1,40(sp)
-    800042c8:	02013903          	ld	s2,32(sp)
-    800042cc:	04010113          	addi	sp,sp,64
+    80004188:	03813083          	ld	ra,56(sp)
+    8000418c:	03013403          	ld	s0,48(sp)
+    80004190:	02813483          	ld	s1,40(sp)
+    80004194:	02013903          	ld	s2,32(sp)
+    80004198:	04010113          	addi	sp,sp,64
+    8000419c:	00008067          	ret
+
+00000000800041a0 <_ZN7WorkerAD1Ev>:
+class WorkerA: public Thread {
+    800041a0:	ff010113          	addi	sp,sp,-16
+    800041a4:	00113423          	sd	ra,8(sp)
+    800041a8:	00813023          	sd	s0,0(sp)
+    800041ac:	01010413          	addi	s0,sp,16
+    800041b0:	00007797          	auipc	a5,0x7
+    800041b4:	73078793          	addi	a5,a5,1840 # 8000b8e0 <_ZTV7WorkerA+0x10>
+    800041b8:	00f53023          	sd	a5,0(a0)
+    800041bc:	ffffe097          	auipc	ra,0xffffe
+    800041c0:	a34080e7          	jalr	-1484(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    800041c4:	00813083          	ld	ra,8(sp)
+    800041c8:	00013403          	ld	s0,0(sp)
+    800041cc:	01010113          	addi	sp,sp,16
+    800041d0:	00008067          	ret
+
+00000000800041d4 <_ZN7WorkerAD0Ev>:
+    800041d4:	fe010113          	addi	sp,sp,-32
+    800041d8:	00113c23          	sd	ra,24(sp)
+    800041dc:	00813823          	sd	s0,16(sp)
+    800041e0:	00913423          	sd	s1,8(sp)
+    800041e4:	02010413          	addi	s0,sp,32
+    800041e8:	00050493          	mv	s1,a0
+    800041ec:	00007797          	auipc	a5,0x7
+    800041f0:	6f478793          	addi	a5,a5,1780 # 8000b8e0 <_ZTV7WorkerA+0x10>
+    800041f4:	00f53023          	sd	a5,0(a0)
+    800041f8:	ffffe097          	auipc	ra,0xffffe
+    800041fc:	9f8080e7          	jalr	-1544(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004200:	00048513          	mv	a0,s1
+    80004204:	ffffe097          	auipc	ra,0xffffe
+    80004208:	99c080e7          	jalr	-1636(ra) # 80001ba0 <_ZdlPv>
+    8000420c:	01813083          	ld	ra,24(sp)
+    80004210:	01013403          	ld	s0,16(sp)
+    80004214:	00813483          	ld	s1,8(sp)
+    80004218:	02010113          	addi	sp,sp,32
+    8000421c:	00008067          	ret
+
+0000000080004220 <_ZN7WorkerBD1Ev>:
+class WorkerB: public Thread {
+    80004220:	ff010113          	addi	sp,sp,-16
+    80004224:	00113423          	sd	ra,8(sp)
+    80004228:	00813023          	sd	s0,0(sp)
+    8000422c:	01010413          	addi	s0,sp,16
+    80004230:	00007797          	auipc	a5,0x7
+    80004234:	6d878793          	addi	a5,a5,1752 # 8000b908 <_ZTV7WorkerB+0x10>
+    80004238:	00f53023          	sd	a5,0(a0)
+    8000423c:	ffffe097          	auipc	ra,0xffffe
+    80004240:	9b4080e7          	jalr	-1612(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004244:	00813083          	ld	ra,8(sp)
+    80004248:	00013403          	ld	s0,0(sp)
+    8000424c:	01010113          	addi	sp,sp,16
+    80004250:	00008067          	ret
+
+0000000080004254 <_ZN7WorkerBD0Ev>:
+    80004254:	fe010113          	addi	sp,sp,-32
+    80004258:	00113c23          	sd	ra,24(sp)
+    8000425c:	00813823          	sd	s0,16(sp)
+    80004260:	00913423          	sd	s1,8(sp)
+    80004264:	02010413          	addi	s0,sp,32
+    80004268:	00050493          	mv	s1,a0
+    8000426c:	00007797          	auipc	a5,0x7
+    80004270:	69c78793          	addi	a5,a5,1692 # 8000b908 <_ZTV7WorkerB+0x10>
+    80004274:	00f53023          	sd	a5,0(a0)
+    80004278:	ffffe097          	auipc	ra,0xffffe
+    8000427c:	978080e7          	jalr	-1672(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004280:	00048513          	mv	a0,s1
+    80004284:	ffffe097          	auipc	ra,0xffffe
+    80004288:	91c080e7          	jalr	-1764(ra) # 80001ba0 <_ZdlPv>
+    8000428c:	01813083          	ld	ra,24(sp)
+    80004290:	01013403          	ld	s0,16(sp)
+    80004294:	00813483          	ld	s1,8(sp)
+    80004298:	02010113          	addi	sp,sp,32
+    8000429c:	00008067          	ret
+
+00000000800042a0 <_ZN7WorkerCD1Ev>:
+class WorkerC: public Thread {
+    800042a0:	ff010113          	addi	sp,sp,-16
+    800042a4:	00113423          	sd	ra,8(sp)
+    800042a8:	00813023          	sd	s0,0(sp)
+    800042ac:	01010413          	addi	s0,sp,16
+    800042b0:	00007797          	auipc	a5,0x7
+    800042b4:	68078793          	addi	a5,a5,1664 # 8000b930 <_ZTV7WorkerC+0x10>
+    800042b8:	00f53023          	sd	a5,0(a0)
+    800042bc:	ffffe097          	auipc	ra,0xffffe
+    800042c0:	934080e7          	jalr	-1740(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    800042c4:	00813083          	ld	ra,8(sp)
+    800042c8:	00013403          	ld	s0,0(sp)
+    800042cc:	01010113          	addi	sp,sp,16
     800042d0:	00008067          	ret
 
-00000000800042d4 <_ZN7WorkerAD1Ev>:
-class WorkerA: public Thread {
-    800042d4:	ff010113          	addi	sp,sp,-16
-    800042d8:	00113423          	sd	ra,8(sp)
-    800042dc:	00813023          	sd	s0,0(sp)
-    800042e0:	01010413          	addi	s0,sp,16
-    800042e4:	00007797          	auipc	a5,0x7
-    800042e8:	55c78793          	addi	a5,a5,1372 # 8000b840 <_ZTV7WorkerA+0x10>
-    800042ec:	00f53023          	sd	a5,0(a0)
-    800042f0:	ffffe097          	auipc	ra,0xffffe
-    800042f4:	d04080e7          	jalr	-764(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    800042f8:	00813083          	ld	ra,8(sp)
-    800042fc:	00013403          	ld	s0,0(sp)
-    80004300:	01010113          	addi	sp,sp,16
-    80004304:	00008067          	ret
+00000000800042d4 <_ZN7WorkerCD0Ev>:
+    800042d4:	fe010113          	addi	sp,sp,-32
+    800042d8:	00113c23          	sd	ra,24(sp)
+    800042dc:	00813823          	sd	s0,16(sp)
+    800042e0:	00913423          	sd	s1,8(sp)
+    800042e4:	02010413          	addi	s0,sp,32
+    800042e8:	00050493          	mv	s1,a0
+    800042ec:	00007797          	auipc	a5,0x7
+    800042f0:	64478793          	addi	a5,a5,1604 # 8000b930 <_ZTV7WorkerC+0x10>
+    800042f4:	00f53023          	sd	a5,0(a0)
+    800042f8:	ffffe097          	auipc	ra,0xffffe
+    800042fc:	8f8080e7          	jalr	-1800(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004300:	00048513          	mv	a0,s1
+    80004304:	ffffe097          	auipc	ra,0xffffe
+    80004308:	89c080e7          	jalr	-1892(ra) # 80001ba0 <_ZdlPv>
+    8000430c:	01813083          	ld	ra,24(sp)
+    80004310:	01013403          	ld	s0,16(sp)
+    80004314:	00813483          	ld	s1,8(sp)
+    80004318:	02010113          	addi	sp,sp,32
+    8000431c:	00008067          	ret
 
-0000000080004308 <_ZN7WorkerAD0Ev>:
-    80004308:	fe010113          	addi	sp,sp,-32
-    8000430c:	00113c23          	sd	ra,24(sp)
-    80004310:	00813823          	sd	s0,16(sp)
-    80004314:	00913423          	sd	s1,8(sp)
-    80004318:	02010413          	addi	s0,sp,32
-    8000431c:	00050493          	mv	s1,a0
-    80004320:	00007797          	auipc	a5,0x7
-    80004324:	52078793          	addi	a5,a5,1312 # 8000b840 <_ZTV7WorkerA+0x10>
-    80004328:	00f53023          	sd	a5,0(a0)
-    8000432c:	ffffe097          	auipc	ra,0xffffe
-    80004330:	cc8080e7          	jalr	-824(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004334:	00048513          	mv	a0,s1
-    80004338:	ffffe097          	auipc	ra,0xffffe
-    8000433c:	c6c080e7          	jalr	-916(ra) # 80001fa4 <_ZdlPv>
-    80004340:	01813083          	ld	ra,24(sp)
-    80004344:	01013403          	ld	s0,16(sp)
-    80004348:	00813483          	ld	s1,8(sp)
-    8000434c:	02010113          	addi	sp,sp,32
+0000000080004320 <_ZN7WorkerDD1Ev>:
+class WorkerD: public Thread {
+    80004320:	ff010113          	addi	sp,sp,-16
+    80004324:	00113423          	sd	ra,8(sp)
+    80004328:	00813023          	sd	s0,0(sp)
+    8000432c:	01010413          	addi	s0,sp,16
+    80004330:	00007797          	auipc	a5,0x7
+    80004334:	62878793          	addi	a5,a5,1576 # 8000b958 <_ZTV7WorkerD+0x10>
+    80004338:	00f53023          	sd	a5,0(a0)
+    8000433c:	ffffe097          	auipc	ra,0xffffe
+    80004340:	8b4080e7          	jalr	-1868(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004344:	00813083          	ld	ra,8(sp)
+    80004348:	00013403          	ld	s0,0(sp)
+    8000434c:	01010113          	addi	sp,sp,16
     80004350:	00008067          	ret
 
-0000000080004354 <_ZN7WorkerBD1Ev>:
-class WorkerB: public Thread {
-    80004354:	ff010113          	addi	sp,sp,-16
-    80004358:	00113423          	sd	ra,8(sp)
-    8000435c:	00813023          	sd	s0,0(sp)
-    80004360:	01010413          	addi	s0,sp,16
-    80004364:	00007797          	auipc	a5,0x7
-    80004368:	50478793          	addi	a5,a5,1284 # 8000b868 <_ZTV7WorkerB+0x10>
-    8000436c:	00f53023          	sd	a5,0(a0)
-    80004370:	ffffe097          	auipc	ra,0xffffe
-    80004374:	c84080e7          	jalr	-892(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004378:	00813083          	ld	ra,8(sp)
-    8000437c:	00013403          	ld	s0,0(sp)
-    80004380:	01010113          	addi	sp,sp,16
-    80004384:	00008067          	ret
+0000000080004354 <_ZN7WorkerDD0Ev>:
+    80004354:	fe010113          	addi	sp,sp,-32
+    80004358:	00113c23          	sd	ra,24(sp)
+    8000435c:	00813823          	sd	s0,16(sp)
+    80004360:	00913423          	sd	s1,8(sp)
+    80004364:	02010413          	addi	s0,sp,32
+    80004368:	00050493          	mv	s1,a0
+    8000436c:	00007797          	auipc	a5,0x7
+    80004370:	5ec78793          	addi	a5,a5,1516 # 8000b958 <_ZTV7WorkerD+0x10>
+    80004374:	00f53023          	sd	a5,0(a0)
+    80004378:	ffffe097          	auipc	ra,0xffffe
+    8000437c:	878080e7          	jalr	-1928(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004380:	00048513          	mv	a0,s1
+    80004384:	ffffe097          	auipc	ra,0xffffe
+    80004388:	81c080e7          	jalr	-2020(ra) # 80001ba0 <_ZdlPv>
+    8000438c:	01813083          	ld	ra,24(sp)
+    80004390:	01013403          	ld	s0,16(sp)
+    80004394:	00813483          	ld	s1,8(sp)
+    80004398:	02010113          	addi	sp,sp,32
+    8000439c:	00008067          	ret
 
-0000000080004388 <_ZN7WorkerBD0Ev>:
-    80004388:	fe010113          	addi	sp,sp,-32
-    8000438c:	00113c23          	sd	ra,24(sp)
-    80004390:	00813823          	sd	s0,16(sp)
-    80004394:	00913423          	sd	s1,8(sp)
-    80004398:	02010413          	addi	s0,sp,32
-    8000439c:	00050493          	mv	s1,a0
-    800043a0:	00007797          	auipc	a5,0x7
-    800043a4:	4c878793          	addi	a5,a5,1224 # 8000b868 <_ZTV7WorkerB+0x10>
-    800043a8:	00f53023          	sd	a5,0(a0)
-    800043ac:	ffffe097          	auipc	ra,0xffffe
-    800043b0:	c48080e7          	jalr	-952(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    800043b4:	00048513          	mv	a0,s1
-    800043b8:	ffffe097          	auipc	ra,0xffffe
-    800043bc:	bec080e7          	jalr	-1044(ra) # 80001fa4 <_ZdlPv>
-    800043c0:	01813083          	ld	ra,24(sp)
-    800043c4:	01013403          	ld	s0,16(sp)
-    800043c8:	00813483          	ld	s1,8(sp)
-    800043cc:	02010113          	addi	sp,sp,32
-    800043d0:	00008067          	ret
-
-00000000800043d4 <_ZN7WorkerCD1Ev>:
-class WorkerC: public Thread {
-    800043d4:	ff010113          	addi	sp,sp,-16
-    800043d8:	00113423          	sd	ra,8(sp)
-    800043dc:	00813023          	sd	s0,0(sp)
-    800043e0:	01010413          	addi	s0,sp,16
-    800043e4:	00007797          	auipc	a5,0x7
-    800043e8:	4ac78793          	addi	a5,a5,1196 # 8000b890 <_ZTV7WorkerC+0x10>
-    800043ec:	00f53023          	sd	a5,0(a0)
-    800043f0:	ffffe097          	auipc	ra,0xffffe
-    800043f4:	c04080e7          	jalr	-1020(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    800043f8:	00813083          	ld	ra,8(sp)
-    800043fc:	00013403          	ld	s0,0(sp)
-    80004400:	01010113          	addi	sp,sp,16
-    80004404:	00008067          	ret
-
-0000000080004408 <_ZN7WorkerCD0Ev>:
-    80004408:	fe010113          	addi	sp,sp,-32
-    8000440c:	00113c23          	sd	ra,24(sp)
-    80004410:	00813823          	sd	s0,16(sp)
-    80004414:	00913423          	sd	s1,8(sp)
-    80004418:	02010413          	addi	s0,sp,32
-    8000441c:	00050493          	mv	s1,a0
-    80004420:	00007797          	auipc	a5,0x7
-    80004424:	47078793          	addi	a5,a5,1136 # 8000b890 <_ZTV7WorkerC+0x10>
-    80004428:	00f53023          	sd	a5,0(a0)
-    8000442c:	ffffe097          	auipc	ra,0xffffe
-    80004430:	bc8080e7          	jalr	-1080(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004434:	00048513          	mv	a0,s1
-    80004438:	ffffe097          	auipc	ra,0xffffe
-    8000443c:	b6c080e7          	jalr	-1172(ra) # 80001fa4 <_ZdlPv>
-    80004440:	01813083          	ld	ra,24(sp)
-    80004444:	01013403          	ld	s0,16(sp)
-    80004448:	00813483          	ld	s1,8(sp)
-    8000444c:	02010113          	addi	sp,sp,32
-    80004450:	00008067          	ret
-
-0000000080004454 <_ZN7WorkerDD1Ev>:
-class WorkerD: public Thread {
-    80004454:	ff010113          	addi	sp,sp,-16
-    80004458:	00113423          	sd	ra,8(sp)
-    8000445c:	00813023          	sd	s0,0(sp)
-    80004460:	01010413          	addi	s0,sp,16
-    80004464:	00007797          	auipc	a5,0x7
-    80004468:	45478793          	addi	a5,a5,1108 # 8000b8b8 <_ZTV7WorkerD+0x10>
-    8000446c:	00f53023          	sd	a5,0(a0)
-    80004470:	ffffe097          	auipc	ra,0xffffe
-    80004474:	b84080e7          	jalr	-1148(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004478:	00813083          	ld	ra,8(sp)
-    8000447c:	00013403          	ld	s0,0(sp)
-    80004480:	01010113          	addi	sp,sp,16
-    80004484:	00008067          	ret
-
-0000000080004488 <_ZN7WorkerDD0Ev>:
-    80004488:	fe010113          	addi	sp,sp,-32
-    8000448c:	00113c23          	sd	ra,24(sp)
-    80004490:	00813823          	sd	s0,16(sp)
-    80004494:	00913423          	sd	s1,8(sp)
-    80004498:	02010413          	addi	s0,sp,32
-    8000449c:	00050493          	mv	s1,a0
-    800044a0:	00007797          	auipc	a5,0x7
-    800044a4:	41878793          	addi	a5,a5,1048 # 8000b8b8 <_ZTV7WorkerD+0x10>
-    800044a8:	00f53023          	sd	a5,0(a0)
-    800044ac:	ffffe097          	auipc	ra,0xffffe
-    800044b0:	b48080e7          	jalr	-1208(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    800044b4:	00048513          	mv	a0,s1
-    800044b8:	ffffe097          	auipc	ra,0xffffe
-    800044bc:	aec080e7          	jalr	-1300(ra) # 80001fa4 <_ZdlPv>
-    800044c0:	01813083          	ld	ra,24(sp)
-    800044c4:	01013403          	ld	s0,16(sp)
-    800044c8:	00813483          	ld	s1,8(sp)
-    800044cc:	02010113          	addi	sp,sp,32
-    800044d0:	00008067          	ret
-
-00000000800044d4 <_ZN7WorkerA3runEv>:
+00000000800043a0 <_ZN7WorkerA3runEv>:
     void run() override {
-    800044d4:	ff010113          	addi	sp,sp,-16
-    800044d8:	00113423          	sd	ra,8(sp)
-    800044dc:	00813023          	sd	s0,0(sp)
-    800044e0:	01010413          	addi	s0,sp,16
+    800043a0:	ff010113          	addi	sp,sp,-16
+    800043a4:	00113423          	sd	ra,8(sp)
+    800043a8:	00813023          	sd	s0,0(sp)
+    800043ac:	01010413          	addi	s0,sp,16
         workerBodyA(nullptr);
-    800044e4:	00000593          	li	a1,0
-    800044e8:	fffff097          	auipc	ra,0xfffff
-    800044ec:	774080e7          	jalr	1908(ra) # 80003c5c <_ZN7WorkerA11workerBodyAEPv>
+    800043b0:	00000593          	li	a1,0
+    800043b4:	fffff097          	auipc	ra,0xfffff
+    800043b8:	774080e7          	jalr	1908(ra) # 80003b28 <_ZN7WorkerA11workerBodyAEPv>
     }
-    800044f0:	00813083          	ld	ra,8(sp)
-    800044f4:	00013403          	ld	s0,0(sp)
-    800044f8:	01010113          	addi	sp,sp,16
-    800044fc:	00008067          	ret
+    800043bc:	00813083          	ld	ra,8(sp)
+    800043c0:	00013403          	ld	s0,0(sp)
+    800043c4:	01010113          	addi	sp,sp,16
+    800043c8:	00008067          	ret
 
-0000000080004500 <_ZN7WorkerB3runEv>:
+00000000800043cc <_ZN7WorkerB3runEv>:
     void run() override {
-    80004500:	ff010113          	addi	sp,sp,-16
-    80004504:	00113423          	sd	ra,8(sp)
-    80004508:	00813023          	sd	s0,0(sp)
-    8000450c:	01010413          	addi	s0,sp,16
+    800043cc:	ff010113          	addi	sp,sp,-16
+    800043d0:	00113423          	sd	ra,8(sp)
+    800043d4:	00813023          	sd	s0,0(sp)
+    800043d8:	01010413          	addi	s0,sp,16
         workerBodyB(nullptr);
-    80004510:	00000593          	li	a1,0
-    80004514:	00000097          	auipc	ra,0x0
-    80004518:	814080e7          	jalr	-2028(ra) # 80003d28 <_ZN7WorkerB11workerBodyBEPv>
+    800043dc:	00000593          	li	a1,0
+    800043e0:	00000097          	auipc	ra,0x0
+    800043e4:	814080e7          	jalr	-2028(ra) # 80003bf4 <_ZN7WorkerB11workerBodyBEPv>
     }
-    8000451c:	00813083          	ld	ra,8(sp)
-    80004520:	00013403          	ld	s0,0(sp)
-    80004524:	01010113          	addi	sp,sp,16
-    80004528:	00008067          	ret
+    800043e8:	00813083          	ld	ra,8(sp)
+    800043ec:	00013403          	ld	s0,0(sp)
+    800043f0:	01010113          	addi	sp,sp,16
+    800043f4:	00008067          	ret
 
-000000008000452c <_ZN7WorkerC3runEv>:
+00000000800043f8 <_ZN7WorkerC3runEv>:
     void run() override {
-    8000452c:	ff010113          	addi	sp,sp,-16
-    80004530:	00113423          	sd	ra,8(sp)
-    80004534:	00813023          	sd	s0,0(sp)
-    80004538:	01010413          	addi	s0,sp,16
+    800043f8:	ff010113          	addi	sp,sp,-16
+    800043fc:	00113423          	sd	ra,8(sp)
+    80004400:	00813023          	sd	s0,0(sp)
+    80004404:	01010413          	addi	s0,sp,16
         workerBodyC(nullptr);
-    8000453c:	00000593          	li	a1,0
-    80004540:	00000097          	auipc	ra,0x0
-    80004544:	8bc080e7          	jalr	-1860(ra) # 80003dfc <_ZN7WorkerC11workerBodyCEPv>
+    80004408:	00000593          	li	a1,0
+    8000440c:	00000097          	auipc	ra,0x0
+    80004410:	8bc080e7          	jalr	-1860(ra) # 80003cc8 <_ZN7WorkerC11workerBodyCEPv>
     }
-    80004548:	00813083          	ld	ra,8(sp)
-    8000454c:	00013403          	ld	s0,0(sp)
-    80004550:	01010113          	addi	sp,sp,16
-    80004554:	00008067          	ret
+    80004414:	00813083          	ld	ra,8(sp)
+    80004418:	00013403          	ld	s0,0(sp)
+    8000441c:	01010113          	addi	sp,sp,16
+    80004420:	00008067          	ret
 
-0000000080004558 <_ZN7WorkerD3runEv>:
+0000000080004424 <_ZN7WorkerD3runEv>:
     void run() override {
-    80004558:	ff010113          	addi	sp,sp,-16
-    8000455c:	00113423          	sd	ra,8(sp)
-    80004560:	00813023          	sd	s0,0(sp)
-    80004564:	01010413          	addi	s0,sp,16
+    80004424:	ff010113          	addi	sp,sp,-16
+    80004428:	00113423          	sd	ra,8(sp)
+    8000442c:	00813023          	sd	s0,0(sp)
+    80004430:	01010413          	addi	s0,sp,16
         workerBodyD(nullptr);
-    80004568:	00000593          	li	a1,0
-    8000456c:	00000097          	auipc	ra,0x0
-    80004570:	a10080e7          	jalr	-1520(ra) # 80003f7c <_ZN7WorkerD11workerBodyDEPv>
+    80004434:	00000593          	li	a1,0
+    80004438:	00000097          	auipc	ra,0x0
+    8000443c:	a10080e7          	jalr	-1520(ra) # 80003e48 <_ZN7WorkerD11workerBodyDEPv>
     }
-    80004574:	00813083          	ld	ra,8(sp)
-    80004578:	00013403          	ld	s0,0(sp)
-    8000457c:	01010113          	addi	sp,sp,16
-    80004580:	00008067          	ret
+    80004440:	00813083          	ld	ra,8(sp)
+    80004444:	00013403          	ld	s0,0(sp)
+    80004448:	01010113          	addi	sp,sp,16
+    8000444c:	00008067          	ret
 
-0000000080004584 <_Z20testConsumerProducerv>:
+0000000080004450 <_Z20testConsumerProducerv>:
 
         td->sem->signal();
     }
 };
 
 void testConsumerProducer() {
-    80004584:	f8010113          	addi	sp,sp,-128
-    80004588:	06113c23          	sd	ra,120(sp)
-    8000458c:	06813823          	sd	s0,112(sp)
-    80004590:	06913423          	sd	s1,104(sp)
-    80004594:	07213023          	sd	s2,96(sp)
-    80004598:	05313c23          	sd	s3,88(sp)
-    8000459c:	05413823          	sd	s4,80(sp)
-    800045a0:	05513423          	sd	s5,72(sp)
-    800045a4:	05613023          	sd	s6,64(sp)
-    800045a8:	03713c23          	sd	s7,56(sp)
-    800045ac:	03813823          	sd	s8,48(sp)
-    800045b0:	03913423          	sd	s9,40(sp)
-    800045b4:	08010413          	addi	s0,sp,128
+    80004450:	f8010113          	addi	sp,sp,-128
+    80004454:	06113c23          	sd	ra,120(sp)
+    80004458:	06813823          	sd	s0,112(sp)
+    8000445c:	06913423          	sd	s1,104(sp)
+    80004460:	07213023          	sd	s2,96(sp)
+    80004464:	05313c23          	sd	s3,88(sp)
+    80004468:	05413823          	sd	s4,80(sp)
+    8000446c:	05513423          	sd	s5,72(sp)
+    80004470:	05613023          	sd	s6,64(sp)
+    80004474:	03713c23          	sd	s7,56(sp)
+    80004478:	03813823          	sd	s8,48(sp)
+    8000447c:	03913423          	sd	s9,40(sp)
+    80004480:	08010413          	addi	s0,sp,128
     delete waitForAll;
     for (int i = 0; i < threadNum; i++) {
         delete producers[i];
     }
     delete consumer;
     delete buffer;
-    800045b8:	00010c13          	mv	s8,sp
+    80004484:	00010c13          	mv	s8,sp
     printString("Unesite broj proizvodjaca?\n");
-    800045bc:	00005517          	auipc	a0,0x5
-    800045c0:	b8c50513          	addi	a0,a0,-1140 # 80009148 <_ZZ13printInteger1mE6digits+0x10>
-    800045c4:	00001097          	auipc	ra,0x1
-    800045c8:	5a8080e7          	jalr	1448(ra) # 80005b6c <_Z11printStringPKc>
+    80004488:	00005517          	auipc	a0,0x5
+    8000448c:	c5850513          	addi	a0,a0,-936 # 800090e0 <_ZZ13printInteger1mE6digits+0x10>
+    80004490:	00001097          	auipc	ra,0x1
+    80004494:	5a8080e7          	jalr	1448(ra) # 80005a38 <_Z11printStringPKc>
     getString(input, 30);
-    800045cc:	01e00593          	li	a1,30
-    800045d0:	f8040493          	addi	s1,s0,-128
-    800045d4:	00048513          	mv	a0,s1
-    800045d8:	00001097          	auipc	ra,0x1
-    800045dc:	61c080e7          	jalr	1564(ra) # 80005bf4 <_Z9getStringPci>
+    80004498:	01e00593          	li	a1,30
+    8000449c:	f8040493          	addi	s1,s0,-128
+    800044a0:	00048513          	mv	a0,s1
+    800044a4:	00001097          	auipc	ra,0x1
+    800044a8:	61c080e7          	jalr	1564(ra) # 80005ac0 <_Z9getStringPci>
     threadNum = stringToInt(input);
-    800045e0:	00048513          	mv	a0,s1
-    800045e4:	00001097          	auipc	ra,0x1
-    800045e8:	6e8080e7          	jalr	1768(ra) # 80005ccc <_Z11stringToIntPKc>
-    800045ec:	00050993          	mv	s3,a0
+    800044ac:	00048513          	mv	a0,s1
+    800044b0:	00001097          	auipc	ra,0x1
+    800044b4:	6e8080e7          	jalr	1768(ra) # 80005b98 <_Z11stringToIntPKc>
+    800044b8:	00050993          	mv	s3,a0
     printString("Unesite velicinu bafera?\n");
-    800045f0:	00005517          	auipc	a0,0x5
-    800045f4:	b7850513          	addi	a0,a0,-1160 # 80009168 <_ZZ13printInteger1mE6digits+0x30>
-    800045f8:	00001097          	auipc	ra,0x1
-    800045fc:	574080e7          	jalr	1396(ra) # 80005b6c <_Z11printStringPKc>
+    800044bc:	00005517          	auipc	a0,0x5
+    800044c0:	c4450513          	addi	a0,a0,-956 # 80009100 <_ZZ13printInteger1mE6digits+0x30>
+    800044c4:	00001097          	auipc	ra,0x1
+    800044c8:	574080e7          	jalr	1396(ra) # 80005a38 <_Z11printStringPKc>
     getString(input, 30);
-    80004600:	01e00593          	li	a1,30
-    80004604:	00048513          	mv	a0,s1
-    80004608:	00001097          	auipc	ra,0x1
-    8000460c:	5ec080e7          	jalr	1516(ra) # 80005bf4 <_Z9getStringPci>
+    800044cc:	01e00593          	li	a1,30
+    800044d0:	00048513          	mv	a0,s1
+    800044d4:	00001097          	auipc	ra,0x1
+    800044d8:	5ec080e7          	jalr	1516(ra) # 80005ac0 <_Z9getStringPci>
     n = stringToInt(input);
-    80004610:	00048513          	mv	a0,s1
-    80004614:	00001097          	auipc	ra,0x1
-    80004618:	6b8080e7          	jalr	1720(ra) # 80005ccc <_Z11stringToIntPKc>
-    8000461c:	00050493          	mv	s1,a0
+    800044dc:	00048513          	mv	a0,s1
+    800044e0:	00001097          	auipc	ra,0x1
+    800044e4:	6b8080e7          	jalr	1720(ra) # 80005b98 <_Z11stringToIntPKc>
+    800044e8:	00050493          	mv	s1,a0
     printString("Broj proizvodjaca ");
-    80004620:	00005517          	auipc	a0,0x5
-    80004624:	b6850513          	addi	a0,a0,-1176 # 80009188 <_ZZ13printInteger1mE6digits+0x50>
-    80004628:	00001097          	auipc	ra,0x1
-    8000462c:	544080e7          	jalr	1348(ra) # 80005b6c <_Z11printStringPKc>
+    800044ec:	00005517          	auipc	a0,0x5
+    800044f0:	c3450513          	addi	a0,a0,-972 # 80009120 <_ZZ13printInteger1mE6digits+0x50>
+    800044f4:	00001097          	auipc	ra,0x1
+    800044f8:	544080e7          	jalr	1348(ra) # 80005a38 <_Z11printStringPKc>
     printInt(threadNum);
-    80004630:	00000613          	li	a2,0
-    80004634:	00a00593          	li	a1,10
-    80004638:	00098513          	mv	a0,s3
-    8000463c:	00001097          	auipc	ra,0x1
-    80004640:	6e0080e7          	jalr	1760(ra) # 80005d1c <_Z8printIntiii>
+    800044fc:	00000613          	li	a2,0
+    80004500:	00a00593          	li	a1,10
+    80004504:	00098513          	mv	a0,s3
+    80004508:	00001097          	auipc	ra,0x1
+    8000450c:	6e0080e7          	jalr	1760(ra) # 80005be8 <_Z8printIntiii>
     printString(" i velicina bafera ");
-    80004644:	00005517          	auipc	a0,0x5
-    80004648:	b5c50513          	addi	a0,a0,-1188 # 800091a0 <_ZZ13printInteger1mE6digits+0x68>
-    8000464c:	00001097          	auipc	ra,0x1
-    80004650:	520080e7          	jalr	1312(ra) # 80005b6c <_Z11printStringPKc>
+    80004510:	00005517          	auipc	a0,0x5
+    80004514:	c2850513          	addi	a0,a0,-984 # 80009138 <_ZZ13printInteger1mE6digits+0x68>
+    80004518:	00001097          	auipc	ra,0x1
+    8000451c:	520080e7          	jalr	1312(ra) # 80005a38 <_Z11printStringPKc>
     printInt(n);
-    80004654:	00000613          	li	a2,0
-    80004658:	00a00593          	li	a1,10
-    8000465c:	00048513          	mv	a0,s1
-    80004660:	00001097          	auipc	ra,0x1
-    80004664:	6bc080e7          	jalr	1724(ra) # 80005d1c <_Z8printIntiii>
+    80004520:	00000613          	li	a2,0
+    80004524:	00a00593          	li	a1,10
+    80004528:	00048513          	mv	a0,s1
+    8000452c:	00001097          	auipc	ra,0x1
+    80004530:	6bc080e7          	jalr	1724(ra) # 80005be8 <_Z8printIntiii>
     printString(".\n");
-    80004668:	00005517          	auipc	a0,0x5
-    8000466c:	b5050513          	addi	a0,a0,-1200 # 800091b8 <_ZZ13printInteger1mE6digits+0x80>
-    80004670:	00001097          	auipc	ra,0x1
-    80004674:	4fc080e7          	jalr	1276(ra) # 80005b6c <_Z11printStringPKc>
+    80004534:	00005517          	auipc	a0,0x5
+    80004538:	c1c50513          	addi	a0,a0,-996 # 80009150 <_ZZ13printInteger1mE6digits+0x80>
+    8000453c:	00001097          	auipc	ra,0x1
+    80004540:	4fc080e7          	jalr	1276(ra) # 80005a38 <_Z11printStringPKc>
     if (threadNum > n) {
-    80004678:	0334c463          	blt	s1,s3,800046a0 <_Z20testConsumerProducerv+0x11c>
+    80004544:	0334c463          	blt	s1,s3,8000456c <_Z20testConsumerProducerv+0x11c>
     } else if (threadNum < 1) {
-    8000467c:	03305c63          	blez	s3,800046b4 <_Z20testConsumerProducerv+0x130>
+    80004548:	03305c63          	blez	s3,80004580 <_Z20testConsumerProducerv+0x130>
     BufferCPP *buffer = new BufferCPP(n);
-    80004680:	03800513          	li	a0,56
-    80004684:	ffffe097          	auipc	ra,0xffffe
-    80004688:	8d0080e7          	jalr	-1840(ra) # 80001f54 <_Znwm>
-    8000468c:	00050a93          	mv	s5,a0
-    80004690:	00048593          	mv	a1,s1
-    80004694:	00001097          	auipc	ra,0x1
-    80004698:	7a8080e7          	jalr	1960(ra) # 80005e3c <_ZN9BufferCPPC1Ei>
-    8000469c:	0300006f          	j	800046cc <_Z20testConsumerProducerv+0x148>
+    8000454c:	03800513          	li	a0,56
+    80004550:	ffffd097          	auipc	ra,0xffffd
+    80004554:	600080e7          	jalr	1536(ra) # 80001b50 <_Znwm>
+    80004558:	00050a93          	mv	s5,a0
+    8000455c:	00048593          	mv	a1,s1
+    80004560:	00001097          	auipc	ra,0x1
+    80004564:	7a8080e7          	jalr	1960(ra) # 80005d08 <_ZN9BufferCPPC1Ei>
+    80004568:	0300006f          	j	80004598 <_Z20testConsumerProducerv+0x148>
         printString("Broj proizvodjaca ne sme biti manji od velicine bafera!\n");
-    800046a0:	00005517          	auipc	a0,0x5
-    800046a4:	b2050513          	addi	a0,a0,-1248 # 800091c0 <_ZZ13printInteger1mE6digits+0x88>
-    800046a8:	00001097          	auipc	ra,0x1
-    800046ac:	4c4080e7          	jalr	1220(ra) # 80005b6c <_Z11printStringPKc>
+    8000456c:	00005517          	auipc	a0,0x5
+    80004570:	bec50513          	addi	a0,a0,-1044 # 80009158 <_ZZ13printInteger1mE6digits+0x88>
+    80004574:	00001097          	auipc	ra,0x1
+    80004578:	4c4080e7          	jalr	1220(ra) # 80005a38 <_Z11printStringPKc>
         return;
-    800046b0:	0140006f          	j	800046c4 <_Z20testConsumerProducerv+0x140>
+    8000457c:	0140006f          	j	80004590 <_Z20testConsumerProducerv+0x140>
         printString("Broj proizvodjaca mora biti veci od nula!\n");
-    800046b4:	00005517          	auipc	a0,0x5
-    800046b8:	b4c50513          	addi	a0,a0,-1204 # 80009200 <_ZZ13printInteger1mE6digits+0xc8>
-    800046bc:	00001097          	auipc	ra,0x1
-    800046c0:	4b0080e7          	jalr	1200(ra) # 80005b6c <_Z11printStringPKc>
+    80004580:	00005517          	auipc	a0,0x5
+    80004584:	c1850513          	addi	a0,a0,-1000 # 80009198 <_ZZ13printInteger1mE6digits+0xc8>
+    80004588:	00001097          	auipc	ra,0x1
+    8000458c:	4b0080e7          	jalr	1200(ra) # 80005a38 <_Z11printStringPKc>
         return;
-    800046c4:	000c0113          	mv	sp,s8
-    800046c8:	2140006f          	j	800048dc <_Z20testConsumerProducerv+0x358>
+    80004590:	000c0113          	mv	sp,s8
+    80004594:	2140006f          	j	800047a8 <_Z20testConsumerProducerv+0x358>
     waitForAll = new Semaphore(0);
-    800046cc:	01000513          	li	a0,16
-    800046d0:	ffffe097          	auipc	ra,0xffffe
-    800046d4:	884080e7          	jalr	-1916(ra) # 80001f54 <_Znwm>
-    800046d8:	00050913          	mv	s2,a0
-    800046dc:	00000593          	li	a1,0
-    800046e0:	ffffe097          	auipc	ra,0xffffe
-    800046e4:	b30080e7          	jalr	-1232(ra) # 80002210 <_ZN9SemaphoreC1Ej>
-    800046e8:	00007797          	auipc	a5,0x7
-    800046ec:	4927b023          	sd	s2,1152(a5) # 8000bb68 <_ZL10waitForAll>
+    80004598:	01000513          	li	a0,16
+    8000459c:	ffffd097          	auipc	ra,0xffffd
+    800045a0:	5b4080e7          	jalr	1460(ra) # 80001b50 <_Znwm>
+    800045a4:	00050913          	mv	s2,a0
+    800045a8:	00000593          	li	a1,0
+    800045ac:	ffffe097          	auipc	ra,0xffffe
+    800045b0:	860080e7          	jalr	-1952(ra) # 80001e0c <_ZN9SemaphoreC1Ej>
+    800045b4:	00007797          	auipc	a5,0x7
+    800045b8:	6527ba23          	sd	s2,1620(a5) # 8000bc08 <_ZL10waitForAll>
     Thread *producers[threadNum];
-    800046f0:	00399793          	slli	a5,s3,0x3
-    800046f4:	00f78793          	addi	a5,a5,15
-    800046f8:	ff07f793          	andi	a5,a5,-16
-    800046fc:	40f10133          	sub	sp,sp,a5
-    80004700:	00010a13          	mv	s4,sp
+    800045bc:	00399793          	slli	a5,s3,0x3
+    800045c0:	00f78793          	addi	a5,a5,15
+    800045c4:	ff07f793          	andi	a5,a5,-16
+    800045c8:	40f10133          	sub	sp,sp,a5
+    800045cc:	00010a13          	mv	s4,sp
     thread_data threadData[threadNum + 1];
-    80004704:	0019871b          	addiw	a4,s3,1
-    80004708:	00171793          	slli	a5,a4,0x1
-    8000470c:	00e787b3          	add	a5,a5,a4
-    80004710:	00379793          	slli	a5,a5,0x3
-    80004714:	00f78793          	addi	a5,a5,15
-    80004718:	ff07f793          	andi	a5,a5,-16
-    8000471c:	40f10133          	sub	sp,sp,a5
-    80004720:	00010b13          	mv	s6,sp
+    800045d0:	0019871b          	addiw	a4,s3,1
+    800045d4:	00171793          	slli	a5,a4,0x1
+    800045d8:	00e787b3          	add	a5,a5,a4
+    800045dc:	00379793          	slli	a5,a5,0x3
+    800045e0:	00f78793          	addi	a5,a5,15
+    800045e4:	ff07f793          	andi	a5,a5,-16
+    800045e8:	40f10133          	sub	sp,sp,a5
+    800045ec:	00010b13          	mv	s6,sp
     threadData[threadNum].id = threadNum;
-    80004724:	00199493          	slli	s1,s3,0x1
-    80004728:	013484b3          	add	s1,s1,s3
-    8000472c:	00349493          	slli	s1,s1,0x3
-    80004730:	009b04b3          	add	s1,s6,s1
-    80004734:	0134a023          	sw	s3,0(s1)
+    800045f0:	00199493          	slli	s1,s3,0x1
+    800045f4:	013484b3          	add	s1,s1,s3
+    800045f8:	00349493          	slli	s1,s1,0x3
+    800045fc:	009b04b3          	add	s1,s6,s1
+    80004600:	0134a023          	sw	s3,0(s1)
     threadData[threadNum].buffer = buffer;
-    80004738:	0154b423          	sd	s5,8(s1)
+    80004604:	0154b423          	sd	s5,8(s1)
     threadData[threadNum].sem = waitForAll;
-    8000473c:	0124b823          	sd	s2,16(s1)
+    80004608:	0124b823          	sd	s2,16(s1)
     Thread *consumer = new Consumer(&threadData[threadNum]);
-    80004740:	02800513          	li	a0,40
-    80004744:	ffffe097          	auipc	ra,0xffffe
-    80004748:	810080e7          	jalr	-2032(ra) # 80001f54 <_Znwm>
-    8000474c:	00050b93          	mv	s7,a0
+    8000460c:	02800513          	li	a0,40
+    80004610:	ffffd097          	auipc	ra,0xffffd
+    80004614:	540080e7          	jalr	1344(ra) # 80001b50 <_Znwm>
+    80004618:	00050b93          	mv	s7,a0
     Consumer(thread_data *_td) : Thread(), td(_td) {}
-    80004750:	ffffe097          	auipc	ra,0xffffe
-    80004754:	a68080e7          	jalr	-1432(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    80004758:	00007797          	auipc	a5,0x7
-    8000475c:	1d878793          	addi	a5,a5,472 # 8000b930 <_ZTV8Consumer+0x10>
-    80004760:	00fbb023          	sd	a5,0(s7)
-    80004764:	029bb023          	sd	s1,32(s7)
+    8000461c:	ffffd097          	auipc	ra,0xffffd
+    80004620:	798080e7          	jalr	1944(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80004624:	00007797          	auipc	a5,0x7
+    80004628:	3ac78793          	addi	a5,a5,940 # 8000b9d0 <_ZTV8Consumer+0x10>
+    8000462c:	00fbb023          	sd	a5,0(s7)
+    80004630:	029bb023          	sd	s1,32(s7)
     consumer->start();
-    80004768:	000b8513          	mv	a0,s7
-    8000476c:	ffffe097          	auipc	ra,0xffffe
-    80004770:	9d0080e7          	jalr	-1584(ra) # 8000213c <_ZN6Thread5startEv>
+    80004634:	000b8513          	mv	a0,s7
+    80004638:	ffffd097          	auipc	ra,0xffffd
+    8000463c:	700080e7          	jalr	1792(ra) # 80001d38 <_ZN6Thread5startEv>
     threadData[0].id = 0;
-    80004774:	000b2023          	sw	zero,0(s6)
+    80004640:	000b2023          	sw	zero,0(s6)
     threadData[0].buffer = buffer;
-    80004778:	015b3423          	sd	s5,8(s6)
+    80004644:	015b3423          	sd	s5,8(s6)
     threadData[0].sem = waitForAll;
-    8000477c:	00007797          	auipc	a5,0x7
-    80004780:	3ec7b783          	ld	a5,1004(a5) # 8000bb68 <_ZL10waitForAll>
-    80004784:	00fb3823          	sd	a5,16(s6)
+    80004648:	00007797          	auipc	a5,0x7
+    8000464c:	5c07b783          	ld	a5,1472(a5) # 8000bc08 <_ZL10waitForAll>
+    80004650:	00fb3823          	sd	a5,16(s6)
     producers[0] = new ProducerKeyborad(&threadData[0]);
-    80004788:	02800513          	li	a0,40
-    8000478c:	ffffd097          	auipc	ra,0xffffd
-    80004790:	7c8080e7          	jalr	1992(ra) # 80001f54 <_Znwm>
-    80004794:	00050493          	mv	s1,a0
+    80004654:	02800513          	li	a0,40
+    80004658:	ffffd097          	auipc	ra,0xffffd
+    8000465c:	4f8080e7          	jalr	1272(ra) # 80001b50 <_Znwm>
+    80004660:	00050493          	mv	s1,a0
     ProducerKeyborad(thread_data *_td) : Thread(), td(_td) {}
-    80004798:	ffffe097          	auipc	ra,0xffffe
-    8000479c:	a20080e7          	jalr	-1504(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    800047a0:	00007797          	auipc	a5,0x7
-    800047a4:	14078793          	addi	a5,a5,320 # 8000b8e0 <_ZTV16ProducerKeyborad+0x10>
-    800047a8:	00f4b023          	sd	a5,0(s1)
-    800047ac:	0364b023          	sd	s6,32(s1)
+    80004664:	ffffd097          	auipc	ra,0xffffd
+    80004668:	750080e7          	jalr	1872(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    8000466c:	00007797          	auipc	a5,0x7
+    80004670:	31478793          	addi	a5,a5,788 # 8000b980 <_ZTV16ProducerKeyborad+0x10>
+    80004674:	00f4b023          	sd	a5,0(s1)
+    80004678:	0364b023          	sd	s6,32(s1)
     producers[0] = new ProducerKeyborad(&threadData[0]);
-    800047b0:	009a3023          	sd	s1,0(s4)
+    8000467c:	009a3023          	sd	s1,0(s4)
     producers[0]->start();
-    800047b4:	00048513          	mv	a0,s1
-    800047b8:	ffffe097          	auipc	ra,0xffffe
-    800047bc:	984080e7          	jalr	-1660(ra) # 8000213c <_ZN6Thread5startEv>
+    80004680:	00048513          	mv	a0,s1
+    80004684:	ffffd097          	auipc	ra,0xffffd
+    80004688:	6b4080e7          	jalr	1716(ra) # 80001d38 <_ZN6Thread5startEv>
     for (int i = 1; i < threadNum; i++) {
-    800047c0:	00100913          	li	s2,1
-    800047c4:	0300006f          	j	800047f4 <_Z20testConsumerProducerv+0x270>
+    8000468c:	00100913          	li	s2,1
+    80004690:	0300006f          	j	800046c0 <_Z20testConsumerProducerv+0x270>
     Producer(thread_data *_td) : Thread(), td(_td) {}
-    800047c8:	00007797          	auipc	a5,0x7
-    800047cc:	14078793          	addi	a5,a5,320 # 8000b908 <_ZTV8Producer+0x10>
-    800047d0:	00fcb023          	sd	a5,0(s9)
-    800047d4:	029cb023          	sd	s1,32(s9)
+    80004694:	00007797          	auipc	a5,0x7
+    80004698:	31478793          	addi	a5,a5,788 # 8000b9a8 <_ZTV8Producer+0x10>
+    8000469c:	00fcb023          	sd	a5,0(s9)
+    800046a0:	029cb023          	sd	s1,32(s9)
         producers[i] = new Producer(&threadData[i]);
-    800047d8:	00391793          	slli	a5,s2,0x3
-    800047dc:	00fa07b3          	add	a5,s4,a5
-    800047e0:	0197b023          	sd	s9,0(a5)
+    800046a4:	00391793          	slli	a5,s2,0x3
+    800046a8:	00fa07b3          	add	a5,s4,a5
+    800046ac:	0197b023          	sd	s9,0(a5)
         producers[i]->start();
-    800047e4:	000c8513          	mv	a0,s9
-    800047e8:	ffffe097          	auipc	ra,0xffffe
-    800047ec:	954080e7          	jalr	-1708(ra) # 8000213c <_ZN6Thread5startEv>
+    800046b0:	000c8513          	mv	a0,s9
+    800046b4:	ffffd097          	auipc	ra,0xffffd
+    800046b8:	684080e7          	jalr	1668(ra) # 80001d38 <_ZN6Thread5startEv>
     for (int i = 1; i < threadNum; i++) {
-    800047f0:	0019091b          	addiw	s2,s2,1
-    800047f4:	05395263          	bge	s2,s3,80004838 <_Z20testConsumerProducerv+0x2b4>
+    800046bc:	0019091b          	addiw	s2,s2,1
+    800046c0:	05395263          	bge	s2,s3,80004704 <_Z20testConsumerProducerv+0x2b4>
         threadData[i].id = i;
-    800047f8:	00191493          	slli	s1,s2,0x1
-    800047fc:	012484b3          	add	s1,s1,s2
-    80004800:	00349493          	slli	s1,s1,0x3
-    80004804:	009b04b3          	add	s1,s6,s1
-    80004808:	0124a023          	sw	s2,0(s1)
+    800046c4:	00191493          	slli	s1,s2,0x1
+    800046c8:	012484b3          	add	s1,s1,s2
+    800046cc:	00349493          	slli	s1,s1,0x3
+    800046d0:	009b04b3          	add	s1,s6,s1
+    800046d4:	0124a023          	sw	s2,0(s1)
         threadData[i].buffer = buffer;
-    8000480c:	0154b423          	sd	s5,8(s1)
+    800046d8:	0154b423          	sd	s5,8(s1)
         threadData[i].sem = waitForAll;
-    80004810:	00007797          	auipc	a5,0x7
-    80004814:	3587b783          	ld	a5,856(a5) # 8000bb68 <_ZL10waitForAll>
-    80004818:	00f4b823          	sd	a5,16(s1)
+    800046dc:	00007797          	auipc	a5,0x7
+    800046e0:	52c7b783          	ld	a5,1324(a5) # 8000bc08 <_ZL10waitForAll>
+    800046e4:	00f4b823          	sd	a5,16(s1)
         producers[i] = new Producer(&threadData[i]);
-    8000481c:	02800513          	li	a0,40
-    80004820:	ffffd097          	auipc	ra,0xffffd
-    80004824:	734080e7          	jalr	1844(ra) # 80001f54 <_Znwm>
-    80004828:	00050c93          	mv	s9,a0
+    800046e8:	02800513          	li	a0,40
+    800046ec:	ffffd097          	auipc	ra,0xffffd
+    800046f0:	464080e7          	jalr	1124(ra) # 80001b50 <_Znwm>
+    800046f4:	00050c93          	mv	s9,a0
     Producer(thread_data *_td) : Thread(), td(_td) {}
-    8000482c:	ffffe097          	auipc	ra,0xffffe
-    80004830:	98c080e7          	jalr	-1652(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    80004834:	f95ff06f          	j	800047c8 <_Z20testConsumerProducerv+0x244>
+    800046f8:	ffffd097          	auipc	ra,0xffffd
+    800046fc:	6bc080e7          	jalr	1724(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80004700:	f95ff06f          	j	80004694 <_Z20testConsumerProducerv+0x244>
     Thread::dispatch();
-    80004838:	ffffe097          	auipc	ra,0xffffe
-    8000483c:	958080e7          	jalr	-1704(ra) # 80002190 <_ZN6Thread8dispatchEv>
+    80004704:	ffffd097          	auipc	ra,0xffffd
+    80004708:	688080e7          	jalr	1672(ra) # 80001d8c <_ZN6Thread8dispatchEv>
     for (int i = 0; i <= threadNum; i++) {
-    80004840:	00000493          	li	s1,0
-    80004844:	0099ce63          	blt	s3,s1,80004860 <_Z20testConsumerProducerv+0x2dc>
+    8000470c:	00000493          	li	s1,0
+    80004710:	0099ce63          	blt	s3,s1,8000472c <_Z20testConsumerProducerv+0x2dc>
         waitForAll->wait();
-    80004848:	00007517          	auipc	a0,0x7
-    8000484c:	32053503          	ld	a0,800(a0) # 8000bb68 <_ZL10waitForAll>
-    80004850:	ffffe097          	auipc	ra,0xffffe
-    80004854:	9f8080e7          	jalr	-1544(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80004714:	00007517          	auipc	a0,0x7
+    80004718:	4f453503          	ld	a0,1268(a0) # 8000bc08 <_ZL10waitForAll>
+    8000471c:	ffffd097          	auipc	ra,0xffffd
+    80004720:	728080e7          	jalr	1832(ra) # 80001e44 <_ZN9Semaphore4waitEv>
     for (int i = 0; i <= threadNum; i++) {
-    80004858:	0014849b          	addiw	s1,s1,1
-    8000485c:	fe9ff06f          	j	80004844 <_Z20testConsumerProducerv+0x2c0>
+    80004724:	0014849b          	addiw	s1,s1,1
+    80004728:	fe9ff06f          	j	80004710 <_Z20testConsumerProducerv+0x2c0>
     delete waitForAll;
-    80004860:	00007517          	auipc	a0,0x7
-    80004864:	30853503          	ld	a0,776(a0) # 8000bb68 <_ZL10waitForAll>
-    80004868:	00050863          	beqz	a0,80004878 <_Z20testConsumerProducerv+0x2f4>
-    8000486c:	00053783          	ld	a5,0(a0)
-    80004870:	0087b783          	ld	a5,8(a5)
-    80004874:	000780e7          	jalr	a5
+    8000472c:	00007517          	auipc	a0,0x7
+    80004730:	4dc53503          	ld	a0,1244(a0) # 8000bc08 <_ZL10waitForAll>
+    80004734:	00050863          	beqz	a0,80004744 <_Z20testConsumerProducerv+0x2f4>
+    80004738:	00053783          	ld	a5,0(a0)
+    8000473c:	0087b783          	ld	a5,8(a5)
+    80004740:	000780e7          	jalr	a5
     for (int i = 0; i <= threadNum; i++) {
-    80004878:	00000493          	li	s1,0
-    8000487c:	0080006f          	j	80004884 <_Z20testConsumerProducerv+0x300>
+    80004744:	00000493          	li	s1,0
+    80004748:	0080006f          	j	80004750 <_Z20testConsumerProducerv+0x300>
     for (int i = 0; i < threadNum; i++) {
-    80004880:	0014849b          	addiw	s1,s1,1
-    80004884:	0334d263          	bge	s1,s3,800048a8 <_Z20testConsumerProducerv+0x324>
+    8000474c:	0014849b          	addiw	s1,s1,1
+    80004750:	0334d263          	bge	s1,s3,80004774 <_Z20testConsumerProducerv+0x324>
         delete producers[i];
-    80004888:	00349793          	slli	a5,s1,0x3
-    8000488c:	00fa07b3          	add	a5,s4,a5
-    80004890:	0007b503          	ld	a0,0(a5)
-    80004894:	fe0506e3          	beqz	a0,80004880 <_Z20testConsumerProducerv+0x2fc>
-    80004898:	00053783          	ld	a5,0(a0)
-    8000489c:	0087b783          	ld	a5,8(a5)
-    800048a0:	000780e7          	jalr	a5
-    800048a4:	fddff06f          	j	80004880 <_Z20testConsumerProducerv+0x2fc>
+    80004754:	00349793          	slli	a5,s1,0x3
+    80004758:	00fa07b3          	add	a5,s4,a5
+    8000475c:	0007b503          	ld	a0,0(a5)
+    80004760:	fe0506e3          	beqz	a0,8000474c <_Z20testConsumerProducerv+0x2fc>
+    80004764:	00053783          	ld	a5,0(a0)
+    80004768:	0087b783          	ld	a5,8(a5)
+    8000476c:	000780e7          	jalr	a5
+    80004770:	fddff06f          	j	8000474c <_Z20testConsumerProducerv+0x2fc>
     delete consumer;
-    800048a8:	000b8a63          	beqz	s7,800048bc <_Z20testConsumerProducerv+0x338>
-    800048ac:	000bb783          	ld	a5,0(s7)
-    800048b0:	0087b783          	ld	a5,8(a5)
-    800048b4:	000b8513          	mv	a0,s7
-    800048b8:	000780e7          	jalr	a5
+    80004774:	000b8a63          	beqz	s7,80004788 <_Z20testConsumerProducerv+0x338>
+    80004778:	000bb783          	ld	a5,0(s7)
+    8000477c:	0087b783          	ld	a5,8(a5)
+    80004780:	000b8513          	mv	a0,s7
+    80004784:	000780e7          	jalr	a5
     delete buffer;
-    800048bc:	000a8e63          	beqz	s5,800048d8 <_Z20testConsumerProducerv+0x354>
-    800048c0:	000a8513          	mv	a0,s5
-    800048c4:	00002097          	auipc	ra,0x2
-    800048c8:	870080e7          	jalr	-1936(ra) # 80006134 <_ZN9BufferCPPD1Ev>
-    800048cc:	000a8513          	mv	a0,s5
-    800048d0:	ffffd097          	auipc	ra,0xffffd
-    800048d4:	6d4080e7          	jalr	1748(ra) # 80001fa4 <_ZdlPv>
-    800048d8:	000c0113          	mv	sp,s8
+    80004788:	000a8e63          	beqz	s5,800047a4 <_Z20testConsumerProducerv+0x354>
+    8000478c:	000a8513          	mv	a0,s5
+    80004790:	00002097          	auipc	ra,0x2
+    80004794:	870080e7          	jalr	-1936(ra) # 80006000 <_ZN9BufferCPPD1Ev>
+    80004798:	000a8513          	mv	a0,s5
+    8000479c:	ffffd097          	auipc	ra,0xffffd
+    800047a0:	404080e7          	jalr	1028(ra) # 80001ba0 <_ZdlPv>
+    800047a4:	000c0113          	mv	sp,s8
 }
-    800048dc:	f8040113          	addi	sp,s0,-128
-    800048e0:	07813083          	ld	ra,120(sp)
-    800048e4:	07013403          	ld	s0,112(sp)
-    800048e8:	06813483          	ld	s1,104(sp)
-    800048ec:	06013903          	ld	s2,96(sp)
-    800048f0:	05813983          	ld	s3,88(sp)
-    800048f4:	05013a03          	ld	s4,80(sp)
-    800048f8:	04813a83          	ld	s5,72(sp)
-    800048fc:	04013b03          	ld	s6,64(sp)
-    80004900:	03813b83          	ld	s7,56(sp)
-    80004904:	03013c03          	ld	s8,48(sp)
-    80004908:	02813c83          	ld	s9,40(sp)
-    8000490c:	08010113          	addi	sp,sp,128
-    80004910:	00008067          	ret
-    80004914:	00050493          	mv	s1,a0
+    800047a8:	f8040113          	addi	sp,s0,-128
+    800047ac:	07813083          	ld	ra,120(sp)
+    800047b0:	07013403          	ld	s0,112(sp)
+    800047b4:	06813483          	ld	s1,104(sp)
+    800047b8:	06013903          	ld	s2,96(sp)
+    800047bc:	05813983          	ld	s3,88(sp)
+    800047c0:	05013a03          	ld	s4,80(sp)
+    800047c4:	04813a83          	ld	s5,72(sp)
+    800047c8:	04013b03          	ld	s6,64(sp)
+    800047cc:	03813b83          	ld	s7,56(sp)
+    800047d0:	03013c03          	ld	s8,48(sp)
+    800047d4:	02813c83          	ld	s9,40(sp)
+    800047d8:	08010113          	addi	sp,sp,128
+    800047dc:	00008067          	ret
+    800047e0:	00050493          	mv	s1,a0
     BufferCPP *buffer = new BufferCPP(n);
-    80004918:	000a8513          	mv	a0,s5
-    8000491c:	ffffd097          	auipc	ra,0xffffd
-    80004920:	688080e7          	jalr	1672(ra) # 80001fa4 <_ZdlPv>
-    80004924:	00048513          	mv	a0,s1
-    80004928:	00008097          	auipc	ra,0x8
-    8000492c:	340080e7          	jalr	832(ra) # 8000cc68 <_Unwind_Resume>
-    80004930:	00050493          	mv	s1,a0
+    800047e4:	000a8513          	mv	a0,s5
+    800047e8:	ffffd097          	auipc	ra,0xffffd
+    800047ec:	3b8080e7          	jalr	952(ra) # 80001ba0 <_ZdlPv>
+    800047f0:	00048513          	mv	a0,s1
+    800047f4:	00008097          	auipc	ra,0x8
+    800047f8:	514080e7          	jalr	1300(ra) # 8000cd08 <_Unwind_Resume>
+    800047fc:	00050493          	mv	s1,a0
     waitForAll = new Semaphore(0);
-    80004934:	00090513          	mv	a0,s2
-    80004938:	ffffd097          	auipc	ra,0xffffd
-    8000493c:	66c080e7          	jalr	1644(ra) # 80001fa4 <_ZdlPv>
-    80004940:	00048513          	mv	a0,s1
-    80004944:	00008097          	auipc	ra,0x8
-    80004948:	324080e7          	jalr	804(ra) # 8000cc68 <_Unwind_Resume>
-    8000494c:	00050493          	mv	s1,a0
+    80004800:	00090513          	mv	a0,s2
+    80004804:	ffffd097          	auipc	ra,0xffffd
+    80004808:	39c080e7          	jalr	924(ra) # 80001ba0 <_ZdlPv>
+    8000480c:	00048513          	mv	a0,s1
+    80004810:	00008097          	auipc	ra,0x8
+    80004814:	4f8080e7          	jalr	1272(ra) # 8000cd08 <_Unwind_Resume>
+    80004818:	00050493          	mv	s1,a0
     Thread *consumer = new Consumer(&threadData[threadNum]);
-    80004950:	000b8513          	mv	a0,s7
-    80004954:	ffffd097          	auipc	ra,0xffffd
-    80004958:	650080e7          	jalr	1616(ra) # 80001fa4 <_ZdlPv>
-    8000495c:	00048513          	mv	a0,s1
-    80004960:	00008097          	auipc	ra,0x8
-    80004964:	308080e7          	jalr	776(ra) # 8000cc68 <_Unwind_Resume>
-    80004968:	00050913          	mv	s2,a0
+    8000481c:	000b8513          	mv	a0,s7
+    80004820:	ffffd097          	auipc	ra,0xffffd
+    80004824:	380080e7          	jalr	896(ra) # 80001ba0 <_ZdlPv>
+    80004828:	00048513          	mv	a0,s1
+    8000482c:	00008097          	auipc	ra,0x8
+    80004830:	4dc080e7          	jalr	1244(ra) # 8000cd08 <_Unwind_Resume>
+    80004834:	00050913          	mv	s2,a0
     producers[0] = new ProducerKeyborad(&threadData[0]);
-    8000496c:	00048513          	mv	a0,s1
-    80004970:	ffffd097          	auipc	ra,0xffffd
-    80004974:	634080e7          	jalr	1588(ra) # 80001fa4 <_ZdlPv>
-    80004978:	00090513          	mv	a0,s2
-    8000497c:	00008097          	auipc	ra,0x8
-    80004980:	2ec080e7          	jalr	748(ra) # 8000cc68 <_Unwind_Resume>
-    80004984:	00050493          	mv	s1,a0
+    80004838:	00048513          	mv	a0,s1
+    8000483c:	ffffd097          	auipc	ra,0xffffd
+    80004840:	364080e7          	jalr	868(ra) # 80001ba0 <_ZdlPv>
+    80004844:	00090513          	mv	a0,s2
+    80004848:	00008097          	auipc	ra,0x8
+    8000484c:	4c0080e7          	jalr	1216(ra) # 8000cd08 <_Unwind_Resume>
+    80004850:	00050493          	mv	s1,a0
         producers[i] = new Producer(&threadData[i]);
-    80004988:	000c8513          	mv	a0,s9
-    8000498c:	ffffd097          	auipc	ra,0xffffd
-    80004990:	618080e7          	jalr	1560(ra) # 80001fa4 <_ZdlPv>
-    80004994:	00048513          	mv	a0,s1
-    80004998:	00008097          	auipc	ra,0x8
-    8000499c:	2d0080e7          	jalr	720(ra) # 8000cc68 <_Unwind_Resume>
+    80004854:	000c8513          	mv	a0,s9
+    80004858:	ffffd097          	auipc	ra,0xffffd
+    8000485c:	348080e7          	jalr	840(ra) # 80001ba0 <_ZdlPv>
+    80004860:	00048513          	mv	a0,s1
+    80004864:	00008097          	auipc	ra,0x8
+    80004868:	4a4080e7          	jalr	1188(ra) # 8000cd08 <_Unwind_Resume>
 
-00000000800049a0 <_ZN8Consumer3runEv>:
+000000008000486c <_ZN8Consumer3runEv>:
     void run() override {
-    800049a0:	fd010113          	addi	sp,sp,-48
-    800049a4:	02113423          	sd	ra,40(sp)
-    800049a8:	02813023          	sd	s0,32(sp)
-    800049ac:	00913c23          	sd	s1,24(sp)
-    800049b0:	01213823          	sd	s2,16(sp)
-    800049b4:	01313423          	sd	s3,8(sp)
-    800049b8:	03010413          	addi	s0,sp,48
-    800049bc:	00050913          	mv	s2,a0
+    8000486c:	fd010113          	addi	sp,sp,-48
+    80004870:	02113423          	sd	ra,40(sp)
+    80004874:	02813023          	sd	s0,32(sp)
+    80004878:	00913c23          	sd	s1,24(sp)
+    8000487c:	01213823          	sd	s2,16(sp)
+    80004880:	01313423          	sd	s3,8(sp)
+    80004884:	03010413          	addi	s0,sp,48
+    80004888:	00050913          	mv	s2,a0
         int i = 0;
-    800049c0:	00000993          	li	s3,0
-    800049c4:	0100006f          	j	800049d4 <_ZN8Consumer3runEv+0x34>
+    8000488c:	00000993          	li	s3,0
+    80004890:	0100006f          	j	800048a0 <_ZN8Consumer3runEv+0x34>
                 Console::putc('\n');
-    800049c8:	00a00513          	li	a0,10
-    800049cc:	ffffe097          	auipc	ra,0xffffe
-    800049d0:	8fc080e7          	jalr	-1796(ra) # 800022c8 <_ZN7Console4putcEc>
+    80004894:	00a00513          	li	a0,10
+    80004898:	ffffd097          	auipc	ra,0xffffd
+    8000489c:	684080e7          	jalr	1668(ra) # 80001f1c <_ZN7Console4putcEc>
         while (!threadEnd) {
-    800049d4:	00007797          	auipc	a5,0x7
-    800049d8:	18c7a783          	lw	a5,396(a5) # 8000bb60 <_ZL9threadEnd>
-    800049dc:	04079a63          	bnez	a5,80004a30 <_ZN8Consumer3runEv+0x90>
+    800048a0:	00007797          	auipc	a5,0x7
+    800048a4:	3607a783          	lw	a5,864(a5) # 8000bc00 <_ZL9threadEnd>
+    800048a8:	04079a63          	bnez	a5,800048fc <_ZN8Consumer3runEv+0x90>
             int key = td->buffer->get();
-    800049e0:	02093783          	ld	a5,32(s2)
-    800049e4:	0087b503          	ld	a0,8(a5)
-    800049e8:	00001097          	auipc	ra,0x1
-    800049ec:	638080e7          	jalr	1592(ra) # 80006020 <_ZN9BufferCPP3getEv>
+    800048ac:	02093783          	ld	a5,32(s2)
+    800048b0:	0087b503          	ld	a0,8(a5)
+    800048b4:	00001097          	auipc	ra,0x1
+    800048b8:	638080e7          	jalr	1592(ra) # 80005eec <_ZN9BufferCPP3getEv>
             i++;
-    800049f0:	0019849b          	addiw	s1,s3,1
-    800049f4:	0004899b          	sext.w	s3,s1
+    800048bc:	0019849b          	addiw	s1,s3,1
+    800048c0:	0004899b          	sext.w	s3,s1
             Console::putc(key);
-    800049f8:	0ff57513          	andi	a0,a0,255
-    800049fc:	ffffe097          	auipc	ra,0xffffe
-    80004a00:	8cc080e7          	jalr	-1844(ra) # 800022c8 <_ZN7Console4putcEc>
+    800048c4:	0ff57513          	andi	a0,a0,255
+    800048c8:	ffffd097          	auipc	ra,0xffffd
+    800048cc:	654080e7          	jalr	1620(ra) # 80001f1c <_ZN7Console4putcEc>
             if (i % 80 == 0) {
-    80004a04:	05000793          	li	a5,80
-    80004a08:	02f4e4bb          	remw	s1,s1,a5
-    80004a0c:	fc0494e3          	bnez	s1,800049d4 <_ZN8Consumer3runEv+0x34>
-    80004a10:	fb9ff06f          	j	800049c8 <_ZN8Consumer3runEv+0x28>
+    800048d0:	05000793          	li	a5,80
+    800048d4:	02f4e4bb          	remw	s1,s1,a5
+    800048d8:	fc0494e3          	bnez	s1,800048a0 <_ZN8Consumer3runEv+0x34>
+    800048dc:	fb9ff06f          	j	80004894 <_ZN8Consumer3runEv+0x28>
             int key = td->buffer->get();
-    80004a14:	02093783          	ld	a5,32(s2)
-    80004a18:	0087b503          	ld	a0,8(a5)
-    80004a1c:	00001097          	auipc	ra,0x1
-    80004a20:	604080e7          	jalr	1540(ra) # 80006020 <_ZN9BufferCPP3getEv>
+    800048e0:	02093783          	ld	a5,32(s2)
+    800048e4:	0087b503          	ld	a0,8(a5)
+    800048e8:	00001097          	auipc	ra,0x1
+    800048ec:	604080e7          	jalr	1540(ra) # 80005eec <_ZN9BufferCPP3getEv>
             Console::putc(key);
-    80004a24:	0ff57513          	andi	a0,a0,255
-    80004a28:	ffffe097          	auipc	ra,0xffffe
-    80004a2c:	8a0080e7          	jalr	-1888(ra) # 800022c8 <_ZN7Console4putcEc>
+    800048f0:	0ff57513          	andi	a0,a0,255
+    800048f4:	ffffd097          	auipc	ra,0xffffd
+    800048f8:	628080e7          	jalr	1576(ra) # 80001f1c <_ZN7Console4putcEc>
         while (td->buffer->getCnt() > 0) {
-    80004a30:	02093783          	ld	a5,32(s2)
-    80004a34:	0087b503          	ld	a0,8(a5)
-    80004a38:	00001097          	auipc	ra,0x1
-    80004a3c:	674080e7          	jalr	1652(ra) # 800060ac <_ZN9BufferCPP6getCntEv>
-    80004a40:	fca04ae3          	bgtz	a0,80004a14 <_ZN8Consumer3runEv+0x74>
+    800048fc:	02093783          	ld	a5,32(s2)
+    80004900:	0087b503          	ld	a0,8(a5)
+    80004904:	00001097          	auipc	ra,0x1
+    80004908:	674080e7          	jalr	1652(ra) # 80005f78 <_ZN9BufferCPP6getCntEv>
+    8000490c:	fca04ae3          	bgtz	a0,800048e0 <_ZN8Consumer3runEv+0x74>
         td->sem->signal();
-    80004a44:	02093783          	ld	a5,32(s2)
-    80004a48:	0107b503          	ld	a0,16(a5)
-    80004a4c:	ffffe097          	auipc	ra,0xffffe
-    80004a50:	828080e7          	jalr	-2008(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80004910:	02093783          	ld	a5,32(s2)
+    80004914:	0107b503          	ld	a0,16(a5)
+    80004918:	ffffd097          	auipc	ra,0xffffd
+    8000491c:	558080e7          	jalr	1368(ra) # 80001e70 <_ZN9Semaphore6signalEv>
     }
-    80004a54:	02813083          	ld	ra,40(sp)
-    80004a58:	02013403          	ld	s0,32(sp)
-    80004a5c:	01813483          	ld	s1,24(sp)
-    80004a60:	01013903          	ld	s2,16(sp)
-    80004a64:	00813983          	ld	s3,8(sp)
-    80004a68:	03010113          	addi	sp,sp,48
+    80004920:	02813083          	ld	ra,40(sp)
+    80004924:	02013403          	ld	s0,32(sp)
+    80004928:	01813483          	ld	s1,24(sp)
+    8000492c:	01013903          	ld	s2,16(sp)
+    80004930:	00813983          	ld	s3,8(sp)
+    80004934:	03010113          	addi	sp,sp,48
+    80004938:	00008067          	ret
+
+000000008000493c <_ZN8ConsumerD1Ev>:
+class Consumer : public Thread {
+    8000493c:	ff010113          	addi	sp,sp,-16
+    80004940:	00113423          	sd	ra,8(sp)
+    80004944:	00813023          	sd	s0,0(sp)
+    80004948:	01010413          	addi	s0,sp,16
+    8000494c:	00007797          	auipc	a5,0x7
+    80004950:	08478793          	addi	a5,a5,132 # 8000b9d0 <_ZTV8Consumer+0x10>
+    80004954:	00f53023          	sd	a5,0(a0)
+    80004958:	ffffd097          	auipc	ra,0xffffd
+    8000495c:	298080e7          	jalr	664(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004960:	00813083          	ld	ra,8(sp)
+    80004964:	00013403          	ld	s0,0(sp)
+    80004968:	01010113          	addi	sp,sp,16
+    8000496c:	00008067          	ret
+
+0000000080004970 <_ZN8ConsumerD0Ev>:
+    80004970:	fe010113          	addi	sp,sp,-32
+    80004974:	00113c23          	sd	ra,24(sp)
+    80004978:	00813823          	sd	s0,16(sp)
+    8000497c:	00913423          	sd	s1,8(sp)
+    80004980:	02010413          	addi	s0,sp,32
+    80004984:	00050493          	mv	s1,a0
+    80004988:	00007797          	auipc	a5,0x7
+    8000498c:	04878793          	addi	a5,a5,72 # 8000b9d0 <_ZTV8Consumer+0x10>
+    80004990:	00f53023          	sd	a5,0(a0)
+    80004994:	ffffd097          	auipc	ra,0xffffd
+    80004998:	25c080e7          	jalr	604(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    8000499c:	00048513          	mv	a0,s1
+    800049a0:	ffffd097          	auipc	ra,0xffffd
+    800049a4:	200080e7          	jalr	512(ra) # 80001ba0 <_ZdlPv>
+    800049a8:	01813083          	ld	ra,24(sp)
+    800049ac:	01013403          	ld	s0,16(sp)
+    800049b0:	00813483          	ld	s1,8(sp)
+    800049b4:	02010113          	addi	sp,sp,32
+    800049b8:	00008067          	ret
+
+00000000800049bc <_ZN16ProducerKeyboradD1Ev>:
+class ProducerKeyborad : public Thread {
+    800049bc:	ff010113          	addi	sp,sp,-16
+    800049c0:	00113423          	sd	ra,8(sp)
+    800049c4:	00813023          	sd	s0,0(sp)
+    800049c8:	01010413          	addi	s0,sp,16
+    800049cc:	00007797          	auipc	a5,0x7
+    800049d0:	fb478793          	addi	a5,a5,-76 # 8000b980 <_ZTV16ProducerKeyborad+0x10>
+    800049d4:	00f53023          	sd	a5,0(a0)
+    800049d8:	ffffd097          	auipc	ra,0xffffd
+    800049dc:	218080e7          	jalr	536(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    800049e0:	00813083          	ld	ra,8(sp)
+    800049e4:	00013403          	ld	s0,0(sp)
+    800049e8:	01010113          	addi	sp,sp,16
+    800049ec:	00008067          	ret
+
+00000000800049f0 <_ZN16ProducerKeyboradD0Ev>:
+    800049f0:	fe010113          	addi	sp,sp,-32
+    800049f4:	00113c23          	sd	ra,24(sp)
+    800049f8:	00813823          	sd	s0,16(sp)
+    800049fc:	00913423          	sd	s1,8(sp)
+    80004a00:	02010413          	addi	s0,sp,32
+    80004a04:	00050493          	mv	s1,a0
+    80004a08:	00007797          	auipc	a5,0x7
+    80004a0c:	f7878793          	addi	a5,a5,-136 # 8000b980 <_ZTV16ProducerKeyborad+0x10>
+    80004a10:	00f53023          	sd	a5,0(a0)
+    80004a14:	ffffd097          	auipc	ra,0xffffd
+    80004a18:	1dc080e7          	jalr	476(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004a1c:	00048513          	mv	a0,s1
+    80004a20:	ffffd097          	auipc	ra,0xffffd
+    80004a24:	180080e7          	jalr	384(ra) # 80001ba0 <_ZdlPv>
+    80004a28:	01813083          	ld	ra,24(sp)
+    80004a2c:	01013403          	ld	s0,16(sp)
+    80004a30:	00813483          	ld	s1,8(sp)
+    80004a34:	02010113          	addi	sp,sp,32
+    80004a38:	00008067          	ret
+
+0000000080004a3c <_ZN8ProducerD1Ev>:
+class Producer : public Thread {
+    80004a3c:	ff010113          	addi	sp,sp,-16
+    80004a40:	00113423          	sd	ra,8(sp)
+    80004a44:	00813023          	sd	s0,0(sp)
+    80004a48:	01010413          	addi	s0,sp,16
+    80004a4c:	00007797          	auipc	a5,0x7
+    80004a50:	f5c78793          	addi	a5,a5,-164 # 8000b9a8 <_ZTV8Producer+0x10>
+    80004a54:	00f53023          	sd	a5,0(a0)
+    80004a58:	ffffd097          	auipc	ra,0xffffd
+    80004a5c:	198080e7          	jalr	408(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004a60:	00813083          	ld	ra,8(sp)
+    80004a64:	00013403          	ld	s0,0(sp)
+    80004a68:	01010113          	addi	sp,sp,16
     80004a6c:	00008067          	ret
 
-0000000080004a70 <_ZN8ConsumerD1Ev>:
-class Consumer : public Thread {
-    80004a70:	ff010113          	addi	sp,sp,-16
-    80004a74:	00113423          	sd	ra,8(sp)
-    80004a78:	00813023          	sd	s0,0(sp)
-    80004a7c:	01010413          	addi	s0,sp,16
-    80004a80:	00007797          	auipc	a5,0x7
-    80004a84:	eb078793          	addi	a5,a5,-336 # 8000b930 <_ZTV8Consumer+0x10>
-    80004a88:	00f53023          	sd	a5,0(a0)
-    80004a8c:	ffffd097          	auipc	ra,0xffffd
-    80004a90:	568080e7          	jalr	1384(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004a94:	00813083          	ld	ra,8(sp)
-    80004a98:	00013403          	ld	s0,0(sp)
-    80004a9c:	01010113          	addi	sp,sp,16
-    80004aa0:	00008067          	ret
+0000000080004a70 <_ZN8ProducerD0Ev>:
+    80004a70:	fe010113          	addi	sp,sp,-32
+    80004a74:	00113c23          	sd	ra,24(sp)
+    80004a78:	00813823          	sd	s0,16(sp)
+    80004a7c:	00913423          	sd	s1,8(sp)
+    80004a80:	02010413          	addi	s0,sp,32
+    80004a84:	00050493          	mv	s1,a0
+    80004a88:	00007797          	auipc	a5,0x7
+    80004a8c:	f2078793          	addi	a5,a5,-224 # 8000b9a8 <_ZTV8Producer+0x10>
+    80004a90:	00f53023          	sd	a5,0(a0)
+    80004a94:	ffffd097          	auipc	ra,0xffffd
+    80004a98:	15c080e7          	jalr	348(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80004a9c:	00048513          	mv	a0,s1
+    80004aa0:	ffffd097          	auipc	ra,0xffffd
+    80004aa4:	100080e7          	jalr	256(ra) # 80001ba0 <_ZdlPv>
+    80004aa8:	01813083          	ld	ra,24(sp)
+    80004aac:	01013403          	ld	s0,16(sp)
+    80004ab0:	00813483          	ld	s1,8(sp)
+    80004ab4:	02010113          	addi	sp,sp,32
+    80004ab8:	00008067          	ret
 
-0000000080004aa4 <_ZN8ConsumerD0Ev>:
-    80004aa4:	fe010113          	addi	sp,sp,-32
-    80004aa8:	00113c23          	sd	ra,24(sp)
-    80004aac:	00813823          	sd	s0,16(sp)
-    80004ab0:	00913423          	sd	s1,8(sp)
-    80004ab4:	02010413          	addi	s0,sp,32
-    80004ab8:	00050493          	mv	s1,a0
-    80004abc:	00007797          	auipc	a5,0x7
-    80004ac0:	e7478793          	addi	a5,a5,-396 # 8000b930 <_ZTV8Consumer+0x10>
-    80004ac4:	00f53023          	sd	a5,0(a0)
-    80004ac8:	ffffd097          	auipc	ra,0xffffd
-    80004acc:	52c080e7          	jalr	1324(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004ad0:	00048513          	mv	a0,s1
+0000000080004abc <_ZN16ProducerKeyborad3runEv>:
+    void run() override {
+    80004abc:	fe010113          	addi	sp,sp,-32
+    80004ac0:	00113c23          	sd	ra,24(sp)
+    80004ac4:	00813823          	sd	s0,16(sp)
+    80004ac8:	00913423          	sd	s1,8(sp)
+    80004acc:	02010413          	addi	s0,sp,32
+    80004ad0:	00050493          	mv	s1,a0
+        while ((key = getc()) != 49) {
     80004ad4:	ffffd097          	auipc	ra,0xffffd
-    80004ad8:	4d0080e7          	jalr	1232(ra) # 80001fa4 <_ZdlPv>
-    80004adc:	01813083          	ld	ra,24(sp)
-    80004ae0:	01013403          	ld	s0,16(sp)
-    80004ae4:	00813483          	ld	s1,8(sp)
-    80004ae8:	02010113          	addi	sp,sp,32
-    80004aec:	00008067          	ret
-
-0000000080004af0 <_ZN16ProducerKeyboradD1Ev>:
-class ProducerKeyborad : public Thread {
-    80004af0:	ff010113          	addi	sp,sp,-16
-    80004af4:	00113423          	sd	ra,8(sp)
-    80004af8:	00813023          	sd	s0,0(sp)
-    80004afc:	01010413          	addi	s0,sp,16
-    80004b00:	00007797          	auipc	a5,0x7
-    80004b04:	de078793          	addi	a5,a5,-544 # 8000b8e0 <_ZTV16ProducerKeyborad+0x10>
-    80004b08:	00f53023          	sd	a5,0(a0)
-    80004b0c:	ffffd097          	auipc	ra,0xffffd
-    80004b10:	4e8080e7          	jalr	1256(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004b14:	00813083          	ld	ra,8(sp)
-    80004b18:	00013403          	ld	s0,0(sp)
-    80004b1c:	01010113          	addi	sp,sp,16
-    80004b20:	00008067          	ret
-
-0000000080004b24 <_ZN16ProducerKeyboradD0Ev>:
-    80004b24:	fe010113          	addi	sp,sp,-32
-    80004b28:	00113c23          	sd	ra,24(sp)
-    80004b2c:	00813823          	sd	s0,16(sp)
-    80004b30:	00913423          	sd	s1,8(sp)
-    80004b34:	02010413          	addi	s0,sp,32
-    80004b38:	00050493          	mv	s1,a0
-    80004b3c:	00007797          	auipc	a5,0x7
-    80004b40:	da478793          	addi	a5,a5,-604 # 8000b8e0 <_ZTV16ProducerKeyborad+0x10>
-    80004b44:	00f53023          	sd	a5,0(a0)
-    80004b48:	ffffd097          	auipc	ra,0xffffd
-    80004b4c:	4ac080e7          	jalr	1196(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004b50:	00048513          	mv	a0,s1
-    80004b54:	ffffd097          	auipc	ra,0xffffd
-    80004b58:	450080e7          	jalr	1104(ra) # 80001fa4 <_ZdlPv>
-    80004b5c:	01813083          	ld	ra,24(sp)
-    80004b60:	01013403          	ld	s0,16(sp)
-    80004b64:	00813483          	ld	s1,8(sp)
-    80004b68:	02010113          	addi	sp,sp,32
-    80004b6c:	00008067          	ret
-
-0000000080004b70 <_ZN8ProducerD1Ev>:
-class Producer : public Thread {
-    80004b70:	ff010113          	addi	sp,sp,-16
-    80004b74:	00113423          	sd	ra,8(sp)
-    80004b78:	00813023          	sd	s0,0(sp)
-    80004b7c:	01010413          	addi	s0,sp,16
-    80004b80:	00007797          	auipc	a5,0x7
-    80004b84:	d8878793          	addi	a5,a5,-632 # 8000b908 <_ZTV8Producer+0x10>
-    80004b88:	00f53023          	sd	a5,0(a0)
-    80004b8c:	ffffd097          	auipc	ra,0xffffd
-    80004b90:	468080e7          	jalr	1128(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004b94:	00813083          	ld	ra,8(sp)
-    80004b98:	00013403          	ld	s0,0(sp)
-    80004b9c:	01010113          	addi	sp,sp,16
-    80004ba0:	00008067          	ret
-
-0000000080004ba4 <_ZN8ProducerD0Ev>:
-    80004ba4:	fe010113          	addi	sp,sp,-32
-    80004ba8:	00113c23          	sd	ra,24(sp)
-    80004bac:	00813823          	sd	s0,16(sp)
-    80004bb0:	00913423          	sd	s1,8(sp)
-    80004bb4:	02010413          	addi	s0,sp,32
-    80004bb8:	00050493          	mv	s1,a0
-    80004bbc:	00007797          	auipc	a5,0x7
-    80004bc0:	d4c78793          	addi	a5,a5,-692 # 8000b908 <_ZTV8Producer+0x10>
-    80004bc4:	00f53023          	sd	a5,0(a0)
-    80004bc8:	ffffd097          	auipc	ra,0xffffd
-    80004bcc:	42c080e7          	jalr	1068(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80004bd0:	00048513          	mv	a0,s1
-    80004bd4:	ffffd097          	auipc	ra,0xffffd
-    80004bd8:	3d0080e7          	jalr	976(ra) # 80001fa4 <_ZdlPv>
-    80004bdc:	01813083          	ld	ra,24(sp)
-    80004be0:	01013403          	ld	s0,16(sp)
-    80004be4:	00813483          	ld	s1,8(sp)
-    80004be8:	02010113          	addi	sp,sp,32
-    80004bec:	00008067          	ret
-
-0000000080004bf0 <_ZN16ProducerKeyborad3runEv>:
-    void run() override {
-    80004bf0:	fe010113          	addi	sp,sp,-32
-    80004bf4:	00113c23          	sd	ra,24(sp)
-    80004bf8:	00813823          	sd	s0,16(sp)
-    80004bfc:	00913423          	sd	s1,8(sp)
-    80004c00:	02010413          	addi	s0,sp,32
-    80004c04:	00050493          	mv	s1,a0
-        while ((key = getc()) != 49) {
-    80004c08:	ffffd097          	auipc	ra,0xffffd
-    80004c0c:	a4c080e7          	jalr	-1460(ra) # 80001654 <getc>
-    80004c10:	0005059b          	sext.w	a1,a0
-    80004c14:	03100793          	li	a5,49
-    80004c18:	00f58c63          	beq	a1,a5,80004c30 <_ZN16ProducerKeyborad3runEv+0x40>
+    80004ad8:	b80080e7          	jalr	-1152(ra) # 80001654 <getc>
+    80004adc:	0005059b          	sext.w	a1,a0
+    80004ae0:	03100793          	li	a5,49
+    80004ae4:	00f58c63          	beq	a1,a5,80004afc <_ZN16ProducerKeyborad3runEv+0x40>
             td->buffer->put(key);
-    80004c1c:	0204b783          	ld	a5,32(s1)
-    80004c20:	0087b503          	ld	a0,8(a5)
-    80004c24:	00001097          	auipc	ra,0x1
-    80004c28:	36c080e7          	jalr	876(ra) # 80005f90 <_ZN9BufferCPP3putEi>
+    80004ae8:	0204b783          	ld	a5,32(s1)
+    80004aec:	0087b503          	ld	a0,8(a5)
+    80004af0:	00001097          	auipc	ra,0x1
+    80004af4:	36c080e7          	jalr	876(ra) # 80005e5c <_ZN9BufferCPP3putEi>
         while ((key = getc()) != 49) {
-    80004c2c:	fddff06f          	j	80004c08 <_ZN16ProducerKeyborad3runEv+0x18>
+    80004af8:	fddff06f          	j	80004ad4 <_ZN16ProducerKeyborad3runEv+0x18>
         threadEnd = 1;
-    80004c30:	00100793          	li	a5,1
-    80004c34:	00007717          	auipc	a4,0x7
-    80004c38:	f2f72623          	sw	a5,-212(a4) # 8000bb60 <_ZL9threadEnd>
+    80004afc:	00100793          	li	a5,1
+    80004b00:	00007717          	auipc	a4,0x7
+    80004b04:	10f72023          	sw	a5,256(a4) # 8000bc00 <_ZL9threadEnd>
         td->buffer->put('!');
-    80004c3c:	0204b783          	ld	a5,32(s1)
-    80004c40:	02100593          	li	a1,33
-    80004c44:	0087b503          	ld	a0,8(a5)
-    80004c48:	00001097          	auipc	ra,0x1
-    80004c4c:	348080e7          	jalr	840(ra) # 80005f90 <_ZN9BufferCPP3putEi>
+    80004b08:	0204b783          	ld	a5,32(s1)
+    80004b0c:	02100593          	li	a1,33
+    80004b10:	0087b503          	ld	a0,8(a5)
+    80004b14:	00001097          	auipc	ra,0x1
+    80004b18:	348080e7          	jalr	840(ra) # 80005e5c <_ZN9BufferCPP3putEi>
         td->sem->signal();
-    80004c50:	0204b783          	ld	a5,32(s1)
-    80004c54:	0107b503          	ld	a0,16(a5)
-    80004c58:	ffffd097          	auipc	ra,0xffffd
-    80004c5c:	61c080e7          	jalr	1564(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80004b1c:	0204b783          	ld	a5,32(s1)
+    80004b20:	0107b503          	ld	a0,16(a5)
+    80004b24:	ffffd097          	auipc	ra,0xffffd
+    80004b28:	34c080e7          	jalr	844(ra) # 80001e70 <_ZN9Semaphore6signalEv>
     }
-    80004c60:	01813083          	ld	ra,24(sp)
-    80004c64:	01013403          	ld	s0,16(sp)
-    80004c68:	00813483          	ld	s1,8(sp)
-    80004c6c:	02010113          	addi	sp,sp,32
-    80004c70:	00008067          	ret
+    80004b2c:	01813083          	ld	ra,24(sp)
+    80004b30:	01013403          	ld	s0,16(sp)
+    80004b34:	00813483          	ld	s1,8(sp)
+    80004b38:	02010113          	addi	sp,sp,32
+    80004b3c:	00008067          	ret
 
-0000000080004c74 <_ZN8Producer3runEv>:
+0000000080004b40 <_ZN8Producer3runEv>:
     void run() override {
-    80004c74:	fe010113          	addi	sp,sp,-32
-    80004c78:	00113c23          	sd	ra,24(sp)
-    80004c7c:	00813823          	sd	s0,16(sp)
-    80004c80:	00913423          	sd	s1,8(sp)
-    80004c84:	01213023          	sd	s2,0(sp)
-    80004c88:	02010413          	addi	s0,sp,32
-    80004c8c:	00050493          	mv	s1,a0
+    80004b40:	fe010113          	addi	sp,sp,-32
+    80004b44:	00113c23          	sd	ra,24(sp)
+    80004b48:	00813823          	sd	s0,16(sp)
+    80004b4c:	00913423          	sd	s1,8(sp)
+    80004b50:	01213023          	sd	s2,0(sp)
+    80004b54:	02010413          	addi	s0,sp,32
+    80004b58:	00050493          	mv	s1,a0
         int i = 0;
-    80004c90:	00000913          	li	s2,0
+    80004b5c:	00000913          	li	s2,0
         while (!threadEnd) {
-    80004c94:	00007797          	auipc	a5,0x7
-    80004c98:	ecc7a783          	lw	a5,-308(a5) # 8000bb60 <_ZL9threadEnd>
-    80004c9c:	04079263          	bnez	a5,80004ce0 <_ZN8Producer3runEv+0x6c>
+    80004b60:	00007797          	auipc	a5,0x7
+    80004b64:	0a07a783          	lw	a5,160(a5) # 8000bc00 <_ZL9threadEnd>
+    80004b68:	04079263          	bnez	a5,80004bac <_ZN8Producer3runEv+0x6c>
             td->buffer->put(td->id + '0');
-    80004ca0:	0204b783          	ld	a5,32(s1)
-    80004ca4:	0007a583          	lw	a1,0(a5)
-    80004ca8:	0305859b          	addiw	a1,a1,48
-    80004cac:	0087b503          	ld	a0,8(a5)
-    80004cb0:	00001097          	auipc	ra,0x1
-    80004cb4:	2e0080e7          	jalr	736(ra) # 80005f90 <_ZN9BufferCPP3putEi>
+    80004b6c:	0204b783          	ld	a5,32(s1)
+    80004b70:	0007a583          	lw	a1,0(a5)
+    80004b74:	0305859b          	addiw	a1,a1,48
+    80004b78:	0087b503          	ld	a0,8(a5)
+    80004b7c:	00001097          	auipc	ra,0x1
+    80004b80:	2e0080e7          	jalr	736(ra) # 80005e5c <_ZN9BufferCPP3putEi>
             i++;
-    80004cb8:	0019071b          	addiw	a4,s2,1
-    80004cbc:	0007091b          	sext.w	s2,a4
+    80004b84:	0019071b          	addiw	a4,s2,1
+    80004b88:	0007091b          	sext.w	s2,a4
             Thread::sleep((i + td->id) % 5);
-    80004cc0:	0204b783          	ld	a5,32(s1)
-    80004cc4:	0007a783          	lw	a5,0(a5)
-    80004cc8:	00e787bb          	addw	a5,a5,a4
-    80004ccc:	00500513          	li	a0,5
-    80004cd0:	02a7e53b          	remw	a0,a5,a0
-    80004cd4:	ffffd097          	auipc	ra,0xffffd
-    80004cd8:	514080e7          	jalr	1300(ra) # 800021e8 <_ZN6Thread5sleepEm>
+    80004b8c:	0204b783          	ld	a5,32(s1)
+    80004b90:	0007a783          	lw	a5,0(a5)
+    80004b94:	00e787bb          	addw	a5,a5,a4
+    80004b98:	00500513          	li	a0,5
+    80004b9c:	02a7e53b          	remw	a0,a5,a0
+    80004ba0:	ffffd097          	auipc	ra,0xffffd
+    80004ba4:	244080e7          	jalr	580(ra) # 80001de4 <_ZN6Thread5sleepEm>
         while (!threadEnd) {
-    80004cdc:	fb9ff06f          	j	80004c94 <_ZN8Producer3runEv+0x20>
+    80004ba8:	fb9ff06f          	j	80004b60 <_ZN8Producer3runEv+0x20>
         td->sem->signal();
-    80004ce0:	0204b783          	ld	a5,32(s1)
-    80004ce4:	0107b503          	ld	a0,16(a5)
-    80004ce8:	ffffd097          	auipc	ra,0xffffd
-    80004cec:	58c080e7          	jalr	1420(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80004bac:	0204b783          	ld	a5,32(s1)
+    80004bb0:	0107b503          	ld	a0,16(a5)
+    80004bb4:	ffffd097          	auipc	ra,0xffffd
+    80004bb8:	2bc080e7          	jalr	700(ra) # 80001e70 <_ZN9Semaphore6signalEv>
     }
-    80004cf0:	01813083          	ld	ra,24(sp)
-    80004cf4:	01013403          	ld	s0,16(sp)
-    80004cf8:	00813483          	ld	s1,8(sp)
-    80004cfc:	00013903          	ld	s2,0(sp)
-    80004d00:	02010113          	addi	sp,sp,32
-    80004d04:	00008067          	ret
+    80004bbc:	01813083          	ld	ra,24(sp)
+    80004bc0:	01013403          	ld	s0,16(sp)
+    80004bc4:	00813483          	ld	s1,8(sp)
+    80004bc8:	00013903          	ld	s2,0(sp)
+    80004bcc:	02010113          	addi	sp,sp,32
+    80004bd0:	00008067          	ret
 
-0000000080004d08 <_ZL9fibonaccim>:
+0000000080004bd4 <_ZL9fibonaccim>:
 static volatile bool finishedA = false;
 static volatile bool finishedB = false;
 static volatile bool finishedC = false;
 static volatile bool finishedD = false;
 
 static uint64 fibonacci(uint64 n) {
-    80004d08:	fe010113          	addi	sp,sp,-32
-    80004d0c:	00113c23          	sd	ra,24(sp)
-    80004d10:	00813823          	sd	s0,16(sp)
-    80004d14:	00913423          	sd	s1,8(sp)
-    80004d18:	01213023          	sd	s2,0(sp)
-    80004d1c:	02010413          	addi	s0,sp,32
-    80004d20:	00050493          	mv	s1,a0
+    80004bd4:	fe010113          	addi	sp,sp,-32
+    80004bd8:	00113c23          	sd	ra,24(sp)
+    80004bdc:	00813823          	sd	s0,16(sp)
+    80004be0:	00913423          	sd	s1,8(sp)
+    80004be4:	01213023          	sd	s2,0(sp)
+    80004be8:	02010413          	addi	s0,sp,32
+    80004bec:	00050493          	mv	s1,a0
     if (n == 0 || n == 1) { return n; }
-    80004d24:	00100793          	li	a5,1
-    80004d28:	02a7f863          	bgeu	a5,a0,80004d58 <_ZL9fibonaccim+0x50>
+    80004bf0:	00100793          	li	a5,1
+    80004bf4:	02a7f863          	bgeu	a5,a0,80004c24 <_ZL9fibonaccim+0x50>
     if (n % 10 == 0) { thread_dispatch(); }
-    80004d2c:	00a00793          	li	a5,10
-    80004d30:	02f577b3          	remu	a5,a0,a5
-    80004d34:	02078e63          	beqz	a5,80004d70 <_ZL9fibonaccim+0x68>
+    80004bf8:	00a00793          	li	a5,10
+    80004bfc:	02f577b3          	remu	a5,a0,a5
+    80004c00:	02078e63          	beqz	a5,80004c3c <_ZL9fibonaccim+0x68>
     return fibonacci(n - 1) + fibonacci(n - 2);
-    80004d38:	fff48513          	addi	a0,s1,-1
-    80004d3c:	00000097          	auipc	ra,0x0
-    80004d40:	fcc080e7          	jalr	-52(ra) # 80004d08 <_ZL9fibonaccim>
-    80004d44:	00050913          	mv	s2,a0
-    80004d48:	ffe48513          	addi	a0,s1,-2
-    80004d4c:	00000097          	auipc	ra,0x0
-    80004d50:	fbc080e7          	jalr	-68(ra) # 80004d08 <_ZL9fibonaccim>
-    80004d54:	00a90533          	add	a0,s2,a0
+    80004c04:	fff48513          	addi	a0,s1,-1
+    80004c08:	00000097          	auipc	ra,0x0
+    80004c0c:	fcc080e7          	jalr	-52(ra) # 80004bd4 <_ZL9fibonaccim>
+    80004c10:	00050913          	mv	s2,a0
+    80004c14:	ffe48513          	addi	a0,s1,-2
+    80004c18:	00000097          	auipc	ra,0x0
+    80004c1c:	fbc080e7          	jalr	-68(ra) # 80004bd4 <_ZL9fibonaccim>
+    80004c20:	00a90533          	add	a0,s2,a0
 }
-    80004d58:	01813083          	ld	ra,24(sp)
-    80004d5c:	01013403          	ld	s0,16(sp)
-    80004d60:	00813483          	ld	s1,8(sp)
-    80004d64:	00013903          	ld	s2,0(sp)
-    80004d68:	02010113          	addi	sp,sp,32
-    80004d6c:	00008067          	ret
+    80004c24:	01813083          	ld	ra,24(sp)
+    80004c28:	01013403          	ld	s0,16(sp)
+    80004c2c:	00813483          	ld	s1,8(sp)
+    80004c30:	00013903          	ld	s2,0(sp)
+    80004c34:	02010113          	addi	sp,sp,32
+    80004c38:	00008067          	ret
     if (n % 10 == 0) { thread_dispatch(); }
-    80004d70:	ffffc097          	auipc	ra,0xffffc
-    80004d74:	6e4080e7          	jalr	1764(ra) # 80001454 <thread_dispatch>
-    80004d78:	fc1ff06f          	j	80004d38 <_ZL9fibonaccim+0x30>
+    80004c3c:	ffffd097          	auipc	ra,0xffffd
+    80004c40:	818080e7          	jalr	-2024(ra) # 80001454 <thread_dispatch>
+    80004c44:	fc1ff06f          	j	80004c04 <_ZL9fibonaccim+0x30>
 
-0000000080004d7c <_ZL11workerBodyDPv>:
+0000000080004c48 <_ZL11workerBodyDPv>:
     printString("C finished!\n");
     finishedC = true;
     thread_dispatch();
 }
 
 static void workerBodyD(void* arg) {
-    80004d7c:	fe010113          	addi	sp,sp,-32
-    80004d80:	00113c23          	sd	ra,24(sp)
-    80004d84:	00813823          	sd	s0,16(sp)
-    80004d88:	00913423          	sd	s1,8(sp)
-    80004d8c:	01213023          	sd	s2,0(sp)
-    80004d90:	02010413          	addi	s0,sp,32
+    80004c48:	fe010113          	addi	sp,sp,-32
+    80004c4c:	00113c23          	sd	ra,24(sp)
+    80004c50:	00813823          	sd	s0,16(sp)
+    80004c54:	00913423          	sd	s1,8(sp)
+    80004c58:	01213023          	sd	s2,0(sp)
+    80004c5c:	02010413          	addi	s0,sp,32
     uint8 i = 10;
-    80004d94:	00a00493          	li	s1,10
-    80004d98:	0400006f          	j	80004dd8 <_ZL11workerBodyDPv+0x5c>
+    80004c60:	00a00493          	li	s1,10
+    80004c64:	0400006f          	j	80004ca4 <_ZL11workerBodyDPv+0x5c>
     for (; i < 13; i++) {
         printString("D: i="); printInt(i); printString("\n");
-    80004d9c:	00004517          	auipc	a0,0x4
-    80004da0:	2c450513          	addi	a0,a0,708 # 80009060 <CONSOLE_STATUS+0x50>
-    80004da4:	00001097          	auipc	ra,0x1
-    80004da8:	dc8080e7          	jalr	-568(ra) # 80005b6c <_Z11printStringPKc>
-    80004dac:	00000613          	li	a2,0
-    80004db0:	00a00593          	li	a1,10
-    80004db4:	00048513          	mv	a0,s1
-    80004db8:	00001097          	auipc	ra,0x1
-    80004dbc:	f64080e7          	jalr	-156(ra) # 80005d1c <_Z8printIntiii>
-    80004dc0:	00004517          	auipc	a0,0x4
-    80004dc4:	68850513          	addi	a0,a0,1672 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004dc8:	00001097          	auipc	ra,0x1
-    80004dcc:	da4080e7          	jalr	-604(ra) # 80005b6c <_Z11printStringPKc>
+    80004c68:	00004517          	auipc	a0,0x4
+    80004c6c:	5d050513          	addi	a0,a0,1488 # 80009238 <_ZZ13printInteger1mE6digits+0x168>
+    80004c70:	00001097          	auipc	ra,0x1
+    80004c74:	dc8080e7          	jalr	-568(ra) # 80005a38 <_Z11printStringPKc>
+    80004c78:	00000613          	li	a2,0
+    80004c7c:	00a00593          	li	a1,10
+    80004c80:	00048513          	mv	a0,s1
+    80004c84:	00001097          	auipc	ra,0x1
+    80004c88:	f64080e7          	jalr	-156(ra) # 80005be8 <_Z8printIntiii>
+    80004c8c:	00004517          	auipc	a0,0x4
+    80004c90:	79c50513          	addi	a0,a0,1948 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004c94:	00001097          	auipc	ra,0x1
+    80004c98:	da4080e7          	jalr	-604(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 13; i++) {
-    80004dd0:	0014849b          	addiw	s1,s1,1
-    80004dd4:	0ff4f493          	andi	s1,s1,255
-    80004dd8:	00c00793          	li	a5,12
-    80004ddc:	fc97f0e3          	bgeu	a5,s1,80004d9c <_ZL11workerBodyDPv+0x20>
+    80004c9c:	0014849b          	addiw	s1,s1,1
+    80004ca0:	0ff4f493          	andi	s1,s1,255
+    80004ca4:	00c00793          	li	a5,12
+    80004ca8:	fc97f0e3          	bgeu	a5,s1,80004c68 <_ZL11workerBodyDPv+0x20>
     }
 
     printString("D: dispatch\n");
-    80004de0:	00004517          	auipc	a0,0x4
-    80004de4:	49050513          	addi	a0,a0,1168 # 80009270 <_ZZ13printInteger1mE6digits+0x138>
-    80004de8:	00001097          	auipc	ra,0x1
-    80004dec:	d84080e7          	jalr	-636(ra) # 80005b6c <_Z11printStringPKc>
+    80004cac:	00004517          	auipc	a0,0x4
+    80004cb0:	59450513          	addi	a0,a0,1428 # 80009240 <_ZZ13printInteger1mE6digits+0x170>
+    80004cb4:	00001097          	auipc	ra,0x1
+    80004cb8:	d84080e7          	jalr	-636(ra) # 80005a38 <_Z11printStringPKc>
     __asm__ ("li t1, 5");
-    80004df0:	00500313          	li	t1,5
+    80004cbc:	00500313          	li	t1,5
     thread_dispatch();
-    80004df4:	ffffc097          	auipc	ra,0xffffc
-    80004df8:	660080e7          	jalr	1632(ra) # 80001454 <thread_dispatch>
+    80004cc0:	ffffc097          	auipc	ra,0xffffc
+    80004cc4:	794080e7          	jalr	1940(ra) # 80001454 <thread_dispatch>
 
     uint64 result = fibonacci(16);
-    80004dfc:	01000513          	li	a0,16
-    80004e00:	00000097          	auipc	ra,0x0
-    80004e04:	f08080e7          	jalr	-248(ra) # 80004d08 <_ZL9fibonaccim>
-    80004e08:	00050913          	mv	s2,a0
+    80004cc8:	01000513          	li	a0,16
+    80004ccc:	00000097          	auipc	ra,0x0
+    80004cd0:	f08080e7          	jalr	-248(ra) # 80004bd4 <_ZL9fibonaccim>
+    80004cd4:	00050913          	mv	s2,a0
     printString("D: fibonaci="); printInt(result); printString("\n");
-    80004e0c:	00004517          	auipc	a0,0x4
-    80004e10:	26c50513          	addi	a0,a0,620 # 80009078 <CONSOLE_STATUS+0x68>
-    80004e14:	00001097          	auipc	ra,0x1
-    80004e18:	d58080e7          	jalr	-680(ra) # 80005b6c <_Z11printStringPKc>
-    80004e1c:	00000613          	li	a2,0
-    80004e20:	00a00593          	li	a1,10
-    80004e24:	0009051b          	sext.w	a0,s2
-    80004e28:	00001097          	auipc	ra,0x1
-    80004e2c:	ef4080e7          	jalr	-268(ra) # 80005d1c <_Z8printIntiii>
-    80004e30:	00004517          	auipc	a0,0x4
-    80004e34:	61850513          	addi	a0,a0,1560 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004e38:	00001097          	auipc	ra,0x1
-    80004e3c:	d34080e7          	jalr	-716(ra) # 80005b6c <_Z11printStringPKc>
-    80004e40:	0400006f          	j	80004e80 <_ZL11workerBodyDPv+0x104>
+    80004cd8:	00004517          	auipc	a0,0x4
+    80004cdc:	57850513          	addi	a0,a0,1400 # 80009250 <_ZZ13printInteger1mE6digits+0x180>
+    80004ce0:	00001097          	auipc	ra,0x1
+    80004ce4:	d58080e7          	jalr	-680(ra) # 80005a38 <_Z11printStringPKc>
+    80004ce8:	00000613          	li	a2,0
+    80004cec:	00a00593          	li	a1,10
+    80004cf0:	0009051b          	sext.w	a0,s2
+    80004cf4:	00001097          	auipc	ra,0x1
+    80004cf8:	ef4080e7          	jalr	-268(ra) # 80005be8 <_Z8printIntiii>
+    80004cfc:	00004517          	auipc	a0,0x4
+    80004d00:	72c50513          	addi	a0,a0,1836 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004d04:	00001097          	auipc	ra,0x1
+    80004d08:	d34080e7          	jalr	-716(ra) # 80005a38 <_Z11printStringPKc>
+    80004d0c:	0400006f          	j	80004d4c <_ZL11workerBodyDPv+0x104>
 
     for (; i < 16; i++) {
         printString("D: i="); printInt(i); printString("\n");
-    80004e44:	00004517          	auipc	a0,0x4
-    80004e48:	21c50513          	addi	a0,a0,540 # 80009060 <CONSOLE_STATUS+0x50>
-    80004e4c:	00001097          	auipc	ra,0x1
-    80004e50:	d20080e7          	jalr	-736(ra) # 80005b6c <_Z11printStringPKc>
-    80004e54:	00000613          	li	a2,0
-    80004e58:	00a00593          	li	a1,10
-    80004e5c:	00048513          	mv	a0,s1
-    80004e60:	00001097          	auipc	ra,0x1
-    80004e64:	ebc080e7          	jalr	-324(ra) # 80005d1c <_Z8printIntiii>
-    80004e68:	00004517          	auipc	a0,0x4
-    80004e6c:	5e050513          	addi	a0,a0,1504 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004e70:	00001097          	auipc	ra,0x1
-    80004e74:	cfc080e7          	jalr	-772(ra) # 80005b6c <_Z11printStringPKc>
+    80004d10:	00004517          	auipc	a0,0x4
+    80004d14:	52850513          	addi	a0,a0,1320 # 80009238 <_ZZ13printInteger1mE6digits+0x168>
+    80004d18:	00001097          	auipc	ra,0x1
+    80004d1c:	d20080e7          	jalr	-736(ra) # 80005a38 <_Z11printStringPKc>
+    80004d20:	00000613          	li	a2,0
+    80004d24:	00a00593          	li	a1,10
+    80004d28:	00048513          	mv	a0,s1
+    80004d2c:	00001097          	auipc	ra,0x1
+    80004d30:	ebc080e7          	jalr	-324(ra) # 80005be8 <_Z8printIntiii>
+    80004d34:	00004517          	auipc	a0,0x4
+    80004d38:	6f450513          	addi	a0,a0,1780 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004d3c:	00001097          	auipc	ra,0x1
+    80004d40:	cfc080e7          	jalr	-772(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 16; i++) {
-    80004e78:	0014849b          	addiw	s1,s1,1
-    80004e7c:	0ff4f493          	andi	s1,s1,255
-    80004e80:	00f00793          	li	a5,15
-    80004e84:	fc97f0e3          	bgeu	a5,s1,80004e44 <_ZL11workerBodyDPv+0xc8>
+    80004d44:	0014849b          	addiw	s1,s1,1
+    80004d48:	0ff4f493          	andi	s1,s1,255
+    80004d4c:	00f00793          	li	a5,15
+    80004d50:	fc97f0e3          	bgeu	a5,s1,80004d10 <_ZL11workerBodyDPv+0xc8>
     }
 
     printString("D finished!\n");
-    80004e88:	00004517          	auipc	a0,0x4
-    80004e8c:	3f850513          	addi	a0,a0,1016 # 80009280 <_ZZ13printInteger1mE6digits+0x148>
-    80004e90:	00001097          	auipc	ra,0x1
-    80004e94:	cdc080e7          	jalr	-804(ra) # 80005b6c <_Z11printStringPKc>
+    80004d54:	00004517          	auipc	a0,0x4
+    80004d58:	50c50513          	addi	a0,a0,1292 # 80009260 <_ZZ13printInteger1mE6digits+0x190>
+    80004d5c:	00001097          	auipc	ra,0x1
+    80004d60:	cdc080e7          	jalr	-804(ra) # 80005a38 <_Z11printStringPKc>
     finishedD = true;
-    80004e98:	00100793          	li	a5,1
-    80004e9c:	00007717          	auipc	a4,0x7
-    80004ea0:	ccf70a23          	sb	a5,-812(a4) # 8000bb70 <_ZL9finishedD>
+    80004d64:	00100793          	li	a5,1
+    80004d68:	00007717          	auipc	a4,0x7
+    80004d6c:	eaf70423          	sb	a5,-344(a4) # 8000bc10 <_ZL9finishedD>
     thread_dispatch();
-    80004ea4:	ffffc097          	auipc	ra,0xffffc
-    80004ea8:	5b0080e7          	jalr	1456(ra) # 80001454 <thread_dispatch>
+    80004d70:	ffffc097          	auipc	ra,0xffffc
+    80004d74:	6e4080e7          	jalr	1764(ra) # 80001454 <thread_dispatch>
 }
-    80004eac:	01813083          	ld	ra,24(sp)
-    80004eb0:	01013403          	ld	s0,16(sp)
-    80004eb4:	00813483          	ld	s1,8(sp)
-    80004eb8:	00013903          	ld	s2,0(sp)
-    80004ebc:	02010113          	addi	sp,sp,32
-    80004ec0:	00008067          	ret
+    80004d78:	01813083          	ld	ra,24(sp)
+    80004d7c:	01013403          	ld	s0,16(sp)
+    80004d80:	00813483          	ld	s1,8(sp)
+    80004d84:	00013903          	ld	s2,0(sp)
+    80004d88:	02010113          	addi	sp,sp,32
+    80004d8c:	00008067          	ret
 
-0000000080004ec4 <_ZL11workerBodyCPv>:
+0000000080004d90 <_ZL11workerBodyCPv>:
 static void workerBodyC(void* arg) {
-    80004ec4:	fe010113          	addi	sp,sp,-32
-    80004ec8:	00113c23          	sd	ra,24(sp)
-    80004ecc:	00813823          	sd	s0,16(sp)
-    80004ed0:	00913423          	sd	s1,8(sp)
-    80004ed4:	01213023          	sd	s2,0(sp)
-    80004ed8:	02010413          	addi	s0,sp,32
+    80004d90:	fe010113          	addi	sp,sp,-32
+    80004d94:	00113c23          	sd	ra,24(sp)
+    80004d98:	00813823          	sd	s0,16(sp)
+    80004d9c:	00913423          	sd	s1,8(sp)
+    80004da0:	01213023          	sd	s2,0(sp)
+    80004da4:	02010413          	addi	s0,sp,32
     uint8 i = 0;
-    80004edc:	00000493          	li	s1,0
-    80004ee0:	0400006f          	j	80004f20 <_ZL11workerBodyCPv+0x5c>
+    80004da8:	00000493          	li	s1,0
+    80004dac:	0400006f          	j	80004dec <_ZL11workerBodyCPv+0x5c>
         printString("C: i="); printInt(i); printString("\n");
-    80004ee4:	00004517          	auipc	a0,0x4
-    80004ee8:	14c50513          	addi	a0,a0,332 # 80009030 <CONSOLE_STATUS+0x20>
-    80004eec:	00001097          	auipc	ra,0x1
-    80004ef0:	c80080e7          	jalr	-896(ra) # 80005b6c <_Z11printStringPKc>
-    80004ef4:	00000613          	li	a2,0
-    80004ef8:	00a00593          	li	a1,10
-    80004efc:	00048513          	mv	a0,s1
-    80004f00:	00001097          	auipc	ra,0x1
-    80004f04:	e1c080e7          	jalr	-484(ra) # 80005d1c <_Z8printIntiii>
-    80004f08:	00004517          	auipc	a0,0x4
-    80004f0c:	54050513          	addi	a0,a0,1344 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004f10:	00001097          	auipc	ra,0x1
-    80004f14:	c5c080e7          	jalr	-932(ra) # 80005b6c <_Z11printStringPKc>
+    80004db0:	00004517          	auipc	a0,0x4
+    80004db4:	44850513          	addi	a0,a0,1096 # 800091f8 <_ZZ13printInteger1mE6digits+0x128>
+    80004db8:	00001097          	auipc	ra,0x1
+    80004dbc:	c80080e7          	jalr	-896(ra) # 80005a38 <_Z11printStringPKc>
+    80004dc0:	00000613          	li	a2,0
+    80004dc4:	00a00593          	li	a1,10
+    80004dc8:	00048513          	mv	a0,s1
+    80004dcc:	00001097          	auipc	ra,0x1
+    80004dd0:	e1c080e7          	jalr	-484(ra) # 80005be8 <_Z8printIntiii>
+    80004dd4:	00004517          	auipc	a0,0x4
+    80004dd8:	65450513          	addi	a0,a0,1620 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004ddc:	00001097          	auipc	ra,0x1
+    80004de0:	c5c080e7          	jalr	-932(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 3; i++) {
-    80004f18:	0014849b          	addiw	s1,s1,1
-    80004f1c:	0ff4f493          	andi	s1,s1,255
-    80004f20:	00200793          	li	a5,2
-    80004f24:	fc97f0e3          	bgeu	a5,s1,80004ee4 <_ZL11workerBodyCPv+0x20>
+    80004de4:	0014849b          	addiw	s1,s1,1
+    80004de8:	0ff4f493          	andi	s1,s1,255
+    80004dec:	00200793          	li	a5,2
+    80004df0:	fc97f0e3          	bgeu	a5,s1,80004db0 <_ZL11workerBodyCPv+0x20>
     printString("C: dispatch\n");
-    80004f28:	00004517          	auipc	a0,0x4
-    80004f2c:	32850513          	addi	a0,a0,808 # 80009250 <_ZZ13printInteger1mE6digits+0x118>
-    80004f30:	00001097          	auipc	ra,0x1
-    80004f34:	c3c080e7          	jalr	-964(ra) # 80005b6c <_Z11printStringPKc>
+    80004df4:	00004517          	auipc	a0,0x4
+    80004df8:	40c50513          	addi	a0,a0,1036 # 80009200 <_ZZ13printInteger1mE6digits+0x130>
+    80004dfc:	00001097          	auipc	ra,0x1
+    80004e00:	c3c080e7          	jalr	-964(ra) # 80005a38 <_Z11printStringPKc>
     __asm__ ("li t1, 7");
-    80004f38:	00700313          	li	t1,7
+    80004e04:	00700313          	li	t1,7
     thread_dispatch();
-    80004f3c:	ffffc097          	auipc	ra,0xffffc
-    80004f40:	518080e7          	jalr	1304(ra) # 80001454 <thread_dispatch>
+    80004e08:	ffffc097          	auipc	ra,0xffffc
+    80004e0c:	64c080e7          	jalr	1612(ra) # 80001454 <thread_dispatch>
     __asm__ ("mv %[t1], t1" : [t1] "=r"(t1));
-    80004f44:	00030913          	mv	s2,t1
+    80004e10:	00030913          	mv	s2,t1
     printString("C: t1="); printInt(t1); printString("\n");
-    80004f48:	00004517          	auipc	a0,0x4
-    80004f4c:	10050513          	addi	a0,a0,256 # 80009048 <CONSOLE_STATUS+0x38>
-    80004f50:	00001097          	auipc	ra,0x1
-    80004f54:	c1c080e7          	jalr	-996(ra) # 80005b6c <_Z11printStringPKc>
-    80004f58:	00000613          	li	a2,0
-    80004f5c:	00a00593          	li	a1,10
-    80004f60:	0009051b          	sext.w	a0,s2
-    80004f64:	00001097          	auipc	ra,0x1
-    80004f68:	db8080e7          	jalr	-584(ra) # 80005d1c <_Z8printIntiii>
-    80004f6c:	00004517          	auipc	a0,0x4
-    80004f70:	4dc50513          	addi	a0,a0,1244 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004f74:	00001097          	auipc	ra,0x1
-    80004f78:	bf8080e7          	jalr	-1032(ra) # 80005b6c <_Z11printStringPKc>
+    80004e14:	00004517          	auipc	a0,0x4
+    80004e18:	3fc50513          	addi	a0,a0,1020 # 80009210 <_ZZ13printInteger1mE6digits+0x140>
+    80004e1c:	00001097          	auipc	ra,0x1
+    80004e20:	c1c080e7          	jalr	-996(ra) # 80005a38 <_Z11printStringPKc>
+    80004e24:	00000613          	li	a2,0
+    80004e28:	00a00593          	li	a1,10
+    80004e2c:	0009051b          	sext.w	a0,s2
+    80004e30:	00001097          	auipc	ra,0x1
+    80004e34:	db8080e7          	jalr	-584(ra) # 80005be8 <_Z8printIntiii>
+    80004e38:	00004517          	auipc	a0,0x4
+    80004e3c:	5f050513          	addi	a0,a0,1520 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004e40:	00001097          	auipc	ra,0x1
+    80004e44:	bf8080e7          	jalr	-1032(ra) # 80005a38 <_Z11printStringPKc>
     uint64 result = fibonacci(12);
-    80004f7c:	00c00513          	li	a0,12
-    80004f80:	00000097          	auipc	ra,0x0
-    80004f84:	d88080e7          	jalr	-632(ra) # 80004d08 <_ZL9fibonaccim>
-    80004f88:	00050913          	mv	s2,a0
+    80004e48:	00c00513          	li	a0,12
+    80004e4c:	00000097          	auipc	ra,0x0
+    80004e50:	d88080e7          	jalr	-632(ra) # 80004bd4 <_ZL9fibonaccim>
+    80004e54:	00050913          	mv	s2,a0
     printString("C: fibonaci="); printInt(result); printString("\n");
-    80004f8c:	00004517          	auipc	a0,0x4
-    80004f90:	0c450513          	addi	a0,a0,196 # 80009050 <CONSOLE_STATUS+0x40>
-    80004f94:	00001097          	auipc	ra,0x1
-    80004f98:	bd8080e7          	jalr	-1064(ra) # 80005b6c <_Z11printStringPKc>
-    80004f9c:	00000613          	li	a2,0
-    80004fa0:	00a00593          	li	a1,10
-    80004fa4:	0009051b          	sext.w	a0,s2
-    80004fa8:	00001097          	auipc	ra,0x1
-    80004fac:	d74080e7          	jalr	-652(ra) # 80005d1c <_Z8printIntiii>
-    80004fb0:	00004517          	auipc	a0,0x4
-    80004fb4:	49850513          	addi	a0,a0,1176 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004fb8:	00001097          	auipc	ra,0x1
-    80004fbc:	bb4080e7          	jalr	-1100(ra) # 80005b6c <_Z11printStringPKc>
-    80004fc0:	0400006f          	j	80005000 <_ZL11workerBodyCPv+0x13c>
+    80004e58:	00004517          	auipc	a0,0x4
+    80004e5c:	3c050513          	addi	a0,a0,960 # 80009218 <_ZZ13printInteger1mE6digits+0x148>
+    80004e60:	00001097          	auipc	ra,0x1
+    80004e64:	bd8080e7          	jalr	-1064(ra) # 80005a38 <_Z11printStringPKc>
+    80004e68:	00000613          	li	a2,0
+    80004e6c:	00a00593          	li	a1,10
+    80004e70:	0009051b          	sext.w	a0,s2
+    80004e74:	00001097          	auipc	ra,0x1
+    80004e78:	d74080e7          	jalr	-652(ra) # 80005be8 <_Z8printIntiii>
+    80004e7c:	00004517          	auipc	a0,0x4
+    80004e80:	5ac50513          	addi	a0,a0,1452 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004e84:	00001097          	auipc	ra,0x1
+    80004e88:	bb4080e7          	jalr	-1100(ra) # 80005a38 <_Z11printStringPKc>
+    80004e8c:	0400006f          	j	80004ecc <_ZL11workerBodyCPv+0x13c>
         printString("C: i="); printInt(i); printString("\n");
-    80004fc4:	00004517          	auipc	a0,0x4
-    80004fc8:	06c50513          	addi	a0,a0,108 # 80009030 <CONSOLE_STATUS+0x20>
-    80004fcc:	00001097          	auipc	ra,0x1
-    80004fd0:	ba0080e7          	jalr	-1120(ra) # 80005b6c <_Z11printStringPKc>
-    80004fd4:	00000613          	li	a2,0
-    80004fd8:	00a00593          	li	a1,10
-    80004fdc:	00048513          	mv	a0,s1
-    80004fe0:	00001097          	auipc	ra,0x1
-    80004fe4:	d3c080e7          	jalr	-708(ra) # 80005d1c <_Z8printIntiii>
-    80004fe8:	00004517          	auipc	a0,0x4
-    80004fec:	46050513          	addi	a0,a0,1120 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80004ff0:	00001097          	auipc	ra,0x1
-    80004ff4:	b7c080e7          	jalr	-1156(ra) # 80005b6c <_Z11printStringPKc>
+    80004e90:	00004517          	auipc	a0,0x4
+    80004e94:	36850513          	addi	a0,a0,872 # 800091f8 <_ZZ13printInteger1mE6digits+0x128>
+    80004e98:	00001097          	auipc	ra,0x1
+    80004e9c:	ba0080e7          	jalr	-1120(ra) # 80005a38 <_Z11printStringPKc>
+    80004ea0:	00000613          	li	a2,0
+    80004ea4:	00a00593          	li	a1,10
+    80004ea8:	00048513          	mv	a0,s1
+    80004eac:	00001097          	auipc	ra,0x1
+    80004eb0:	d3c080e7          	jalr	-708(ra) # 80005be8 <_Z8printIntiii>
+    80004eb4:	00004517          	auipc	a0,0x4
+    80004eb8:	57450513          	addi	a0,a0,1396 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004ebc:	00001097          	auipc	ra,0x1
+    80004ec0:	b7c080e7          	jalr	-1156(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 6; i++) {
-    80004ff8:	0014849b          	addiw	s1,s1,1
-    80004ffc:	0ff4f493          	andi	s1,s1,255
-    80005000:	00500793          	li	a5,5
-    80005004:	fc97f0e3          	bgeu	a5,s1,80004fc4 <_ZL11workerBodyCPv+0x100>
+    80004ec4:	0014849b          	addiw	s1,s1,1
+    80004ec8:	0ff4f493          	andi	s1,s1,255
+    80004ecc:	00500793          	li	a5,5
+    80004ed0:	fc97f0e3          	bgeu	a5,s1,80004e90 <_ZL11workerBodyCPv+0x100>
     printString("C finished!\n");
-    80005008:	00004517          	auipc	a0,0x4
-    8000500c:	25850513          	addi	a0,a0,600 # 80009260 <_ZZ13printInteger1mE6digits+0x128>
-    80005010:	00001097          	auipc	ra,0x1
-    80005014:	b5c080e7          	jalr	-1188(ra) # 80005b6c <_Z11printStringPKc>
+    80004ed4:	00004517          	auipc	a0,0x4
+    80004ed8:	35450513          	addi	a0,a0,852 # 80009228 <_ZZ13printInteger1mE6digits+0x158>
+    80004edc:	00001097          	auipc	ra,0x1
+    80004ee0:	b5c080e7          	jalr	-1188(ra) # 80005a38 <_Z11printStringPKc>
     finishedC = true;
-    80005018:	00100793          	li	a5,1
-    8000501c:	00007717          	auipc	a4,0x7
-    80005020:	b4f70aa3          	sb	a5,-1195(a4) # 8000bb71 <_ZL9finishedC>
+    80004ee4:	00100793          	li	a5,1
+    80004ee8:	00007717          	auipc	a4,0x7
+    80004eec:	d2f704a3          	sb	a5,-727(a4) # 8000bc11 <_ZL9finishedC>
     thread_dispatch();
-    80005024:	ffffc097          	auipc	ra,0xffffc
-    80005028:	430080e7          	jalr	1072(ra) # 80001454 <thread_dispatch>
+    80004ef0:	ffffc097          	auipc	ra,0xffffc
+    80004ef4:	564080e7          	jalr	1380(ra) # 80001454 <thread_dispatch>
 }
-    8000502c:	01813083          	ld	ra,24(sp)
-    80005030:	01013403          	ld	s0,16(sp)
-    80005034:	00813483          	ld	s1,8(sp)
-    80005038:	00013903          	ld	s2,0(sp)
-    8000503c:	02010113          	addi	sp,sp,32
-    80005040:	00008067          	ret
+    80004ef8:	01813083          	ld	ra,24(sp)
+    80004efc:	01013403          	ld	s0,16(sp)
+    80004f00:	00813483          	ld	s1,8(sp)
+    80004f04:	00013903          	ld	s2,0(sp)
+    80004f08:	02010113          	addi	sp,sp,32
+    80004f0c:	00008067          	ret
 
-0000000080005044 <_ZL11workerBodyBPv>:
+0000000080004f10 <_ZL11workerBodyBPv>:
 static void workerBodyB(void* arg) {
-    80005044:	fe010113          	addi	sp,sp,-32
-    80005048:	00113c23          	sd	ra,24(sp)
-    8000504c:	00813823          	sd	s0,16(sp)
-    80005050:	00913423          	sd	s1,8(sp)
-    80005054:	01213023          	sd	s2,0(sp)
-    80005058:	02010413          	addi	s0,sp,32
+    80004f10:	fe010113          	addi	sp,sp,-32
+    80004f14:	00113c23          	sd	ra,24(sp)
+    80004f18:	00813823          	sd	s0,16(sp)
+    80004f1c:	00913423          	sd	s1,8(sp)
+    80004f20:	01213023          	sd	s2,0(sp)
+    80004f24:	02010413          	addi	s0,sp,32
     for (uint64 i = 0; i < 16; i++) {
-    8000505c:	00000913          	li	s2,0
-    80005060:	0380006f          	j	80005098 <_ZL11workerBodyBPv+0x54>
+    80004f28:	00000913          	li	s2,0
+    80004f2c:	0380006f          	j	80004f64 <_ZL11workerBodyBPv+0x54>
             thread_dispatch();
-    80005064:	ffffc097          	auipc	ra,0xffffc
-    80005068:	3f0080e7          	jalr	1008(ra) # 80001454 <thread_dispatch>
+    80004f30:	ffffc097          	auipc	ra,0xffffc
+    80004f34:	524080e7          	jalr	1316(ra) # 80001454 <thread_dispatch>
         for (uint64 j = 0; j < 10000; j++) {
-    8000506c:	00148493          	addi	s1,s1,1
-    80005070:	000027b7          	lui	a5,0x2
-    80005074:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80005078:	0097ee63          	bltu	a5,s1,80005094 <_ZL11workerBodyBPv+0x50>
+    80004f38:	00148493          	addi	s1,s1,1
+    80004f3c:	000027b7          	lui	a5,0x2
+    80004f40:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
+    80004f44:	0097ee63          	bltu	a5,s1,80004f60 <_ZL11workerBodyBPv+0x50>
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
-    8000507c:	00000713          	li	a4,0
-    80005080:	000077b7          	lui	a5,0x7
-    80005084:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80005088:	fce7eee3          	bltu	a5,a4,80005064 <_ZL11workerBodyBPv+0x20>
-    8000508c:	00170713          	addi	a4,a4,1
-    80005090:	ff1ff06f          	j	80005080 <_ZL11workerBodyBPv+0x3c>
+    80004f48:	00000713          	li	a4,0
+    80004f4c:	000077b7          	lui	a5,0x7
+    80004f50:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
+    80004f54:	fce7eee3          	bltu	a5,a4,80004f30 <_ZL11workerBodyBPv+0x20>
+    80004f58:	00170713          	addi	a4,a4,1
+    80004f5c:	ff1ff06f          	j	80004f4c <_ZL11workerBodyBPv+0x3c>
     for (uint64 i = 0; i < 16; i++) {
-    80005094:	00190913          	addi	s2,s2,1
-    80005098:	00f00793          	li	a5,15
-    8000509c:	0527e063          	bltu	a5,s2,800050dc <_ZL11workerBodyBPv+0x98>
+    80004f60:	00190913          	addi	s2,s2,1
+    80004f64:	00f00793          	li	a5,15
+    80004f68:	0527e063          	bltu	a5,s2,80004fa8 <_ZL11workerBodyBPv+0x98>
         printString("B: i="); printInt(i); printString("\n");
-    800050a0:	00004517          	auipc	a0,0x4
-    800050a4:	f8850513          	addi	a0,a0,-120 # 80009028 <CONSOLE_STATUS+0x18>
-    800050a8:	00001097          	auipc	ra,0x1
-    800050ac:	ac4080e7          	jalr	-1340(ra) # 80005b6c <_Z11printStringPKc>
-    800050b0:	00000613          	li	a2,0
-    800050b4:	00a00593          	li	a1,10
-    800050b8:	0009051b          	sext.w	a0,s2
-    800050bc:	00001097          	auipc	ra,0x1
-    800050c0:	c60080e7          	jalr	-928(ra) # 80005d1c <_Z8printIntiii>
-    800050c4:	00004517          	auipc	a0,0x4
-    800050c8:	38450513          	addi	a0,a0,900 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    800050cc:	00001097          	auipc	ra,0x1
-    800050d0:	aa0080e7          	jalr	-1376(ra) # 80005b6c <_Z11printStringPKc>
+    80004f6c:	00004517          	auipc	a0,0x4
+    80004f70:	27450513          	addi	a0,a0,628 # 800091e0 <_ZZ13printInteger1mE6digits+0x110>
+    80004f74:	00001097          	auipc	ra,0x1
+    80004f78:	ac4080e7          	jalr	-1340(ra) # 80005a38 <_Z11printStringPKc>
+    80004f7c:	00000613          	li	a2,0
+    80004f80:	00a00593          	li	a1,10
+    80004f84:	0009051b          	sext.w	a0,s2
+    80004f88:	00001097          	auipc	ra,0x1
+    80004f8c:	c60080e7          	jalr	-928(ra) # 80005be8 <_Z8printIntiii>
+    80004f90:	00004517          	auipc	a0,0x4
+    80004f94:	49850513          	addi	a0,a0,1176 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80004f98:	00001097          	auipc	ra,0x1
+    80004f9c:	aa0080e7          	jalr	-1376(ra) # 80005a38 <_Z11printStringPKc>
         for (uint64 j = 0; j < 10000; j++) {
-    800050d4:	00000493          	li	s1,0
-    800050d8:	f99ff06f          	j	80005070 <_ZL11workerBodyBPv+0x2c>
+    80004fa0:	00000493          	li	s1,0
+    80004fa4:	f99ff06f          	j	80004f3c <_ZL11workerBodyBPv+0x2c>
     printString("B finished!\n");
-    800050dc:	00004517          	auipc	a0,0x4
-    800050e0:	16450513          	addi	a0,a0,356 # 80009240 <_ZZ13printInteger1mE6digits+0x108>
-    800050e4:	00001097          	auipc	ra,0x1
-    800050e8:	a88080e7          	jalr	-1400(ra) # 80005b6c <_Z11printStringPKc>
+    80004fa8:	00004517          	auipc	a0,0x4
+    80004fac:	24050513          	addi	a0,a0,576 # 800091e8 <_ZZ13printInteger1mE6digits+0x118>
+    80004fb0:	00001097          	auipc	ra,0x1
+    80004fb4:	a88080e7          	jalr	-1400(ra) # 80005a38 <_Z11printStringPKc>
     finishedB = true;
-    800050ec:	00100793          	li	a5,1
-    800050f0:	00007717          	auipc	a4,0x7
-    800050f4:	a8f70123          	sb	a5,-1406(a4) # 8000bb72 <_ZL9finishedB>
+    80004fb8:	00100793          	li	a5,1
+    80004fbc:	00007717          	auipc	a4,0x7
+    80004fc0:	c4f70b23          	sb	a5,-938(a4) # 8000bc12 <_ZL9finishedB>
     thread_dispatch();
-    800050f8:	ffffc097          	auipc	ra,0xffffc
-    800050fc:	35c080e7          	jalr	860(ra) # 80001454 <thread_dispatch>
+    80004fc4:	ffffc097          	auipc	ra,0xffffc
+    80004fc8:	490080e7          	jalr	1168(ra) # 80001454 <thread_dispatch>
 }
-    80005100:	01813083          	ld	ra,24(sp)
-    80005104:	01013403          	ld	s0,16(sp)
-    80005108:	00813483          	ld	s1,8(sp)
-    8000510c:	00013903          	ld	s2,0(sp)
-    80005110:	02010113          	addi	sp,sp,32
-    80005114:	00008067          	ret
+    80004fcc:	01813083          	ld	ra,24(sp)
+    80004fd0:	01013403          	ld	s0,16(sp)
+    80004fd4:	00813483          	ld	s1,8(sp)
+    80004fd8:	00013903          	ld	s2,0(sp)
+    80004fdc:	02010113          	addi	sp,sp,32
+    80004fe0:	00008067          	ret
 
-0000000080005118 <_ZL11workerBodyAPv>:
+0000000080004fe4 <_ZL11workerBodyAPv>:
 static void workerBodyA(void* arg) {
-    80005118:	fe010113          	addi	sp,sp,-32
-    8000511c:	00113c23          	sd	ra,24(sp)
-    80005120:	00813823          	sd	s0,16(sp)
-    80005124:	00913423          	sd	s1,8(sp)
-    80005128:	01213023          	sd	s2,0(sp)
-    8000512c:	02010413          	addi	s0,sp,32
+    80004fe4:	fe010113          	addi	sp,sp,-32
+    80004fe8:	00113c23          	sd	ra,24(sp)
+    80004fec:	00813823          	sd	s0,16(sp)
+    80004ff0:	00913423          	sd	s1,8(sp)
+    80004ff4:	01213023          	sd	s2,0(sp)
+    80004ff8:	02010413          	addi	s0,sp,32
     for (uint64 i = 0; i < 10; i++) {
-    80005130:	00000913          	li	s2,0
-    80005134:	0380006f          	j	8000516c <_ZL11workerBodyAPv+0x54>
+    80004ffc:	00000913          	li	s2,0
+    80005000:	0380006f          	j	80005038 <_ZL11workerBodyAPv+0x54>
             thread_dispatch();
-    80005138:	ffffc097          	auipc	ra,0xffffc
-    8000513c:	31c080e7          	jalr	796(ra) # 80001454 <thread_dispatch>
+    80005004:	ffffc097          	auipc	ra,0xffffc
+    80005008:	450080e7          	jalr	1104(ra) # 80001454 <thread_dispatch>
         for (uint64 j = 0; j < 10000; j++) {
-    80005140:	00148493          	addi	s1,s1,1
-    80005144:	000027b7          	lui	a5,0x2
-    80005148:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    8000514c:	0097ee63          	bltu	a5,s1,80005168 <_ZL11workerBodyAPv+0x50>
+    8000500c:	00148493          	addi	s1,s1,1
+    80005010:	000027b7          	lui	a5,0x2
+    80005014:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
+    80005018:	0097ee63          	bltu	a5,s1,80005034 <_ZL11workerBodyAPv+0x50>
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
-    80005150:	00000713          	li	a4,0
-    80005154:	000077b7          	lui	a5,0x7
-    80005158:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    8000515c:	fce7eee3          	bltu	a5,a4,80005138 <_ZL11workerBodyAPv+0x20>
-    80005160:	00170713          	addi	a4,a4,1
-    80005164:	ff1ff06f          	j	80005154 <_ZL11workerBodyAPv+0x3c>
+    8000501c:	00000713          	li	a4,0
+    80005020:	000077b7          	lui	a5,0x7
+    80005024:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
+    80005028:	fce7eee3          	bltu	a5,a4,80005004 <_ZL11workerBodyAPv+0x20>
+    8000502c:	00170713          	addi	a4,a4,1
+    80005030:	ff1ff06f          	j	80005020 <_ZL11workerBodyAPv+0x3c>
     for (uint64 i = 0; i < 10; i++) {
-    80005168:	00190913          	addi	s2,s2,1
-    8000516c:	00900793          	li	a5,9
-    80005170:	0527e063          	bltu	a5,s2,800051b0 <_ZL11workerBodyAPv+0x98>
+    80005034:	00190913          	addi	s2,s2,1
+    80005038:	00900793          	li	a5,9
+    8000503c:	0527e063          	bltu	a5,s2,8000507c <_ZL11workerBodyAPv+0x98>
         printString("A: i="); printInt(i); printString("\n");
-    80005174:	00004517          	auipc	a0,0x4
-    80005178:	eac50513          	addi	a0,a0,-340 # 80009020 <CONSOLE_STATUS+0x10>
-    8000517c:	00001097          	auipc	ra,0x1
-    80005180:	9f0080e7          	jalr	-1552(ra) # 80005b6c <_Z11printStringPKc>
-    80005184:	00000613          	li	a2,0
-    80005188:	00a00593          	li	a1,10
-    8000518c:	0009051b          	sext.w	a0,s2
-    80005190:	00001097          	auipc	ra,0x1
-    80005194:	b8c080e7          	jalr	-1140(ra) # 80005d1c <_Z8printIntiii>
-    80005198:	00004517          	auipc	a0,0x4
-    8000519c:	2b050513          	addi	a0,a0,688 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    800051a0:	00001097          	auipc	ra,0x1
-    800051a4:	9cc080e7          	jalr	-1588(ra) # 80005b6c <_Z11printStringPKc>
+    80005040:	00004517          	auipc	a0,0x4
+    80005044:	18850513          	addi	a0,a0,392 # 800091c8 <_ZZ13printInteger1mE6digits+0xf8>
+    80005048:	00001097          	auipc	ra,0x1
+    8000504c:	9f0080e7          	jalr	-1552(ra) # 80005a38 <_Z11printStringPKc>
+    80005050:	00000613          	li	a2,0
+    80005054:	00a00593          	li	a1,10
+    80005058:	0009051b          	sext.w	a0,s2
+    8000505c:	00001097          	auipc	ra,0x1
+    80005060:	b8c080e7          	jalr	-1140(ra) # 80005be8 <_Z8printIntiii>
+    80005064:	00004517          	auipc	a0,0x4
+    80005068:	3c450513          	addi	a0,a0,964 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    8000506c:	00001097          	auipc	ra,0x1
+    80005070:	9cc080e7          	jalr	-1588(ra) # 80005a38 <_Z11printStringPKc>
         for (uint64 j = 0; j < 10000; j++) {
-    800051a8:	00000493          	li	s1,0
-    800051ac:	f99ff06f          	j	80005144 <_ZL11workerBodyAPv+0x2c>
+    80005074:	00000493          	li	s1,0
+    80005078:	f99ff06f          	j	80005010 <_ZL11workerBodyAPv+0x2c>
     printString("A finished!\n");
-    800051b0:	00004517          	auipc	a0,0x4
-    800051b4:	08050513          	addi	a0,a0,128 # 80009230 <_ZZ13printInteger1mE6digits+0xf8>
-    800051b8:	00001097          	auipc	ra,0x1
-    800051bc:	9b4080e7          	jalr	-1612(ra) # 80005b6c <_Z11printStringPKc>
+    8000507c:	00004517          	auipc	a0,0x4
+    80005080:	15450513          	addi	a0,a0,340 # 800091d0 <_ZZ13printInteger1mE6digits+0x100>
+    80005084:	00001097          	auipc	ra,0x1
+    80005088:	9b4080e7          	jalr	-1612(ra) # 80005a38 <_Z11printStringPKc>
     finishedA = true;
-    800051c0:	00100793          	li	a5,1
-    800051c4:	00007717          	auipc	a4,0x7
-    800051c8:	9af707a3          	sb	a5,-1617(a4) # 8000bb73 <_ZL9finishedA>
+    8000508c:	00100793          	li	a5,1
+    80005090:	00007717          	auipc	a4,0x7
+    80005094:	b8f701a3          	sb	a5,-1149(a4) # 8000bc13 <_ZL9finishedA>
 }
-    800051cc:	01813083          	ld	ra,24(sp)
-    800051d0:	01013403          	ld	s0,16(sp)
-    800051d4:	00813483          	ld	s1,8(sp)
-    800051d8:	00013903          	ld	s2,0(sp)
-    800051dc:	02010113          	addi	sp,sp,32
-    800051e0:	00008067          	ret
+    80005098:	01813083          	ld	ra,24(sp)
+    8000509c:	01013403          	ld	s0,16(sp)
+    800050a0:	00813483          	ld	s1,8(sp)
+    800050a4:	00013903          	ld	s2,0(sp)
+    800050a8:	02010113          	addi	sp,sp,32
+    800050ac:	00008067          	ret
 
-00000000800051e4 <_Z18Threads_C_API_testv>:
+00000000800050b0 <_Z18Threads_C_API_testv>:
 
 
 void Threads_C_API_test() {
-    800051e4:	fd010113          	addi	sp,sp,-48
-    800051e8:	02113423          	sd	ra,40(sp)
-    800051ec:	02813023          	sd	s0,32(sp)
-    800051f0:	03010413          	addi	s0,sp,48
+    800050b0:	fd010113          	addi	sp,sp,-48
+    800050b4:	02113423          	sd	ra,40(sp)
+    800050b8:	02813023          	sd	s0,32(sp)
+    800050bc:	03010413          	addi	s0,sp,48
     thread_t threads[4];
     thread_create(&threads[0], workerBodyA, nullptr);
-    800051f4:	00000613          	li	a2,0
-    800051f8:	00000597          	auipc	a1,0x0
-    800051fc:	f2058593          	addi	a1,a1,-224 # 80005118 <_ZL11workerBodyAPv>
-    80005200:	fd040513          	addi	a0,s0,-48
-    80005204:	ffffc097          	auipc	ra,0xffffc
-    80005208:	188080e7          	jalr	392(ra) # 8000138c <thread_create>
+    800050c0:	00000613          	li	a2,0
+    800050c4:	00000597          	auipc	a1,0x0
+    800050c8:	f2058593          	addi	a1,a1,-224 # 80004fe4 <_ZL11workerBodyAPv>
+    800050cc:	fd040513          	addi	a0,s0,-48
+    800050d0:	ffffc097          	auipc	ra,0xffffc
+    800050d4:	2bc080e7          	jalr	700(ra) # 8000138c <thread_create>
     printString("ThreadA created\n");
-    8000520c:	00004517          	auipc	a0,0x4
-    80005210:	08450513          	addi	a0,a0,132 # 80009290 <_ZZ13printInteger1mE6digits+0x158>
-    80005214:	00001097          	auipc	ra,0x1
-    80005218:	958080e7          	jalr	-1704(ra) # 80005b6c <_Z11printStringPKc>
+    800050d8:	00004517          	auipc	a0,0x4
+    800050dc:	19850513          	addi	a0,a0,408 # 80009270 <_ZZ13printInteger1mE6digits+0x1a0>
+    800050e0:	00001097          	auipc	ra,0x1
+    800050e4:	958080e7          	jalr	-1704(ra) # 80005a38 <_Z11printStringPKc>
 
     thread_create(&threads[1], workerBodyB, nullptr);
-    8000521c:	00000613          	li	a2,0
-    80005220:	00000597          	auipc	a1,0x0
-    80005224:	e2458593          	addi	a1,a1,-476 # 80005044 <_ZL11workerBodyBPv>
-    80005228:	fd840513          	addi	a0,s0,-40
-    8000522c:	ffffc097          	auipc	ra,0xffffc
-    80005230:	160080e7          	jalr	352(ra) # 8000138c <thread_create>
+    800050e8:	00000613          	li	a2,0
+    800050ec:	00000597          	auipc	a1,0x0
+    800050f0:	e2458593          	addi	a1,a1,-476 # 80004f10 <_ZL11workerBodyBPv>
+    800050f4:	fd840513          	addi	a0,s0,-40
+    800050f8:	ffffc097          	auipc	ra,0xffffc
+    800050fc:	294080e7          	jalr	660(ra) # 8000138c <thread_create>
     printString("ThreadB created\n");
-    80005234:	00004517          	auipc	a0,0x4
-    80005238:	07450513          	addi	a0,a0,116 # 800092a8 <_ZZ13printInteger1mE6digits+0x170>
-    8000523c:	00001097          	auipc	ra,0x1
-    80005240:	930080e7          	jalr	-1744(ra) # 80005b6c <_Z11printStringPKc>
+    80005100:	00004517          	auipc	a0,0x4
+    80005104:	18850513          	addi	a0,a0,392 # 80009288 <_ZZ13printInteger1mE6digits+0x1b8>
+    80005108:	00001097          	auipc	ra,0x1
+    8000510c:	930080e7          	jalr	-1744(ra) # 80005a38 <_Z11printStringPKc>
 
     thread_create(&threads[2], workerBodyC, nullptr);
-    80005244:	00000613          	li	a2,0
-    80005248:	00000597          	auipc	a1,0x0
-    8000524c:	c7c58593          	addi	a1,a1,-900 # 80004ec4 <_ZL11workerBodyCPv>
-    80005250:	fe040513          	addi	a0,s0,-32
-    80005254:	ffffc097          	auipc	ra,0xffffc
-    80005258:	138080e7          	jalr	312(ra) # 8000138c <thread_create>
+    80005110:	00000613          	li	a2,0
+    80005114:	00000597          	auipc	a1,0x0
+    80005118:	c7c58593          	addi	a1,a1,-900 # 80004d90 <_ZL11workerBodyCPv>
+    8000511c:	fe040513          	addi	a0,s0,-32
+    80005120:	ffffc097          	auipc	ra,0xffffc
+    80005124:	26c080e7          	jalr	620(ra) # 8000138c <thread_create>
     printString("ThreadC created\n");
-    8000525c:	00004517          	auipc	a0,0x4
-    80005260:	06450513          	addi	a0,a0,100 # 800092c0 <_ZZ13printInteger1mE6digits+0x188>
-    80005264:	00001097          	auipc	ra,0x1
-    80005268:	908080e7          	jalr	-1784(ra) # 80005b6c <_Z11printStringPKc>
+    80005128:	00004517          	auipc	a0,0x4
+    8000512c:	17850513          	addi	a0,a0,376 # 800092a0 <_ZZ13printInteger1mE6digits+0x1d0>
+    80005130:	00001097          	auipc	ra,0x1
+    80005134:	908080e7          	jalr	-1784(ra) # 80005a38 <_Z11printStringPKc>
 
     thread_create(&threads[3], workerBodyD, nullptr);
-    8000526c:	00000613          	li	a2,0
-    80005270:	00000597          	auipc	a1,0x0
-    80005274:	b0c58593          	addi	a1,a1,-1268 # 80004d7c <_ZL11workerBodyDPv>
-    80005278:	fe840513          	addi	a0,s0,-24
-    8000527c:	ffffc097          	auipc	ra,0xffffc
-    80005280:	110080e7          	jalr	272(ra) # 8000138c <thread_create>
+    80005138:	00000613          	li	a2,0
+    8000513c:	00000597          	auipc	a1,0x0
+    80005140:	b0c58593          	addi	a1,a1,-1268 # 80004c48 <_ZL11workerBodyDPv>
+    80005144:	fe840513          	addi	a0,s0,-24
+    80005148:	ffffc097          	auipc	ra,0xffffc
+    8000514c:	244080e7          	jalr	580(ra) # 8000138c <thread_create>
     printString("ThreadD created\n");
-    80005284:	00004517          	auipc	a0,0x4
-    80005288:	05450513          	addi	a0,a0,84 # 800092d8 <_ZZ13printInteger1mE6digits+0x1a0>
-    8000528c:	00001097          	auipc	ra,0x1
-    80005290:	8e0080e7          	jalr	-1824(ra) # 80005b6c <_Z11printStringPKc>
-    80005294:	00c0006f          	j	800052a0 <_Z18Threads_C_API_testv+0xbc>
+    80005150:	00004517          	auipc	a0,0x4
+    80005154:	16850513          	addi	a0,a0,360 # 800092b8 <_ZZ13printInteger1mE6digits+0x1e8>
+    80005158:	00001097          	auipc	ra,0x1
+    8000515c:	8e0080e7          	jalr	-1824(ra) # 80005a38 <_Z11printStringPKc>
+    80005160:	00c0006f          	j	8000516c <_Z18Threads_C_API_testv+0xbc>
 
     while (!(finishedA && finishedB && finishedC && finishedD)) {
         thread_dispatch();
-    80005298:	ffffc097          	auipc	ra,0xffffc
-    8000529c:	1bc080e7          	jalr	444(ra) # 80001454 <thread_dispatch>
+    80005164:	ffffc097          	auipc	ra,0xffffc
+    80005168:	2f0080e7          	jalr	752(ra) # 80001454 <thread_dispatch>
     while (!(finishedA && finishedB && finishedC && finishedD)) {
-    800052a0:	00007797          	auipc	a5,0x7
-    800052a4:	8d37c783          	lbu	a5,-1837(a5) # 8000bb73 <_ZL9finishedA>
-    800052a8:	fe0788e3          	beqz	a5,80005298 <_Z18Threads_C_API_testv+0xb4>
-    800052ac:	00007797          	auipc	a5,0x7
-    800052b0:	8c67c783          	lbu	a5,-1850(a5) # 8000bb72 <_ZL9finishedB>
-    800052b4:	fe0782e3          	beqz	a5,80005298 <_Z18Threads_C_API_testv+0xb4>
-    800052b8:	00007797          	auipc	a5,0x7
-    800052bc:	8b97c783          	lbu	a5,-1863(a5) # 8000bb71 <_ZL9finishedC>
-    800052c0:	fc078ce3          	beqz	a5,80005298 <_Z18Threads_C_API_testv+0xb4>
-    800052c4:	00007797          	auipc	a5,0x7
-    800052c8:	8ac7c783          	lbu	a5,-1876(a5) # 8000bb70 <_ZL9finishedD>
-    800052cc:	fc0786e3          	beqz	a5,80005298 <_Z18Threads_C_API_testv+0xb4>
+    8000516c:	00007797          	auipc	a5,0x7
+    80005170:	aa77c783          	lbu	a5,-1369(a5) # 8000bc13 <_ZL9finishedA>
+    80005174:	fe0788e3          	beqz	a5,80005164 <_Z18Threads_C_API_testv+0xb4>
+    80005178:	00007797          	auipc	a5,0x7
+    8000517c:	a9a7c783          	lbu	a5,-1382(a5) # 8000bc12 <_ZL9finishedB>
+    80005180:	fe0782e3          	beqz	a5,80005164 <_Z18Threads_C_API_testv+0xb4>
+    80005184:	00007797          	auipc	a5,0x7
+    80005188:	a8d7c783          	lbu	a5,-1395(a5) # 8000bc11 <_ZL9finishedC>
+    8000518c:	fc078ce3          	beqz	a5,80005164 <_Z18Threads_C_API_testv+0xb4>
+    80005190:	00007797          	auipc	a5,0x7
+    80005194:	a807c783          	lbu	a5,-1408(a5) # 8000bc10 <_ZL9finishedD>
+    80005198:	fc0786e3          	beqz	a5,80005164 <_Z18Threads_C_API_testv+0xb4>
     }
 
 }
-    800052d0:	02813083          	ld	ra,40(sp)
-    800052d4:	02013403          	ld	s0,32(sp)
-    800052d8:	03010113          	addi	sp,sp,48
-    800052dc:	00008067          	ret
+    8000519c:	02813083          	ld	ra,40(sp)
+    800051a0:	02013403          	ld	s0,32(sp)
+    800051a4:	03010113          	addi	sp,sp,48
+    800051a8:	00008067          	ret
 
-00000000800052e0 <_ZN16ProducerKeyboard16producerKeyboardEPv>:
+00000000800051ac <_ZN16ProducerKeyboard16producerKeyboardEPv>:
     void run() override {
         producerKeyboard(td);
     }
 };
 
 void ProducerKeyboard::producerKeyboard(void *arg) {
-    800052e0:	fd010113          	addi	sp,sp,-48
-    800052e4:	02113423          	sd	ra,40(sp)
-    800052e8:	02813023          	sd	s0,32(sp)
-    800052ec:	00913c23          	sd	s1,24(sp)
-    800052f0:	01213823          	sd	s2,16(sp)
-    800052f4:	01313423          	sd	s3,8(sp)
-    800052f8:	03010413          	addi	s0,sp,48
-    800052fc:	00050993          	mv	s3,a0
-    80005300:	00058493          	mv	s1,a1
+    800051ac:	fd010113          	addi	sp,sp,-48
+    800051b0:	02113423          	sd	ra,40(sp)
+    800051b4:	02813023          	sd	s0,32(sp)
+    800051b8:	00913c23          	sd	s1,24(sp)
+    800051bc:	01213823          	sd	s2,16(sp)
+    800051c0:	01313423          	sd	s3,8(sp)
+    800051c4:	03010413          	addi	s0,sp,48
+    800051c8:	00050993          	mv	s3,a0
+    800051cc:	00058493          	mv	s1,a1
     struct thread_data *data = (struct thread_data *) arg;
 
     int key;
     int i = 0;
-    80005304:	00000913          	li	s2,0
-    80005308:	00c0006f          	j	80005314 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x34>
+    800051d0:	00000913          	li	s2,0
+    800051d4:	00c0006f          	j	800051e0 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x34>
     while ((key = getc()) != 49) {
         data->buffer->put(key);
         i++;
 
         if (i % (10 * data->id) == 0) {
             Thread::dispatch();
-    8000530c:	ffffd097          	auipc	ra,0xffffd
-    80005310:	e84080e7          	jalr	-380(ra) # 80002190 <_ZN6Thread8dispatchEv>
+    800051d8:	ffffd097          	auipc	ra,0xffffd
+    800051dc:	bb4080e7          	jalr	-1100(ra) # 80001d8c <_ZN6Thread8dispatchEv>
     while ((key = getc()) != 49) {
-    80005314:	ffffc097          	auipc	ra,0xffffc
-    80005318:	340080e7          	jalr	832(ra) # 80001654 <getc>
-    8000531c:	0005059b          	sext.w	a1,a0
-    80005320:	03100793          	li	a5,49
-    80005324:	02f58a63          	beq	a1,a5,80005358 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x78>
+    800051e0:	ffffc097          	auipc	ra,0xffffc
+    800051e4:	474080e7          	jalr	1140(ra) # 80001654 <getc>
+    800051e8:	0005059b          	sext.w	a1,a0
+    800051ec:	03100793          	li	a5,49
+    800051f0:	02f58a63          	beq	a1,a5,80005224 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x78>
         data->buffer->put(key);
-    80005328:	0084b503          	ld	a0,8(s1)
-    8000532c:	00001097          	auipc	ra,0x1
-    80005330:	c64080e7          	jalr	-924(ra) # 80005f90 <_ZN9BufferCPP3putEi>
+    800051f4:	0084b503          	ld	a0,8(s1)
+    800051f8:	00001097          	auipc	ra,0x1
+    800051fc:	c64080e7          	jalr	-924(ra) # 80005e5c <_ZN9BufferCPP3putEi>
         i++;
-    80005334:	0019071b          	addiw	a4,s2,1
-    80005338:	0007091b          	sext.w	s2,a4
+    80005200:	0019071b          	addiw	a4,s2,1
+    80005204:	0007091b          	sext.w	s2,a4
         if (i % (10 * data->id) == 0) {
-    8000533c:	0004a683          	lw	a3,0(s1)
-    80005340:	0026979b          	slliw	a5,a3,0x2
-    80005344:	00d787bb          	addw	a5,a5,a3
-    80005348:	0017979b          	slliw	a5,a5,0x1
-    8000534c:	02f767bb          	remw	a5,a4,a5
-    80005350:	fc0792e3          	bnez	a5,80005314 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x34>
-    80005354:	fb9ff06f          	j	8000530c <_ZN16ProducerKeyboard16producerKeyboardEPv+0x2c>
+    80005208:	0004a683          	lw	a3,0(s1)
+    8000520c:	0026979b          	slliw	a5,a3,0x2
+    80005210:	00d787bb          	addw	a5,a5,a3
+    80005214:	0017979b          	slliw	a5,a5,0x1
+    80005218:	02f767bb          	remw	a5,a4,a5
+    8000521c:	fc0792e3          	bnez	a5,800051e0 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x34>
+    80005220:	fb9ff06f          	j	800051d8 <_ZN16ProducerKeyboard16producerKeyboardEPv+0x2c>
         }
     }
 
     threadEnd = 1;
-    80005358:	00100793          	li	a5,1
-    8000535c:	00007717          	auipc	a4,0x7
-    80005360:	80f72e23          	sw	a5,-2020(a4) # 8000bb78 <_ZL9threadEnd>
+    80005224:	00100793          	li	a5,1
+    80005228:	00007717          	auipc	a4,0x7
+    8000522c:	9ef72823          	sw	a5,-1552(a4) # 8000bc18 <_ZL9threadEnd>
     td->buffer->put('!');
-    80005364:	0209b783          	ld	a5,32(s3)
-    80005368:	02100593          	li	a1,33
-    8000536c:	0087b503          	ld	a0,8(a5)
-    80005370:	00001097          	auipc	ra,0x1
-    80005374:	c20080e7          	jalr	-992(ra) # 80005f90 <_ZN9BufferCPP3putEi>
+    80005230:	0209b783          	ld	a5,32(s3)
+    80005234:	02100593          	li	a1,33
+    80005238:	0087b503          	ld	a0,8(a5)
+    8000523c:	00001097          	auipc	ra,0x1
+    80005240:	c20080e7          	jalr	-992(ra) # 80005e5c <_ZN9BufferCPP3putEi>
 
     data->wait->signal();
-    80005378:	0104b503          	ld	a0,16(s1)
-    8000537c:	ffffd097          	auipc	ra,0xffffd
-    80005380:	ef8080e7          	jalr	-264(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005244:	0104b503          	ld	a0,16(s1)
+    80005248:	ffffd097          	auipc	ra,0xffffd
+    8000524c:	c28080e7          	jalr	-984(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 }
-    80005384:	02813083          	ld	ra,40(sp)
-    80005388:	02013403          	ld	s0,32(sp)
-    8000538c:	01813483          	ld	s1,24(sp)
-    80005390:	01013903          	ld	s2,16(sp)
-    80005394:	00813983          	ld	s3,8(sp)
-    80005398:	03010113          	addi	sp,sp,48
-    8000539c:	00008067          	ret
+    80005250:	02813083          	ld	ra,40(sp)
+    80005254:	02013403          	ld	s0,32(sp)
+    80005258:	01813483          	ld	s1,24(sp)
+    8000525c:	01013903          	ld	s2,16(sp)
+    80005260:	00813983          	ld	s3,8(sp)
+    80005264:	03010113          	addi	sp,sp,48
+    80005268:	00008067          	ret
 
-00000000800053a0 <_ZN12ProducerSync8producerEPv>:
+000000008000526c <_ZN12ProducerSync8producerEPv>:
     void run() override {
         producer(td);
     }
 };
 
 void ProducerSync::producer(void *arg) {
-    800053a0:	fe010113          	addi	sp,sp,-32
-    800053a4:	00113c23          	sd	ra,24(sp)
-    800053a8:	00813823          	sd	s0,16(sp)
-    800053ac:	00913423          	sd	s1,8(sp)
-    800053b0:	01213023          	sd	s2,0(sp)
-    800053b4:	02010413          	addi	s0,sp,32
-    800053b8:	00058493          	mv	s1,a1
+    8000526c:	fe010113          	addi	sp,sp,-32
+    80005270:	00113c23          	sd	ra,24(sp)
+    80005274:	00813823          	sd	s0,16(sp)
+    80005278:	00913423          	sd	s1,8(sp)
+    8000527c:	01213023          	sd	s2,0(sp)
+    80005280:	02010413          	addi	s0,sp,32
+    80005284:	00058493          	mv	s1,a1
     struct thread_data *data = (struct thread_data *) arg;
 
     int i = 0;
-    800053bc:	00000913          	li	s2,0
-    800053c0:	00c0006f          	j	800053cc <_ZN12ProducerSync8producerEPv+0x2c>
+    80005288:	00000913          	li	s2,0
+    8000528c:	00c0006f          	j	80005298 <_ZN12ProducerSync8producerEPv+0x2c>
     while (!threadEnd) {
         data->buffer->put(data->id + '0');
         i++;
 
         if (i % (10 * data->id) == 0) {
             Thread::dispatch();
-    800053c4:	ffffd097          	auipc	ra,0xffffd
-    800053c8:	dcc080e7          	jalr	-564(ra) # 80002190 <_ZN6Thread8dispatchEv>
+    80005290:	ffffd097          	auipc	ra,0xffffd
+    80005294:	afc080e7          	jalr	-1284(ra) # 80001d8c <_ZN6Thread8dispatchEv>
     while (!threadEnd) {
-    800053cc:	00006797          	auipc	a5,0x6
-    800053d0:	7ac7a783          	lw	a5,1964(a5) # 8000bb78 <_ZL9threadEnd>
-    800053d4:	02079e63          	bnez	a5,80005410 <_ZN12ProducerSync8producerEPv+0x70>
+    80005298:	00007797          	auipc	a5,0x7
+    8000529c:	9807a783          	lw	a5,-1664(a5) # 8000bc18 <_ZL9threadEnd>
+    800052a0:	02079e63          	bnez	a5,800052dc <_ZN12ProducerSync8producerEPv+0x70>
         data->buffer->put(data->id + '0');
-    800053d8:	0004a583          	lw	a1,0(s1)
-    800053dc:	0305859b          	addiw	a1,a1,48
-    800053e0:	0084b503          	ld	a0,8(s1)
-    800053e4:	00001097          	auipc	ra,0x1
-    800053e8:	bac080e7          	jalr	-1108(ra) # 80005f90 <_ZN9BufferCPP3putEi>
+    800052a4:	0004a583          	lw	a1,0(s1)
+    800052a8:	0305859b          	addiw	a1,a1,48
+    800052ac:	0084b503          	ld	a0,8(s1)
+    800052b0:	00001097          	auipc	ra,0x1
+    800052b4:	bac080e7          	jalr	-1108(ra) # 80005e5c <_ZN9BufferCPP3putEi>
         i++;
-    800053ec:	0019071b          	addiw	a4,s2,1
-    800053f0:	0007091b          	sext.w	s2,a4
+    800052b8:	0019071b          	addiw	a4,s2,1
+    800052bc:	0007091b          	sext.w	s2,a4
         if (i % (10 * data->id) == 0) {
-    800053f4:	0004a683          	lw	a3,0(s1)
-    800053f8:	0026979b          	slliw	a5,a3,0x2
-    800053fc:	00d787bb          	addw	a5,a5,a3
-    80005400:	0017979b          	slliw	a5,a5,0x1
-    80005404:	02f767bb          	remw	a5,a4,a5
-    80005408:	fc0792e3          	bnez	a5,800053cc <_ZN12ProducerSync8producerEPv+0x2c>
-    8000540c:	fb9ff06f          	j	800053c4 <_ZN12ProducerSync8producerEPv+0x24>
+    800052c0:	0004a683          	lw	a3,0(s1)
+    800052c4:	0026979b          	slliw	a5,a3,0x2
+    800052c8:	00d787bb          	addw	a5,a5,a3
+    800052cc:	0017979b          	slliw	a5,a5,0x1
+    800052d0:	02f767bb          	remw	a5,a4,a5
+    800052d4:	fc0792e3          	bnez	a5,80005298 <_ZN12ProducerSync8producerEPv+0x2c>
+    800052d8:	fb9ff06f          	j	80005290 <_ZN12ProducerSync8producerEPv+0x24>
         }
     }
 
     data->wait->signal();
-    80005410:	0104b503          	ld	a0,16(s1)
-    80005414:	ffffd097          	auipc	ra,0xffffd
-    80005418:	e60080e7          	jalr	-416(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    800052dc:	0104b503          	ld	a0,16(s1)
+    800052e0:	ffffd097          	auipc	ra,0xffffd
+    800052e4:	b90080e7          	jalr	-1136(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 }
-    8000541c:	01813083          	ld	ra,24(sp)
-    80005420:	01013403          	ld	s0,16(sp)
-    80005424:	00813483          	ld	s1,8(sp)
-    80005428:	00013903          	ld	s2,0(sp)
-    8000542c:	02010113          	addi	sp,sp,32
-    80005430:	00008067          	ret
+    800052e8:	01813083          	ld	ra,24(sp)
+    800052ec:	01013403          	ld	s0,16(sp)
+    800052f0:	00813483          	ld	s1,8(sp)
+    800052f4:	00013903          	ld	s2,0(sp)
+    800052f8:	02010113          	addi	sp,sp,32
+    800052fc:	00008067          	ret
 
-0000000080005434 <_ZN12ConsumerSync8consumerEPv>:
+0000000080005300 <_ZN12ConsumerSync8consumerEPv>:
     void run() override {
         consumer(td);
     }
 };
 
 void ConsumerSync::consumer(void *arg) {
-    80005434:	fd010113          	addi	sp,sp,-48
-    80005438:	02113423          	sd	ra,40(sp)
-    8000543c:	02813023          	sd	s0,32(sp)
-    80005440:	00913c23          	sd	s1,24(sp)
-    80005444:	01213823          	sd	s2,16(sp)
-    80005448:	01313423          	sd	s3,8(sp)
-    8000544c:	01413023          	sd	s4,0(sp)
-    80005450:	03010413          	addi	s0,sp,48
-    80005454:	00050993          	mv	s3,a0
-    80005458:	00058913          	mv	s2,a1
+    80005300:	fd010113          	addi	sp,sp,-48
+    80005304:	02113423          	sd	ra,40(sp)
+    80005308:	02813023          	sd	s0,32(sp)
+    8000530c:	00913c23          	sd	s1,24(sp)
+    80005310:	01213823          	sd	s2,16(sp)
+    80005314:	01313423          	sd	s3,8(sp)
+    80005318:	01413023          	sd	s4,0(sp)
+    8000531c:	03010413          	addi	s0,sp,48
+    80005320:	00050993          	mv	s3,a0
+    80005324:	00058913          	mv	s2,a1
     struct thread_data *data = (struct thread_data *) arg;
 
     int i = 0;
-    8000545c:	00000a13          	li	s4,0
-    80005460:	01c0006f          	j	8000547c <_ZN12ConsumerSync8consumerEPv+0x48>
+    80005328:	00000a13          	li	s4,0
+    8000532c:	01c0006f          	j	80005348 <_ZN12ConsumerSync8consumerEPv+0x48>
         i++;
 
         putc(key);
 
         if (i % (5 * data->id) == 0) {
             Thread::dispatch();
-    80005464:	ffffd097          	auipc	ra,0xffffd
-    80005468:	d2c080e7          	jalr	-724(ra) # 80002190 <_ZN6Thread8dispatchEv>
-    8000546c:	0500006f          	j	800054bc <_ZN12ConsumerSync8consumerEPv+0x88>
+    80005330:	ffffd097          	auipc	ra,0xffffd
+    80005334:	a5c080e7          	jalr	-1444(ra) # 80001d8c <_ZN6Thread8dispatchEv>
+    80005338:	0500006f          	j	80005388 <_ZN12ConsumerSync8consumerEPv+0x88>
         }
 
         if (i % 80 == 0) {
             putc('\n');
-    80005470:	00a00513          	li	a0,10
-    80005474:	ffffc097          	auipc	ra,0xffffc
-    80005478:	220080e7          	jalr	544(ra) # 80001694 <putc>
+    8000533c:	00a00513          	li	a0,10
+    80005340:	ffffc097          	auipc	ra,0xffffc
+    80005344:	354080e7          	jalr	852(ra) # 80001694 <putc>
     while (!threadEnd) {
-    8000547c:	00006797          	auipc	a5,0x6
-    80005480:	6fc7a783          	lw	a5,1788(a5) # 8000bb78 <_ZL9threadEnd>
-    80005484:	06079263          	bnez	a5,800054e8 <_ZN12ConsumerSync8consumerEPv+0xb4>
+    80005348:	00007797          	auipc	a5,0x7
+    8000534c:	8d07a783          	lw	a5,-1840(a5) # 8000bc18 <_ZL9threadEnd>
+    80005350:	06079263          	bnez	a5,800053b4 <_ZN12ConsumerSync8consumerEPv+0xb4>
         int key = data->buffer->get();
-    80005488:	00893503          	ld	a0,8(s2)
-    8000548c:	00001097          	auipc	ra,0x1
-    80005490:	b94080e7          	jalr	-1132(ra) # 80006020 <_ZN9BufferCPP3getEv>
+    80005354:	00893503          	ld	a0,8(s2)
+    80005358:	00001097          	auipc	ra,0x1
+    8000535c:	b94080e7          	jalr	-1132(ra) # 80005eec <_ZN9BufferCPP3getEv>
         i++;
-    80005494:	001a049b          	addiw	s1,s4,1
-    80005498:	00048a1b          	sext.w	s4,s1
+    80005360:	001a049b          	addiw	s1,s4,1
+    80005364:	00048a1b          	sext.w	s4,s1
         putc(key);
-    8000549c:	0ff57513          	andi	a0,a0,255
-    800054a0:	ffffc097          	auipc	ra,0xffffc
-    800054a4:	1f4080e7          	jalr	500(ra) # 80001694 <putc>
+    80005368:	0ff57513          	andi	a0,a0,255
+    8000536c:	ffffc097          	auipc	ra,0xffffc
+    80005370:	328080e7          	jalr	808(ra) # 80001694 <putc>
         if (i % (5 * data->id) == 0) {
-    800054a8:	00092703          	lw	a4,0(s2)
-    800054ac:	0027179b          	slliw	a5,a4,0x2
-    800054b0:	00e787bb          	addw	a5,a5,a4
-    800054b4:	02f4e7bb          	remw	a5,s1,a5
-    800054b8:	fa0786e3          	beqz	a5,80005464 <_ZN12ConsumerSync8consumerEPv+0x30>
+    80005374:	00092703          	lw	a4,0(s2)
+    80005378:	0027179b          	slliw	a5,a4,0x2
+    8000537c:	00e787bb          	addw	a5,a5,a4
+    80005380:	02f4e7bb          	remw	a5,s1,a5
+    80005384:	fa0786e3          	beqz	a5,80005330 <_ZN12ConsumerSync8consumerEPv+0x30>
         if (i % 80 == 0) {
-    800054bc:	05000793          	li	a5,80
-    800054c0:	02f4e4bb          	remw	s1,s1,a5
-    800054c4:	fa049ce3          	bnez	s1,8000547c <_ZN12ConsumerSync8consumerEPv+0x48>
-    800054c8:	fa9ff06f          	j	80005470 <_ZN12ConsumerSync8consumerEPv+0x3c>
+    80005388:	05000793          	li	a5,80
+    8000538c:	02f4e4bb          	remw	s1,s1,a5
+    80005390:	fa049ce3          	bnez	s1,80005348 <_ZN12ConsumerSync8consumerEPv+0x48>
+    80005394:	fa9ff06f          	j	8000533c <_ZN12ConsumerSync8consumerEPv+0x3c>
         }
     }
 
 
     while (td->buffer->getCnt() > 0) {
         int key = td->buffer->get();
-    800054cc:	0209b783          	ld	a5,32(s3)
-    800054d0:	0087b503          	ld	a0,8(a5)
-    800054d4:	00001097          	auipc	ra,0x1
-    800054d8:	b4c080e7          	jalr	-1204(ra) # 80006020 <_ZN9BufferCPP3getEv>
+    80005398:	0209b783          	ld	a5,32(s3)
+    8000539c:	0087b503          	ld	a0,8(a5)
+    800053a0:	00001097          	auipc	ra,0x1
+    800053a4:	b4c080e7          	jalr	-1204(ra) # 80005eec <_ZN9BufferCPP3getEv>
         Console::putc(key);
-    800054dc:	0ff57513          	andi	a0,a0,255
-    800054e0:	ffffd097          	auipc	ra,0xffffd
-    800054e4:	de8080e7          	jalr	-536(ra) # 800022c8 <_ZN7Console4putcEc>
+    800053a8:	0ff57513          	andi	a0,a0,255
+    800053ac:	ffffd097          	auipc	ra,0xffffd
+    800053b0:	b70080e7          	jalr	-1168(ra) # 80001f1c <_ZN7Console4putcEc>
     while (td->buffer->getCnt() > 0) {
-    800054e8:	0209b783          	ld	a5,32(s3)
-    800054ec:	0087b503          	ld	a0,8(a5)
-    800054f0:	00001097          	auipc	ra,0x1
-    800054f4:	bbc080e7          	jalr	-1092(ra) # 800060ac <_ZN9BufferCPP6getCntEv>
-    800054f8:	fca04ae3          	bgtz	a0,800054cc <_ZN12ConsumerSync8consumerEPv+0x98>
+    800053b4:	0209b783          	ld	a5,32(s3)
+    800053b8:	0087b503          	ld	a0,8(a5)
+    800053bc:	00001097          	auipc	ra,0x1
+    800053c0:	bbc080e7          	jalr	-1092(ra) # 80005f78 <_ZN9BufferCPP6getCntEv>
+    800053c4:	fca04ae3          	bgtz	a0,80005398 <_ZN12ConsumerSync8consumerEPv+0x98>
     }
 
     data->wait->signal();
-    800054fc:	01093503          	ld	a0,16(s2)
-    80005500:	ffffd097          	auipc	ra,0xffffd
-    80005504:	d74080e7          	jalr	-652(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    800053c8:	01093503          	ld	a0,16(s2)
+    800053cc:	ffffd097          	auipc	ra,0xffffd
+    800053d0:	aa4080e7          	jalr	-1372(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 }
-    80005508:	02813083          	ld	ra,40(sp)
-    8000550c:	02013403          	ld	s0,32(sp)
-    80005510:	01813483          	ld	s1,24(sp)
-    80005514:	01013903          	ld	s2,16(sp)
-    80005518:	00813983          	ld	s3,8(sp)
-    8000551c:	00013a03          	ld	s4,0(sp)
-    80005520:	03010113          	addi	sp,sp,48
-    80005524:	00008067          	ret
+    800053d4:	02813083          	ld	ra,40(sp)
+    800053d8:	02013403          	ld	s0,32(sp)
+    800053dc:	01813483          	ld	s1,24(sp)
+    800053e0:	01013903          	ld	s2,16(sp)
+    800053e4:	00813983          	ld	s3,8(sp)
+    800053e8:	00013a03          	ld	s4,0(sp)
+    800053ec:	03010113          	addi	sp,sp,48
+    800053f0:	00008067          	ret
 
-0000000080005528 <_Z29producerConsumer_CPP_Sync_APIv>:
+00000000800053f4 <_Z29producerConsumer_CPP_Sync_APIv>:
 
 void producerConsumer_CPP_Sync_API() {
-    80005528:	f8010113          	addi	sp,sp,-128
-    8000552c:	06113c23          	sd	ra,120(sp)
-    80005530:	06813823          	sd	s0,112(sp)
-    80005534:	06913423          	sd	s1,104(sp)
-    80005538:	07213023          	sd	s2,96(sp)
-    8000553c:	05313c23          	sd	s3,88(sp)
-    80005540:	05413823          	sd	s4,80(sp)
-    80005544:	05513423          	sd	s5,72(sp)
-    80005548:	05613023          	sd	s6,64(sp)
-    8000554c:	03713c23          	sd	s7,56(sp)
-    80005550:	03813823          	sd	s8,48(sp)
-    80005554:	03913423          	sd	s9,40(sp)
-    80005558:	08010413          	addi	s0,sp,128
+    800053f4:	f8010113          	addi	sp,sp,-128
+    800053f8:	06113c23          	sd	ra,120(sp)
+    800053fc:	06813823          	sd	s0,112(sp)
+    80005400:	06913423          	sd	s1,104(sp)
+    80005404:	07213023          	sd	s2,96(sp)
+    80005408:	05313c23          	sd	s3,88(sp)
+    8000540c:	05413823          	sd	s4,80(sp)
+    80005410:	05513423          	sd	s5,72(sp)
+    80005414:	05613023          	sd	s6,64(sp)
+    80005418:	03713c23          	sd	s7,56(sp)
+    8000541c:	03813823          	sd	s8,48(sp)
+    80005420:	03913423          	sd	s9,40(sp)
+    80005424:	08010413          	addi	s0,sp,128
     for (int i = 0; i < threadNum; i++) {
         delete threads[i];
     }
     delete consumerThread;
     delete waitForAll;
     delete buffer;
-    8000555c:	00010b93          	mv	s7,sp
+    80005428:	00010b93          	mv	s7,sp
     printString("Unesite broj proizvodjaca?\n");
-    80005560:	00004517          	auipc	a0,0x4
-    80005564:	be850513          	addi	a0,a0,-1048 # 80009148 <_ZZ13printInteger1mE6digits+0x10>
-    80005568:	00000097          	auipc	ra,0x0
-    8000556c:	604080e7          	jalr	1540(ra) # 80005b6c <_Z11printStringPKc>
+    8000542c:	00004517          	auipc	a0,0x4
+    80005430:	cb450513          	addi	a0,a0,-844 # 800090e0 <_ZZ13printInteger1mE6digits+0x10>
+    80005434:	00000097          	auipc	ra,0x0
+    80005438:	604080e7          	jalr	1540(ra) # 80005a38 <_Z11printStringPKc>
     getString(input, 30);
-    80005570:	01e00593          	li	a1,30
-    80005574:	f8040493          	addi	s1,s0,-128
-    80005578:	00048513          	mv	a0,s1
-    8000557c:	00000097          	auipc	ra,0x0
-    80005580:	678080e7          	jalr	1656(ra) # 80005bf4 <_Z9getStringPci>
+    8000543c:	01e00593          	li	a1,30
+    80005440:	f8040493          	addi	s1,s0,-128
+    80005444:	00048513          	mv	a0,s1
+    80005448:	00000097          	auipc	ra,0x0
+    8000544c:	678080e7          	jalr	1656(ra) # 80005ac0 <_Z9getStringPci>
     threadNum = stringToInt(input);
-    80005584:	00048513          	mv	a0,s1
-    80005588:	00000097          	auipc	ra,0x0
-    8000558c:	744080e7          	jalr	1860(ra) # 80005ccc <_Z11stringToIntPKc>
-    80005590:	00050913          	mv	s2,a0
+    80005450:	00048513          	mv	a0,s1
+    80005454:	00000097          	auipc	ra,0x0
+    80005458:	744080e7          	jalr	1860(ra) # 80005b98 <_Z11stringToIntPKc>
+    8000545c:	00050913          	mv	s2,a0
     printString("Unesite velicinu bafera?\n");
-    80005594:	00004517          	auipc	a0,0x4
-    80005598:	bd450513          	addi	a0,a0,-1068 # 80009168 <_ZZ13printInteger1mE6digits+0x30>
-    8000559c:	00000097          	auipc	ra,0x0
-    800055a0:	5d0080e7          	jalr	1488(ra) # 80005b6c <_Z11printStringPKc>
+    80005460:	00004517          	auipc	a0,0x4
+    80005464:	ca050513          	addi	a0,a0,-864 # 80009100 <_ZZ13printInteger1mE6digits+0x30>
+    80005468:	00000097          	auipc	ra,0x0
+    8000546c:	5d0080e7          	jalr	1488(ra) # 80005a38 <_Z11printStringPKc>
     getString(input, 30);
-    800055a4:	01e00593          	li	a1,30
-    800055a8:	00048513          	mv	a0,s1
-    800055ac:	00000097          	auipc	ra,0x0
-    800055b0:	648080e7          	jalr	1608(ra) # 80005bf4 <_Z9getStringPci>
+    80005470:	01e00593          	li	a1,30
+    80005474:	00048513          	mv	a0,s1
+    80005478:	00000097          	auipc	ra,0x0
+    8000547c:	648080e7          	jalr	1608(ra) # 80005ac0 <_Z9getStringPci>
     n = stringToInt(input);
-    800055b4:	00048513          	mv	a0,s1
-    800055b8:	00000097          	auipc	ra,0x0
-    800055bc:	714080e7          	jalr	1812(ra) # 80005ccc <_Z11stringToIntPKc>
-    800055c0:	00050493          	mv	s1,a0
+    80005480:	00048513          	mv	a0,s1
+    80005484:	00000097          	auipc	ra,0x0
+    80005488:	714080e7          	jalr	1812(ra) # 80005b98 <_Z11stringToIntPKc>
+    8000548c:	00050493          	mv	s1,a0
     printString("Broj proizvodjaca "); printInt(threadNum);
-    800055c4:	00004517          	auipc	a0,0x4
-    800055c8:	bc450513          	addi	a0,a0,-1084 # 80009188 <_ZZ13printInteger1mE6digits+0x50>
-    800055cc:	00000097          	auipc	ra,0x0
-    800055d0:	5a0080e7          	jalr	1440(ra) # 80005b6c <_Z11printStringPKc>
-    800055d4:	00000613          	li	a2,0
-    800055d8:	00a00593          	li	a1,10
-    800055dc:	00090513          	mv	a0,s2
-    800055e0:	00000097          	auipc	ra,0x0
-    800055e4:	73c080e7          	jalr	1852(ra) # 80005d1c <_Z8printIntiii>
+    80005490:	00004517          	auipc	a0,0x4
+    80005494:	c9050513          	addi	a0,a0,-880 # 80009120 <_ZZ13printInteger1mE6digits+0x50>
+    80005498:	00000097          	auipc	ra,0x0
+    8000549c:	5a0080e7          	jalr	1440(ra) # 80005a38 <_Z11printStringPKc>
+    800054a0:	00000613          	li	a2,0
+    800054a4:	00a00593          	li	a1,10
+    800054a8:	00090513          	mv	a0,s2
+    800054ac:	00000097          	auipc	ra,0x0
+    800054b0:	73c080e7          	jalr	1852(ra) # 80005be8 <_Z8printIntiii>
     printString(" i velicina bafera "); printInt(n);
-    800055e8:	00004517          	auipc	a0,0x4
-    800055ec:	bb850513          	addi	a0,a0,-1096 # 800091a0 <_ZZ13printInteger1mE6digits+0x68>
-    800055f0:	00000097          	auipc	ra,0x0
-    800055f4:	57c080e7          	jalr	1404(ra) # 80005b6c <_Z11printStringPKc>
-    800055f8:	00000613          	li	a2,0
-    800055fc:	00a00593          	li	a1,10
-    80005600:	00048513          	mv	a0,s1
-    80005604:	00000097          	auipc	ra,0x0
-    80005608:	718080e7          	jalr	1816(ra) # 80005d1c <_Z8printIntiii>
+    800054b4:	00004517          	auipc	a0,0x4
+    800054b8:	c8450513          	addi	a0,a0,-892 # 80009138 <_ZZ13printInteger1mE6digits+0x68>
+    800054bc:	00000097          	auipc	ra,0x0
+    800054c0:	57c080e7          	jalr	1404(ra) # 80005a38 <_Z11printStringPKc>
+    800054c4:	00000613          	li	a2,0
+    800054c8:	00a00593          	li	a1,10
+    800054cc:	00048513          	mv	a0,s1
+    800054d0:	00000097          	auipc	ra,0x0
+    800054d4:	718080e7          	jalr	1816(ra) # 80005be8 <_Z8printIntiii>
     printString(".\n");
-    8000560c:	00004517          	auipc	a0,0x4
-    80005610:	bac50513          	addi	a0,a0,-1108 # 800091b8 <_ZZ13printInteger1mE6digits+0x80>
-    80005614:	00000097          	auipc	ra,0x0
-    80005618:	558080e7          	jalr	1368(ra) # 80005b6c <_Z11printStringPKc>
+    800054d8:	00004517          	auipc	a0,0x4
+    800054dc:	c7850513          	addi	a0,a0,-904 # 80009150 <_ZZ13printInteger1mE6digits+0x80>
+    800054e0:	00000097          	auipc	ra,0x0
+    800054e4:	558080e7          	jalr	1368(ra) # 80005a38 <_Z11printStringPKc>
     if(threadNum > n) {
-    8000561c:	0324c463          	blt	s1,s2,80005644 <_Z29producerConsumer_CPP_Sync_APIv+0x11c>
+    800054e8:	0324c463          	blt	s1,s2,80005510 <_Z29producerConsumer_CPP_Sync_APIv+0x11c>
     } else if (threadNum < 1) {
-    80005620:	03205c63          	blez	s2,80005658 <_Z29producerConsumer_CPP_Sync_APIv+0x130>
+    800054ec:	03205c63          	blez	s2,80005524 <_Z29producerConsumer_CPP_Sync_APIv+0x130>
     BufferCPP *buffer = new BufferCPP(n);
-    80005624:	03800513          	li	a0,56
-    80005628:	ffffd097          	auipc	ra,0xffffd
-    8000562c:	92c080e7          	jalr	-1748(ra) # 80001f54 <_Znwm>
-    80005630:	00050a93          	mv	s5,a0
-    80005634:	00048593          	mv	a1,s1
-    80005638:	00001097          	auipc	ra,0x1
-    8000563c:	804080e7          	jalr	-2044(ra) # 80005e3c <_ZN9BufferCPPC1Ei>
-    80005640:	0300006f          	j	80005670 <_Z29producerConsumer_CPP_Sync_APIv+0x148>
+    800054f0:	03800513          	li	a0,56
+    800054f4:	ffffc097          	auipc	ra,0xffffc
+    800054f8:	65c080e7          	jalr	1628(ra) # 80001b50 <_Znwm>
+    800054fc:	00050a93          	mv	s5,a0
+    80005500:	00048593          	mv	a1,s1
+    80005504:	00001097          	auipc	ra,0x1
+    80005508:	804080e7          	jalr	-2044(ra) # 80005d08 <_ZN9BufferCPPC1Ei>
+    8000550c:	0300006f          	j	8000553c <_Z29producerConsumer_CPP_Sync_APIv+0x148>
         printString("Broj proizvodjaca ne sme biti manji od velicine bafera!\n");
-    80005644:	00004517          	auipc	a0,0x4
-    80005648:	b7c50513          	addi	a0,a0,-1156 # 800091c0 <_ZZ13printInteger1mE6digits+0x88>
-    8000564c:	00000097          	auipc	ra,0x0
-    80005650:	520080e7          	jalr	1312(ra) # 80005b6c <_Z11printStringPKc>
+    80005510:	00004517          	auipc	a0,0x4
+    80005514:	c4850513          	addi	a0,a0,-952 # 80009158 <_ZZ13printInteger1mE6digits+0x88>
+    80005518:	00000097          	auipc	ra,0x0
+    8000551c:	520080e7          	jalr	1312(ra) # 80005a38 <_Z11printStringPKc>
         return;
-    80005654:	0140006f          	j	80005668 <_Z29producerConsumer_CPP_Sync_APIv+0x140>
+    80005520:	0140006f          	j	80005534 <_Z29producerConsumer_CPP_Sync_APIv+0x140>
         printString("Broj proizvodjaca mora biti veci od nula!\n");
-    80005658:	00004517          	auipc	a0,0x4
-    8000565c:	ba850513          	addi	a0,a0,-1112 # 80009200 <_ZZ13printInteger1mE6digits+0xc8>
-    80005660:	00000097          	auipc	ra,0x0
-    80005664:	50c080e7          	jalr	1292(ra) # 80005b6c <_Z11printStringPKc>
+    80005524:	00004517          	auipc	a0,0x4
+    80005528:	c7450513          	addi	a0,a0,-908 # 80009198 <_ZZ13printInteger1mE6digits+0xc8>
+    8000552c:	00000097          	auipc	ra,0x0
+    80005530:	50c080e7          	jalr	1292(ra) # 80005a38 <_Z11printStringPKc>
         return;
-    80005668:	000b8113          	mv	sp,s7
-    8000566c:	2380006f          	j	800058a4 <_Z29producerConsumer_CPP_Sync_APIv+0x37c>
+    80005534:	000b8113          	mv	sp,s7
+    80005538:	2380006f          	j	80005770 <_Z29producerConsumer_CPP_Sync_APIv+0x37c>
     waitForAll = new Semaphore(0);
-    80005670:	01000513          	li	a0,16
-    80005674:	ffffd097          	auipc	ra,0xffffd
-    80005678:	8e0080e7          	jalr	-1824(ra) # 80001f54 <_Znwm>
-    8000567c:	00050493          	mv	s1,a0
-    80005680:	00000593          	li	a1,0
-    80005684:	ffffd097          	auipc	ra,0xffffd
-    80005688:	b8c080e7          	jalr	-1140(ra) # 80002210 <_ZN9SemaphoreC1Ej>
-    8000568c:	00006797          	auipc	a5,0x6
-    80005690:	4e97ba23          	sd	s1,1268(a5) # 8000bb80 <_ZL10waitForAll>
+    8000553c:	01000513          	li	a0,16
+    80005540:	ffffc097          	auipc	ra,0xffffc
+    80005544:	610080e7          	jalr	1552(ra) # 80001b50 <_Znwm>
+    80005548:	00050493          	mv	s1,a0
+    8000554c:	00000593          	li	a1,0
+    80005550:	ffffd097          	auipc	ra,0xffffd
+    80005554:	8bc080e7          	jalr	-1860(ra) # 80001e0c <_ZN9SemaphoreC1Ej>
+    80005558:	00006797          	auipc	a5,0x6
+    8000555c:	6c97b423          	sd	s1,1736(a5) # 8000bc20 <_ZL10waitForAll>
     Thread* threads[threadNum];
-    80005694:	00391793          	slli	a5,s2,0x3
-    80005698:	00f78793          	addi	a5,a5,15
-    8000569c:	ff07f793          	andi	a5,a5,-16
-    800056a0:	40f10133          	sub	sp,sp,a5
-    800056a4:	00010993          	mv	s3,sp
+    80005560:	00391793          	slli	a5,s2,0x3
+    80005564:	00f78793          	addi	a5,a5,15
+    80005568:	ff07f793          	andi	a5,a5,-16
+    8000556c:	40f10133          	sub	sp,sp,a5
+    80005570:	00010993          	mv	s3,sp
     struct thread_data data[threadNum + 1];
-    800056a8:	0019071b          	addiw	a4,s2,1
-    800056ac:	00171793          	slli	a5,a4,0x1
-    800056b0:	00e787b3          	add	a5,a5,a4
-    800056b4:	00379793          	slli	a5,a5,0x3
-    800056b8:	00f78793          	addi	a5,a5,15
-    800056bc:	ff07f793          	andi	a5,a5,-16
-    800056c0:	40f10133          	sub	sp,sp,a5
-    800056c4:	00010a13          	mv	s4,sp
+    80005574:	0019071b          	addiw	a4,s2,1
+    80005578:	00171793          	slli	a5,a4,0x1
+    8000557c:	00e787b3          	add	a5,a5,a4
+    80005580:	00379793          	slli	a5,a5,0x3
+    80005584:	00f78793          	addi	a5,a5,15
+    80005588:	ff07f793          	andi	a5,a5,-16
+    8000558c:	40f10133          	sub	sp,sp,a5
+    80005590:	00010a13          	mv	s4,sp
     data[threadNum].id = threadNum;
-    800056c8:	00191c13          	slli	s8,s2,0x1
-    800056cc:	012c07b3          	add	a5,s8,s2
-    800056d0:	00379793          	slli	a5,a5,0x3
-    800056d4:	00fa07b3          	add	a5,s4,a5
-    800056d8:	0127a023          	sw	s2,0(a5)
+    80005594:	00191c13          	slli	s8,s2,0x1
+    80005598:	012c07b3          	add	a5,s8,s2
+    8000559c:	00379793          	slli	a5,a5,0x3
+    800055a0:	00fa07b3          	add	a5,s4,a5
+    800055a4:	0127a023          	sw	s2,0(a5)
     data[threadNum].buffer = buffer;
-    800056dc:	0157b423          	sd	s5,8(a5)
+    800055a8:	0157b423          	sd	s5,8(a5)
     data[threadNum].wait = waitForAll;
-    800056e0:	0097b823          	sd	s1,16(a5)
+    800055ac:	0097b823          	sd	s1,16(a5)
     consumerThread = new ConsumerSync(data+threadNum);
-    800056e4:	02800513          	li	a0,40
-    800056e8:	ffffd097          	auipc	ra,0xffffd
-    800056ec:	86c080e7          	jalr	-1940(ra) # 80001f54 <_Znwm>
-    800056f0:	00050b13          	mv	s6,a0
-    800056f4:	012c0c33          	add	s8,s8,s2
-    800056f8:	003c1c13          	slli	s8,s8,0x3
-    800056fc:	018a0c33          	add	s8,s4,s8
+    800055b0:	02800513          	li	a0,40
+    800055b4:	ffffc097          	auipc	ra,0xffffc
+    800055b8:	59c080e7          	jalr	1436(ra) # 80001b50 <_Znwm>
+    800055bc:	00050b13          	mv	s6,a0
+    800055c0:	012c0c33          	add	s8,s8,s2
+    800055c4:	003c1c13          	slli	s8,s8,0x3
+    800055c8:	018a0c33          	add	s8,s4,s8
     ConsumerSync(thread_data* _td):Thread(), td(_td) {}
-    80005700:	ffffd097          	auipc	ra,0xffffd
-    80005704:	ab8080e7          	jalr	-1352(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    80005708:	00006797          	auipc	a5,0x6
-    8000570c:	2a078793          	addi	a5,a5,672 # 8000b9a8 <_ZTV12ConsumerSync+0x10>
-    80005710:	00fb3023          	sd	a5,0(s6)
-    80005714:	038b3023          	sd	s8,32(s6)
+    800055cc:	ffffc097          	auipc	ra,0xffffc
+    800055d0:	7e8080e7          	jalr	2024(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    800055d4:	00006797          	auipc	a5,0x6
+    800055d8:	47478793          	addi	a5,a5,1140 # 8000ba48 <_ZTV12ConsumerSync+0x10>
+    800055dc:	00fb3023          	sd	a5,0(s6)
+    800055e0:	038b3023          	sd	s8,32(s6)
     consumerThread->start();
-    80005718:	000b0513          	mv	a0,s6
-    8000571c:	ffffd097          	auipc	ra,0xffffd
-    80005720:	a20080e7          	jalr	-1504(ra) # 8000213c <_ZN6Thread5startEv>
+    800055e4:	000b0513          	mv	a0,s6
+    800055e8:	ffffc097          	auipc	ra,0xffffc
+    800055ec:	750080e7          	jalr	1872(ra) # 80001d38 <_ZN6Thread5startEv>
     for (int i = 0; i < threadNum; i++) {
-    80005724:	00000493          	li	s1,0
-    80005728:	0380006f          	j	80005760 <_Z29producerConsumer_CPP_Sync_APIv+0x238>
+    800055f0:	00000493          	li	s1,0
+    800055f4:	0380006f          	j	8000562c <_Z29producerConsumer_CPP_Sync_APIv+0x238>
     ProducerSync(thread_data* _td):Thread(), td(_td) {}
-    8000572c:	00006797          	auipc	a5,0x6
-    80005730:	25478793          	addi	a5,a5,596 # 8000b980 <_ZTV12ProducerSync+0x10>
-    80005734:	00fcb023          	sd	a5,0(s9)
-    80005738:	038cb023          	sd	s8,32(s9)
+    800055f8:	00006797          	auipc	a5,0x6
+    800055fc:	42878793          	addi	a5,a5,1064 # 8000ba20 <_ZTV12ProducerSync+0x10>
+    80005600:	00fcb023          	sd	a5,0(s9)
+    80005604:	038cb023          	sd	s8,32(s9)
             threads[i] = new ProducerSync(data+i);
-    8000573c:	00349793          	slli	a5,s1,0x3
-    80005740:	00f987b3          	add	a5,s3,a5
-    80005744:	0197b023          	sd	s9,0(a5)
+    80005608:	00349793          	slli	a5,s1,0x3
+    8000560c:	00f987b3          	add	a5,s3,a5
+    80005610:	0197b023          	sd	s9,0(a5)
         threads[i]->start();
-    80005748:	00349793          	slli	a5,s1,0x3
-    8000574c:	00f987b3          	add	a5,s3,a5
-    80005750:	0007b503          	ld	a0,0(a5)
-    80005754:	ffffd097          	auipc	ra,0xffffd
-    80005758:	9e8080e7          	jalr	-1560(ra) # 8000213c <_ZN6Thread5startEv>
+    80005614:	00349793          	slli	a5,s1,0x3
+    80005618:	00f987b3          	add	a5,s3,a5
+    8000561c:	0007b503          	ld	a0,0(a5)
+    80005620:	ffffc097          	auipc	ra,0xffffc
+    80005624:	718080e7          	jalr	1816(ra) # 80001d38 <_ZN6Thread5startEv>
     for (int i = 0; i < threadNum; i++) {
-    8000575c:	0014849b          	addiw	s1,s1,1
-    80005760:	0b24d063          	bge	s1,s2,80005800 <_Z29producerConsumer_CPP_Sync_APIv+0x2d8>
+    80005628:	0014849b          	addiw	s1,s1,1
+    8000562c:	0b24d063          	bge	s1,s2,800056cc <_Z29producerConsumer_CPP_Sync_APIv+0x2d8>
         data[i].id = i;
-    80005764:	00149793          	slli	a5,s1,0x1
-    80005768:	009787b3          	add	a5,a5,s1
-    8000576c:	00379793          	slli	a5,a5,0x3
-    80005770:	00fa07b3          	add	a5,s4,a5
-    80005774:	0097a023          	sw	s1,0(a5)
+    80005630:	00149793          	slli	a5,s1,0x1
+    80005634:	009787b3          	add	a5,a5,s1
+    80005638:	00379793          	slli	a5,a5,0x3
+    8000563c:	00fa07b3          	add	a5,s4,a5
+    80005640:	0097a023          	sw	s1,0(a5)
         data[i].buffer = buffer;
-    80005778:	0157b423          	sd	s5,8(a5)
+    80005644:	0157b423          	sd	s5,8(a5)
         data[i].wait = waitForAll;
-    8000577c:	00006717          	auipc	a4,0x6
-    80005780:	40473703          	ld	a4,1028(a4) # 8000bb80 <_ZL10waitForAll>
-    80005784:	00e7b823          	sd	a4,16(a5)
+    80005648:	00006717          	auipc	a4,0x6
+    8000564c:	5d873703          	ld	a4,1496(a4) # 8000bc20 <_ZL10waitForAll>
+    80005650:	00e7b823          	sd	a4,16(a5)
         if(i>0) {
-    80005788:	02905863          	blez	s1,800057b8 <_Z29producerConsumer_CPP_Sync_APIv+0x290>
+    80005654:	02905863          	blez	s1,80005684 <_Z29producerConsumer_CPP_Sync_APIv+0x290>
             threads[i] = new ProducerSync(data+i);
-    8000578c:	02800513          	li	a0,40
-    80005790:	ffffc097          	auipc	ra,0xffffc
-    80005794:	7c4080e7          	jalr	1988(ra) # 80001f54 <_Znwm>
-    80005798:	00050c93          	mv	s9,a0
-    8000579c:	00149c13          	slli	s8,s1,0x1
-    800057a0:	009c0c33          	add	s8,s8,s1
-    800057a4:	003c1c13          	slli	s8,s8,0x3
-    800057a8:	018a0c33          	add	s8,s4,s8
+    80005658:	02800513          	li	a0,40
+    8000565c:	ffffc097          	auipc	ra,0xffffc
+    80005660:	4f4080e7          	jalr	1268(ra) # 80001b50 <_Znwm>
+    80005664:	00050c93          	mv	s9,a0
+    80005668:	00149c13          	slli	s8,s1,0x1
+    8000566c:	009c0c33          	add	s8,s8,s1
+    80005670:	003c1c13          	slli	s8,s8,0x3
+    80005674:	018a0c33          	add	s8,s4,s8
     ProducerSync(thread_data* _td):Thread(), td(_td) {}
-    800057ac:	ffffd097          	auipc	ra,0xffffd
-    800057b0:	a0c080e7          	jalr	-1524(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    800057b4:	f79ff06f          	j	8000572c <_Z29producerConsumer_CPP_Sync_APIv+0x204>
+    80005678:	ffffc097          	auipc	ra,0xffffc
+    8000567c:	73c080e7          	jalr	1852(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    80005680:	f79ff06f          	j	800055f8 <_Z29producerConsumer_CPP_Sync_APIv+0x204>
             threads[i] = new ProducerKeyboard(data+i);
-    800057b8:	02800513          	li	a0,40
-    800057bc:	ffffc097          	auipc	ra,0xffffc
-    800057c0:	798080e7          	jalr	1944(ra) # 80001f54 <_Znwm>
-    800057c4:	00050c93          	mv	s9,a0
-    800057c8:	00149c13          	slli	s8,s1,0x1
-    800057cc:	009c0c33          	add	s8,s8,s1
-    800057d0:	003c1c13          	slli	s8,s8,0x3
-    800057d4:	018a0c33          	add	s8,s4,s8
+    80005684:	02800513          	li	a0,40
+    80005688:	ffffc097          	auipc	ra,0xffffc
+    8000568c:	4c8080e7          	jalr	1224(ra) # 80001b50 <_Znwm>
+    80005690:	00050c93          	mv	s9,a0
+    80005694:	00149c13          	slli	s8,s1,0x1
+    80005698:	009c0c33          	add	s8,s8,s1
+    8000569c:	003c1c13          	slli	s8,s8,0x3
+    800056a0:	018a0c33          	add	s8,s4,s8
     ProducerKeyboard(thread_data* _td):Thread(), td(_td) {}
-    800057d8:	ffffd097          	auipc	ra,0xffffd
-    800057dc:	9e0080e7          	jalr	-1568(ra) # 800021b8 <_ZN6ThreadC1Ev>
-    800057e0:	00006797          	auipc	a5,0x6
-    800057e4:	17878793          	addi	a5,a5,376 # 8000b958 <_ZTV16ProducerKeyboard+0x10>
-    800057e8:	00fcb023          	sd	a5,0(s9)
-    800057ec:	038cb023          	sd	s8,32(s9)
+    800056a4:	ffffc097          	auipc	ra,0xffffc
+    800056a8:	710080e7          	jalr	1808(ra) # 80001db4 <_ZN6ThreadC1Ev>
+    800056ac:	00006797          	auipc	a5,0x6
+    800056b0:	34c78793          	addi	a5,a5,844 # 8000b9f8 <_ZTV16ProducerKeyboard+0x10>
+    800056b4:	00fcb023          	sd	a5,0(s9)
+    800056b8:	038cb023          	sd	s8,32(s9)
             threads[i] = new ProducerKeyboard(data+i);
-    800057f0:	00349793          	slli	a5,s1,0x3
-    800057f4:	00f987b3          	add	a5,s3,a5
-    800057f8:	0197b023          	sd	s9,0(a5)
-    800057fc:	f4dff06f          	j	80005748 <_Z29producerConsumer_CPP_Sync_APIv+0x220>
+    800056bc:	00349793          	slli	a5,s1,0x3
+    800056c0:	00f987b3          	add	a5,s3,a5
+    800056c4:	0197b023          	sd	s9,0(a5)
+    800056c8:	f4dff06f          	j	80005614 <_Z29producerConsumer_CPP_Sync_APIv+0x220>
     Thread::dispatch();
-    80005800:	ffffd097          	auipc	ra,0xffffd
-    80005804:	990080e7          	jalr	-1648(ra) # 80002190 <_ZN6Thread8dispatchEv>
+    800056cc:	ffffc097          	auipc	ra,0xffffc
+    800056d0:	6c0080e7          	jalr	1728(ra) # 80001d8c <_ZN6Thread8dispatchEv>
     for (int i = 0; i <= threadNum; i++) {
-    80005808:	00000493          	li	s1,0
-    8000580c:	00994e63          	blt	s2,s1,80005828 <_Z29producerConsumer_CPP_Sync_APIv+0x300>
+    800056d4:	00000493          	li	s1,0
+    800056d8:	00994e63          	blt	s2,s1,800056f4 <_Z29producerConsumer_CPP_Sync_APIv+0x300>
         waitForAll->wait();
-    80005810:	00006517          	auipc	a0,0x6
-    80005814:	37053503          	ld	a0,880(a0) # 8000bb80 <_ZL10waitForAll>
-    80005818:	ffffd097          	auipc	ra,0xffffd
-    8000581c:	a30080e7          	jalr	-1488(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    800056dc:	00006517          	auipc	a0,0x6
+    800056e0:	54453503          	ld	a0,1348(a0) # 8000bc20 <_ZL10waitForAll>
+    800056e4:	ffffc097          	auipc	ra,0xffffc
+    800056e8:	760080e7          	jalr	1888(ra) # 80001e44 <_ZN9Semaphore4waitEv>
     for (int i = 0; i <= threadNum; i++) {
-    80005820:	0014849b          	addiw	s1,s1,1
-    80005824:	fe9ff06f          	j	8000580c <_Z29producerConsumer_CPP_Sync_APIv+0x2e4>
+    800056ec:	0014849b          	addiw	s1,s1,1
+    800056f0:	fe9ff06f          	j	800056d8 <_Z29producerConsumer_CPP_Sync_APIv+0x2e4>
     for (int i = 0; i < threadNum; i++) {
-    80005828:	00000493          	li	s1,0
-    8000582c:	0080006f          	j	80005834 <_Z29producerConsumer_CPP_Sync_APIv+0x30c>
-    80005830:	0014849b          	addiw	s1,s1,1
-    80005834:	0324d263          	bge	s1,s2,80005858 <_Z29producerConsumer_CPP_Sync_APIv+0x330>
+    800056f4:	00000493          	li	s1,0
+    800056f8:	0080006f          	j	80005700 <_Z29producerConsumer_CPP_Sync_APIv+0x30c>
+    800056fc:	0014849b          	addiw	s1,s1,1
+    80005700:	0324d263          	bge	s1,s2,80005724 <_Z29producerConsumer_CPP_Sync_APIv+0x330>
         delete threads[i];
-    80005838:	00349793          	slli	a5,s1,0x3
-    8000583c:	00f987b3          	add	a5,s3,a5
-    80005840:	0007b503          	ld	a0,0(a5)
-    80005844:	fe0506e3          	beqz	a0,80005830 <_Z29producerConsumer_CPP_Sync_APIv+0x308>
-    80005848:	00053783          	ld	a5,0(a0)
-    8000584c:	0087b783          	ld	a5,8(a5)
-    80005850:	000780e7          	jalr	a5
-    80005854:	fddff06f          	j	80005830 <_Z29producerConsumer_CPP_Sync_APIv+0x308>
+    80005704:	00349793          	slli	a5,s1,0x3
+    80005708:	00f987b3          	add	a5,s3,a5
+    8000570c:	0007b503          	ld	a0,0(a5)
+    80005710:	fe0506e3          	beqz	a0,800056fc <_Z29producerConsumer_CPP_Sync_APIv+0x308>
+    80005714:	00053783          	ld	a5,0(a0)
+    80005718:	0087b783          	ld	a5,8(a5)
+    8000571c:	000780e7          	jalr	a5
+    80005720:	fddff06f          	j	800056fc <_Z29producerConsumer_CPP_Sync_APIv+0x308>
     delete consumerThread;
-    80005858:	000b0a63          	beqz	s6,8000586c <_Z29producerConsumer_CPP_Sync_APIv+0x344>
-    8000585c:	000b3783          	ld	a5,0(s6)
-    80005860:	0087b783          	ld	a5,8(a5)
-    80005864:	000b0513          	mv	a0,s6
-    80005868:	000780e7          	jalr	a5
+    80005724:	000b0a63          	beqz	s6,80005738 <_Z29producerConsumer_CPP_Sync_APIv+0x344>
+    80005728:	000b3783          	ld	a5,0(s6)
+    8000572c:	0087b783          	ld	a5,8(a5)
+    80005730:	000b0513          	mv	a0,s6
+    80005734:	000780e7          	jalr	a5
     delete waitForAll;
-    8000586c:	00006517          	auipc	a0,0x6
-    80005870:	31453503          	ld	a0,788(a0) # 8000bb80 <_ZL10waitForAll>
-    80005874:	00050863          	beqz	a0,80005884 <_Z29producerConsumer_CPP_Sync_APIv+0x35c>
-    80005878:	00053783          	ld	a5,0(a0)
-    8000587c:	0087b783          	ld	a5,8(a5)
-    80005880:	000780e7          	jalr	a5
+    80005738:	00006517          	auipc	a0,0x6
+    8000573c:	4e853503          	ld	a0,1256(a0) # 8000bc20 <_ZL10waitForAll>
+    80005740:	00050863          	beqz	a0,80005750 <_Z29producerConsumer_CPP_Sync_APIv+0x35c>
+    80005744:	00053783          	ld	a5,0(a0)
+    80005748:	0087b783          	ld	a5,8(a5)
+    8000574c:	000780e7          	jalr	a5
     delete buffer;
-    80005884:	000a8e63          	beqz	s5,800058a0 <_Z29producerConsumer_CPP_Sync_APIv+0x378>
-    80005888:	000a8513          	mv	a0,s5
-    8000588c:	00001097          	auipc	ra,0x1
-    80005890:	8a8080e7          	jalr	-1880(ra) # 80006134 <_ZN9BufferCPPD1Ev>
-    80005894:	000a8513          	mv	a0,s5
-    80005898:	ffffc097          	auipc	ra,0xffffc
-    8000589c:	70c080e7          	jalr	1804(ra) # 80001fa4 <_ZdlPv>
-    800058a0:	000b8113          	mv	sp,s7
+    80005750:	000a8e63          	beqz	s5,8000576c <_Z29producerConsumer_CPP_Sync_APIv+0x378>
+    80005754:	000a8513          	mv	a0,s5
+    80005758:	00001097          	auipc	ra,0x1
+    8000575c:	8a8080e7          	jalr	-1880(ra) # 80006000 <_ZN9BufferCPPD1Ev>
+    80005760:	000a8513          	mv	a0,s5
+    80005764:	ffffc097          	auipc	ra,0xffffc
+    80005768:	43c080e7          	jalr	1084(ra) # 80001ba0 <_ZdlPv>
+    8000576c:	000b8113          	mv	sp,s7
 
 }
-    800058a4:	f8040113          	addi	sp,s0,-128
-    800058a8:	07813083          	ld	ra,120(sp)
-    800058ac:	07013403          	ld	s0,112(sp)
-    800058b0:	06813483          	ld	s1,104(sp)
-    800058b4:	06013903          	ld	s2,96(sp)
-    800058b8:	05813983          	ld	s3,88(sp)
-    800058bc:	05013a03          	ld	s4,80(sp)
-    800058c0:	04813a83          	ld	s5,72(sp)
-    800058c4:	04013b03          	ld	s6,64(sp)
-    800058c8:	03813b83          	ld	s7,56(sp)
-    800058cc:	03013c03          	ld	s8,48(sp)
-    800058d0:	02813c83          	ld	s9,40(sp)
-    800058d4:	08010113          	addi	sp,sp,128
-    800058d8:	00008067          	ret
-    800058dc:	00050493          	mv	s1,a0
+    80005770:	f8040113          	addi	sp,s0,-128
+    80005774:	07813083          	ld	ra,120(sp)
+    80005778:	07013403          	ld	s0,112(sp)
+    8000577c:	06813483          	ld	s1,104(sp)
+    80005780:	06013903          	ld	s2,96(sp)
+    80005784:	05813983          	ld	s3,88(sp)
+    80005788:	05013a03          	ld	s4,80(sp)
+    8000578c:	04813a83          	ld	s5,72(sp)
+    80005790:	04013b03          	ld	s6,64(sp)
+    80005794:	03813b83          	ld	s7,56(sp)
+    80005798:	03013c03          	ld	s8,48(sp)
+    8000579c:	02813c83          	ld	s9,40(sp)
+    800057a0:	08010113          	addi	sp,sp,128
+    800057a4:	00008067          	ret
+    800057a8:	00050493          	mv	s1,a0
     BufferCPP *buffer = new BufferCPP(n);
-    800058e0:	000a8513          	mv	a0,s5
-    800058e4:	ffffc097          	auipc	ra,0xffffc
-    800058e8:	6c0080e7          	jalr	1728(ra) # 80001fa4 <_ZdlPv>
-    800058ec:	00048513          	mv	a0,s1
-    800058f0:	00007097          	auipc	ra,0x7
-    800058f4:	378080e7          	jalr	888(ra) # 8000cc68 <_Unwind_Resume>
-    800058f8:	00050913          	mv	s2,a0
+    800057ac:	000a8513          	mv	a0,s5
+    800057b0:	ffffc097          	auipc	ra,0xffffc
+    800057b4:	3f0080e7          	jalr	1008(ra) # 80001ba0 <_ZdlPv>
+    800057b8:	00048513          	mv	a0,s1
+    800057bc:	00007097          	auipc	ra,0x7
+    800057c0:	54c080e7          	jalr	1356(ra) # 8000cd08 <_Unwind_Resume>
+    800057c4:	00050913          	mv	s2,a0
     waitForAll = new Semaphore(0);
-    800058fc:	00048513          	mv	a0,s1
-    80005900:	ffffc097          	auipc	ra,0xffffc
-    80005904:	6a4080e7          	jalr	1700(ra) # 80001fa4 <_ZdlPv>
-    80005908:	00090513          	mv	a0,s2
-    8000590c:	00007097          	auipc	ra,0x7
-    80005910:	35c080e7          	jalr	860(ra) # 8000cc68 <_Unwind_Resume>
-    80005914:	00050493          	mv	s1,a0
+    800057c8:	00048513          	mv	a0,s1
+    800057cc:	ffffc097          	auipc	ra,0xffffc
+    800057d0:	3d4080e7          	jalr	980(ra) # 80001ba0 <_ZdlPv>
+    800057d4:	00090513          	mv	a0,s2
+    800057d8:	00007097          	auipc	ra,0x7
+    800057dc:	530080e7          	jalr	1328(ra) # 8000cd08 <_Unwind_Resume>
+    800057e0:	00050493          	mv	s1,a0
     consumerThread = new ConsumerSync(data+threadNum);
-    80005918:	000b0513          	mv	a0,s6
-    8000591c:	ffffc097          	auipc	ra,0xffffc
-    80005920:	688080e7          	jalr	1672(ra) # 80001fa4 <_ZdlPv>
-    80005924:	00048513          	mv	a0,s1
-    80005928:	00007097          	auipc	ra,0x7
-    8000592c:	340080e7          	jalr	832(ra) # 8000cc68 <_Unwind_Resume>
-    80005930:	00050493          	mv	s1,a0
+    800057e4:	000b0513          	mv	a0,s6
+    800057e8:	ffffc097          	auipc	ra,0xffffc
+    800057ec:	3b8080e7          	jalr	952(ra) # 80001ba0 <_ZdlPv>
+    800057f0:	00048513          	mv	a0,s1
+    800057f4:	00007097          	auipc	ra,0x7
+    800057f8:	514080e7          	jalr	1300(ra) # 8000cd08 <_Unwind_Resume>
+    800057fc:	00050493          	mv	s1,a0
             threads[i] = new ProducerSync(data+i);
-    80005934:	000c8513          	mv	a0,s9
-    80005938:	ffffc097          	auipc	ra,0xffffc
-    8000593c:	66c080e7          	jalr	1644(ra) # 80001fa4 <_ZdlPv>
-    80005940:	00048513          	mv	a0,s1
-    80005944:	00007097          	auipc	ra,0x7
-    80005948:	324080e7          	jalr	804(ra) # 8000cc68 <_Unwind_Resume>
-    8000594c:	00050493          	mv	s1,a0
+    80005800:	000c8513          	mv	a0,s9
+    80005804:	ffffc097          	auipc	ra,0xffffc
+    80005808:	39c080e7          	jalr	924(ra) # 80001ba0 <_ZdlPv>
+    8000580c:	00048513          	mv	a0,s1
+    80005810:	00007097          	auipc	ra,0x7
+    80005814:	4f8080e7          	jalr	1272(ra) # 8000cd08 <_Unwind_Resume>
+    80005818:	00050493          	mv	s1,a0
             threads[i] = new ProducerKeyboard(data+i);
-    80005950:	000c8513          	mv	a0,s9
-    80005954:	ffffc097          	auipc	ra,0xffffc
-    80005958:	650080e7          	jalr	1616(ra) # 80001fa4 <_ZdlPv>
-    8000595c:	00048513          	mv	a0,s1
-    80005960:	00007097          	auipc	ra,0x7
-    80005964:	308080e7          	jalr	776(ra) # 8000cc68 <_Unwind_Resume>
+    8000581c:	000c8513          	mv	a0,s9
+    80005820:	ffffc097          	auipc	ra,0xffffc
+    80005824:	380080e7          	jalr	896(ra) # 80001ba0 <_ZdlPv>
+    80005828:	00048513          	mv	a0,s1
+    8000582c:	00007097          	auipc	ra,0x7
+    80005830:	4dc080e7          	jalr	1244(ra) # 8000cd08 <_Unwind_Resume>
 
-0000000080005968 <_ZN12ConsumerSyncD1Ev>:
+0000000080005834 <_ZN12ConsumerSyncD1Ev>:
 class ConsumerSync:public Thread {
-    80005968:	ff010113          	addi	sp,sp,-16
-    8000596c:	00113423          	sd	ra,8(sp)
-    80005970:	00813023          	sd	s0,0(sp)
-    80005974:	01010413          	addi	s0,sp,16
-    80005978:	00006797          	auipc	a5,0x6
-    8000597c:	03078793          	addi	a5,a5,48 # 8000b9a8 <_ZTV12ConsumerSync+0x10>
-    80005980:	00f53023          	sd	a5,0(a0)
-    80005984:	ffffc097          	auipc	ra,0xffffc
-    80005988:	670080e7          	jalr	1648(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    8000598c:	00813083          	ld	ra,8(sp)
-    80005990:	00013403          	ld	s0,0(sp)
-    80005994:	01010113          	addi	sp,sp,16
-    80005998:	00008067          	ret
+    80005834:	ff010113          	addi	sp,sp,-16
+    80005838:	00113423          	sd	ra,8(sp)
+    8000583c:	00813023          	sd	s0,0(sp)
+    80005840:	01010413          	addi	s0,sp,16
+    80005844:	00006797          	auipc	a5,0x6
+    80005848:	20478793          	addi	a5,a5,516 # 8000ba48 <_ZTV12ConsumerSync+0x10>
+    8000584c:	00f53023          	sd	a5,0(a0)
+    80005850:	ffffc097          	auipc	ra,0xffffc
+    80005854:	3a0080e7          	jalr	928(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80005858:	00813083          	ld	ra,8(sp)
+    8000585c:	00013403          	ld	s0,0(sp)
+    80005860:	01010113          	addi	sp,sp,16
+    80005864:	00008067          	ret
 
-000000008000599c <_ZN12ConsumerSyncD0Ev>:
-    8000599c:	fe010113          	addi	sp,sp,-32
-    800059a0:	00113c23          	sd	ra,24(sp)
-    800059a4:	00813823          	sd	s0,16(sp)
-    800059a8:	00913423          	sd	s1,8(sp)
-    800059ac:	02010413          	addi	s0,sp,32
-    800059b0:	00050493          	mv	s1,a0
-    800059b4:	00006797          	auipc	a5,0x6
-    800059b8:	ff478793          	addi	a5,a5,-12 # 8000b9a8 <_ZTV12ConsumerSync+0x10>
-    800059bc:	00f53023          	sd	a5,0(a0)
-    800059c0:	ffffc097          	auipc	ra,0xffffc
-    800059c4:	634080e7          	jalr	1588(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    800059c8:	00048513          	mv	a0,s1
-    800059cc:	ffffc097          	auipc	ra,0xffffc
-    800059d0:	5d8080e7          	jalr	1496(ra) # 80001fa4 <_ZdlPv>
-    800059d4:	01813083          	ld	ra,24(sp)
-    800059d8:	01013403          	ld	s0,16(sp)
-    800059dc:	00813483          	ld	s1,8(sp)
-    800059e0:	02010113          	addi	sp,sp,32
-    800059e4:	00008067          	ret
+0000000080005868 <_ZN12ConsumerSyncD0Ev>:
+    80005868:	fe010113          	addi	sp,sp,-32
+    8000586c:	00113c23          	sd	ra,24(sp)
+    80005870:	00813823          	sd	s0,16(sp)
+    80005874:	00913423          	sd	s1,8(sp)
+    80005878:	02010413          	addi	s0,sp,32
+    8000587c:	00050493          	mv	s1,a0
+    80005880:	00006797          	auipc	a5,0x6
+    80005884:	1c878793          	addi	a5,a5,456 # 8000ba48 <_ZTV12ConsumerSync+0x10>
+    80005888:	00f53023          	sd	a5,0(a0)
+    8000588c:	ffffc097          	auipc	ra,0xffffc
+    80005890:	364080e7          	jalr	868(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80005894:	00048513          	mv	a0,s1
+    80005898:	ffffc097          	auipc	ra,0xffffc
+    8000589c:	308080e7          	jalr	776(ra) # 80001ba0 <_ZdlPv>
+    800058a0:	01813083          	ld	ra,24(sp)
+    800058a4:	01013403          	ld	s0,16(sp)
+    800058a8:	00813483          	ld	s1,8(sp)
+    800058ac:	02010113          	addi	sp,sp,32
+    800058b0:	00008067          	ret
 
-00000000800059e8 <_ZN12ProducerSyncD1Ev>:
+00000000800058b4 <_ZN12ProducerSyncD1Ev>:
 class ProducerSync:public Thread {
-    800059e8:	ff010113          	addi	sp,sp,-16
-    800059ec:	00113423          	sd	ra,8(sp)
-    800059f0:	00813023          	sd	s0,0(sp)
-    800059f4:	01010413          	addi	s0,sp,16
-    800059f8:	00006797          	auipc	a5,0x6
-    800059fc:	f8878793          	addi	a5,a5,-120 # 8000b980 <_ZTV12ProducerSync+0x10>
-    80005a00:	00f53023          	sd	a5,0(a0)
-    80005a04:	ffffc097          	auipc	ra,0xffffc
-    80005a08:	5f0080e7          	jalr	1520(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80005a0c:	00813083          	ld	ra,8(sp)
-    80005a10:	00013403          	ld	s0,0(sp)
-    80005a14:	01010113          	addi	sp,sp,16
-    80005a18:	00008067          	ret
+    800058b4:	ff010113          	addi	sp,sp,-16
+    800058b8:	00113423          	sd	ra,8(sp)
+    800058bc:	00813023          	sd	s0,0(sp)
+    800058c0:	01010413          	addi	s0,sp,16
+    800058c4:	00006797          	auipc	a5,0x6
+    800058c8:	15c78793          	addi	a5,a5,348 # 8000ba20 <_ZTV12ProducerSync+0x10>
+    800058cc:	00f53023          	sd	a5,0(a0)
+    800058d0:	ffffc097          	auipc	ra,0xffffc
+    800058d4:	320080e7          	jalr	800(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    800058d8:	00813083          	ld	ra,8(sp)
+    800058dc:	00013403          	ld	s0,0(sp)
+    800058e0:	01010113          	addi	sp,sp,16
+    800058e4:	00008067          	ret
 
-0000000080005a1c <_ZN12ProducerSyncD0Ev>:
-    80005a1c:	fe010113          	addi	sp,sp,-32
-    80005a20:	00113c23          	sd	ra,24(sp)
-    80005a24:	00813823          	sd	s0,16(sp)
-    80005a28:	00913423          	sd	s1,8(sp)
-    80005a2c:	02010413          	addi	s0,sp,32
-    80005a30:	00050493          	mv	s1,a0
-    80005a34:	00006797          	auipc	a5,0x6
-    80005a38:	f4c78793          	addi	a5,a5,-180 # 8000b980 <_ZTV12ProducerSync+0x10>
-    80005a3c:	00f53023          	sd	a5,0(a0)
-    80005a40:	ffffc097          	auipc	ra,0xffffc
-    80005a44:	5b4080e7          	jalr	1460(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80005a48:	00048513          	mv	a0,s1
-    80005a4c:	ffffc097          	auipc	ra,0xffffc
-    80005a50:	558080e7          	jalr	1368(ra) # 80001fa4 <_ZdlPv>
-    80005a54:	01813083          	ld	ra,24(sp)
-    80005a58:	01013403          	ld	s0,16(sp)
-    80005a5c:	00813483          	ld	s1,8(sp)
-    80005a60:	02010113          	addi	sp,sp,32
-    80005a64:	00008067          	ret
+00000000800058e8 <_ZN12ProducerSyncD0Ev>:
+    800058e8:	fe010113          	addi	sp,sp,-32
+    800058ec:	00113c23          	sd	ra,24(sp)
+    800058f0:	00813823          	sd	s0,16(sp)
+    800058f4:	00913423          	sd	s1,8(sp)
+    800058f8:	02010413          	addi	s0,sp,32
+    800058fc:	00050493          	mv	s1,a0
+    80005900:	00006797          	auipc	a5,0x6
+    80005904:	12078793          	addi	a5,a5,288 # 8000ba20 <_ZTV12ProducerSync+0x10>
+    80005908:	00f53023          	sd	a5,0(a0)
+    8000590c:	ffffc097          	auipc	ra,0xffffc
+    80005910:	2e4080e7          	jalr	740(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80005914:	00048513          	mv	a0,s1
+    80005918:	ffffc097          	auipc	ra,0xffffc
+    8000591c:	288080e7          	jalr	648(ra) # 80001ba0 <_ZdlPv>
+    80005920:	01813083          	ld	ra,24(sp)
+    80005924:	01013403          	ld	s0,16(sp)
+    80005928:	00813483          	ld	s1,8(sp)
+    8000592c:	02010113          	addi	sp,sp,32
+    80005930:	00008067          	ret
 
-0000000080005a68 <_ZN16ProducerKeyboardD1Ev>:
+0000000080005934 <_ZN16ProducerKeyboardD1Ev>:
 class ProducerKeyboard:public Thread {
-    80005a68:	ff010113          	addi	sp,sp,-16
-    80005a6c:	00113423          	sd	ra,8(sp)
-    80005a70:	00813023          	sd	s0,0(sp)
-    80005a74:	01010413          	addi	s0,sp,16
-    80005a78:	00006797          	auipc	a5,0x6
-    80005a7c:	ee078793          	addi	a5,a5,-288 # 8000b958 <_ZTV16ProducerKeyboard+0x10>
-    80005a80:	00f53023          	sd	a5,0(a0)
-    80005a84:	ffffc097          	auipc	ra,0xffffc
-    80005a88:	570080e7          	jalr	1392(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80005a8c:	00813083          	ld	ra,8(sp)
-    80005a90:	00013403          	ld	s0,0(sp)
-    80005a94:	01010113          	addi	sp,sp,16
-    80005a98:	00008067          	ret
+    80005934:	ff010113          	addi	sp,sp,-16
+    80005938:	00113423          	sd	ra,8(sp)
+    8000593c:	00813023          	sd	s0,0(sp)
+    80005940:	01010413          	addi	s0,sp,16
+    80005944:	00006797          	auipc	a5,0x6
+    80005948:	0b478793          	addi	a5,a5,180 # 8000b9f8 <_ZTV16ProducerKeyboard+0x10>
+    8000594c:	00f53023          	sd	a5,0(a0)
+    80005950:	ffffc097          	auipc	ra,0xffffc
+    80005954:	2a0080e7          	jalr	672(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80005958:	00813083          	ld	ra,8(sp)
+    8000595c:	00013403          	ld	s0,0(sp)
+    80005960:	01010113          	addi	sp,sp,16
+    80005964:	00008067          	ret
 
-0000000080005a9c <_ZN16ProducerKeyboardD0Ev>:
-    80005a9c:	fe010113          	addi	sp,sp,-32
-    80005aa0:	00113c23          	sd	ra,24(sp)
-    80005aa4:	00813823          	sd	s0,16(sp)
-    80005aa8:	00913423          	sd	s1,8(sp)
-    80005aac:	02010413          	addi	s0,sp,32
-    80005ab0:	00050493          	mv	s1,a0
-    80005ab4:	00006797          	auipc	a5,0x6
-    80005ab8:	ea478793          	addi	a5,a5,-348 # 8000b958 <_ZTV16ProducerKeyboard+0x10>
-    80005abc:	00f53023          	sd	a5,0(a0)
-    80005ac0:	ffffc097          	auipc	ra,0xffffc
-    80005ac4:	534080e7          	jalr	1332(ra) # 80001ff4 <_ZN6ThreadD1Ev>
-    80005ac8:	00048513          	mv	a0,s1
-    80005acc:	ffffc097          	auipc	ra,0xffffc
-    80005ad0:	4d8080e7          	jalr	1240(ra) # 80001fa4 <_ZdlPv>
-    80005ad4:	01813083          	ld	ra,24(sp)
-    80005ad8:	01013403          	ld	s0,16(sp)
-    80005adc:	00813483          	ld	s1,8(sp)
-    80005ae0:	02010113          	addi	sp,sp,32
-    80005ae4:	00008067          	ret
+0000000080005968 <_ZN16ProducerKeyboardD0Ev>:
+    80005968:	fe010113          	addi	sp,sp,-32
+    8000596c:	00113c23          	sd	ra,24(sp)
+    80005970:	00813823          	sd	s0,16(sp)
+    80005974:	00913423          	sd	s1,8(sp)
+    80005978:	02010413          	addi	s0,sp,32
+    8000597c:	00050493          	mv	s1,a0
+    80005980:	00006797          	auipc	a5,0x6
+    80005984:	07878793          	addi	a5,a5,120 # 8000b9f8 <_ZTV16ProducerKeyboard+0x10>
+    80005988:	00f53023          	sd	a5,0(a0)
+    8000598c:	ffffc097          	auipc	ra,0xffffc
+    80005990:	264080e7          	jalr	612(ra) # 80001bf0 <_ZN6ThreadD1Ev>
+    80005994:	00048513          	mv	a0,s1
+    80005998:	ffffc097          	auipc	ra,0xffffc
+    8000599c:	208080e7          	jalr	520(ra) # 80001ba0 <_ZdlPv>
+    800059a0:	01813083          	ld	ra,24(sp)
+    800059a4:	01013403          	ld	s0,16(sp)
+    800059a8:	00813483          	ld	s1,8(sp)
+    800059ac:	02010113          	addi	sp,sp,32
+    800059b0:	00008067          	ret
 
-0000000080005ae8 <_ZN16ProducerKeyboard3runEv>:
+00000000800059b4 <_ZN16ProducerKeyboard3runEv>:
     void run() override {
-    80005ae8:	ff010113          	addi	sp,sp,-16
-    80005aec:	00113423          	sd	ra,8(sp)
-    80005af0:	00813023          	sd	s0,0(sp)
-    80005af4:	01010413          	addi	s0,sp,16
+    800059b4:	ff010113          	addi	sp,sp,-16
+    800059b8:	00113423          	sd	ra,8(sp)
+    800059bc:	00813023          	sd	s0,0(sp)
+    800059c0:	01010413          	addi	s0,sp,16
         producerKeyboard(td);
-    80005af8:	02053583          	ld	a1,32(a0)
-    80005afc:	fffff097          	auipc	ra,0xfffff
-    80005b00:	7e4080e7          	jalr	2020(ra) # 800052e0 <_ZN16ProducerKeyboard16producerKeyboardEPv>
+    800059c4:	02053583          	ld	a1,32(a0)
+    800059c8:	fffff097          	auipc	ra,0xfffff
+    800059cc:	7e4080e7          	jalr	2020(ra) # 800051ac <_ZN16ProducerKeyboard16producerKeyboardEPv>
     }
-    80005b04:	00813083          	ld	ra,8(sp)
-    80005b08:	00013403          	ld	s0,0(sp)
-    80005b0c:	01010113          	addi	sp,sp,16
-    80005b10:	00008067          	ret
+    800059d0:	00813083          	ld	ra,8(sp)
+    800059d4:	00013403          	ld	s0,0(sp)
+    800059d8:	01010113          	addi	sp,sp,16
+    800059dc:	00008067          	ret
 
-0000000080005b14 <_ZN12ProducerSync3runEv>:
+00000000800059e0 <_ZN12ProducerSync3runEv>:
     void run() override {
-    80005b14:	ff010113          	addi	sp,sp,-16
-    80005b18:	00113423          	sd	ra,8(sp)
-    80005b1c:	00813023          	sd	s0,0(sp)
-    80005b20:	01010413          	addi	s0,sp,16
+    800059e0:	ff010113          	addi	sp,sp,-16
+    800059e4:	00113423          	sd	ra,8(sp)
+    800059e8:	00813023          	sd	s0,0(sp)
+    800059ec:	01010413          	addi	s0,sp,16
         producer(td);
-    80005b24:	02053583          	ld	a1,32(a0)
-    80005b28:	00000097          	auipc	ra,0x0
-    80005b2c:	878080e7          	jalr	-1928(ra) # 800053a0 <_ZN12ProducerSync8producerEPv>
+    800059f0:	02053583          	ld	a1,32(a0)
+    800059f4:	00000097          	auipc	ra,0x0
+    800059f8:	878080e7          	jalr	-1928(ra) # 8000526c <_ZN12ProducerSync8producerEPv>
     }
-    80005b30:	00813083          	ld	ra,8(sp)
-    80005b34:	00013403          	ld	s0,0(sp)
-    80005b38:	01010113          	addi	sp,sp,16
-    80005b3c:	00008067          	ret
+    800059fc:	00813083          	ld	ra,8(sp)
+    80005a00:	00013403          	ld	s0,0(sp)
+    80005a04:	01010113          	addi	sp,sp,16
+    80005a08:	00008067          	ret
 
-0000000080005b40 <_ZN12ConsumerSync3runEv>:
+0000000080005a0c <_ZN12ConsumerSync3runEv>:
     void run() override {
-    80005b40:	ff010113          	addi	sp,sp,-16
-    80005b44:	00113423          	sd	ra,8(sp)
-    80005b48:	00813023          	sd	s0,0(sp)
-    80005b4c:	01010413          	addi	s0,sp,16
+    80005a0c:	ff010113          	addi	sp,sp,-16
+    80005a10:	00113423          	sd	ra,8(sp)
+    80005a14:	00813023          	sd	s0,0(sp)
+    80005a18:	01010413          	addi	s0,sp,16
         consumer(td);
-    80005b50:	02053583          	ld	a1,32(a0)
-    80005b54:	00000097          	auipc	ra,0x0
-    80005b58:	8e0080e7          	jalr	-1824(ra) # 80005434 <_ZN12ConsumerSync8consumerEPv>
+    80005a1c:	02053583          	ld	a1,32(a0)
+    80005a20:	00000097          	auipc	ra,0x0
+    80005a24:	8e0080e7          	jalr	-1824(ra) # 80005300 <_ZN12ConsumerSync8consumerEPv>
     }
-    80005b5c:	00813083          	ld	ra,8(sp)
-    80005b60:	00013403          	ld	s0,0(sp)
-    80005b64:	01010113          	addi	sp,sp,16
-    80005b68:	00008067          	ret
+    80005a28:	00813083          	ld	ra,8(sp)
+    80005a2c:	00013403          	ld	s0,0(sp)
+    80005a30:	01010113          	addi	sp,sp,16
+    80005a34:	00008067          	ret
 
-0000000080005b6c <_Z11printStringPKc>:
+0000000080005a38 <_Z11printStringPKc>:
 
 #define LOCK() while(copy_and_swap(lockPrint, 0, 1)) thread_dispatch()
 #define UNLOCK() while(copy_and_swap(lockPrint, 1, 0))
 
 void printString(char const *string)
 {
-    80005b6c:	fe010113          	addi	sp,sp,-32
-    80005b70:	00113c23          	sd	ra,24(sp)
-    80005b74:	00813823          	sd	s0,16(sp)
-    80005b78:	00913423          	sd	s1,8(sp)
-    80005b7c:	02010413          	addi	s0,sp,32
-    80005b80:	00050493          	mv	s1,a0
+    80005a38:	fe010113          	addi	sp,sp,-32
+    80005a3c:	00113c23          	sd	ra,24(sp)
+    80005a40:	00813823          	sd	s0,16(sp)
+    80005a44:	00913423          	sd	s1,8(sp)
+    80005a48:	02010413          	addi	s0,sp,32
+    80005a4c:	00050493          	mv	s1,a0
     LOCK();
-    80005b84:	00100613          	li	a2,1
-    80005b88:	00000593          	li	a1,0
-    80005b8c:	00006517          	auipc	a0,0x6
-    80005b90:	ffc50513          	addi	a0,a0,-4 # 8000bb88 <lockPrint>
-    80005b94:	ffffb097          	auipc	ra,0xffffb
-    80005b98:	734080e7          	jalr	1844(ra) # 800012c8 <copy_and_swap>
-    80005b9c:	00050863          	beqz	a0,80005bac <_Z11printStringPKc+0x40>
-    80005ba0:	ffffc097          	auipc	ra,0xffffc
-    80005ba4:	8b4080e7          	jalr	-1868(ra) # 80001454 <thread_dispatch>
-    80005ba8:	fddff06f          	j	80005b84 <_Z11printStringPKc+0x18>
+    80005a50:	00100613          	li	a2,1
+    80005a54:	00000593          	li	a1,0
+    80005a58:	00006517          	auipc	a0,0x6
+    80005a5c:	1d050513          	addi	a0,a0,464 # 8000bc28 <lockPrint>
+    80005a60:	ffffc097          	auipc	ra,0xffffc
+    80005a64:	868080e7          	jalr	-1944(ra) # 800012c8 <copy_and_swap>
+    80005a68:	00050863          	beqz	a0,80005a78 <_Z11printStringPKc+0x40>
+    80005a6c:	ffffc097          	auipc	ra,0xffffc
+    80005a70:	9e8080e7          	jalr	-1560(ra) # 80001454 <thread_dispatch>
+    80005a74:	fddff06f          	j	80005a50 <_Z11printStringPKc+0x18>
     while (*string != '\0')
-    80005bac:	0004c503          	lbu	a0,0(s1)
-    80005bb0:	00050a63          	beqz	a0,80005bc4 <_Z11printStringPKc+0x58>
+    80005a78:	0004c503          	lbu	a0,0(s1)
+    80005a7c:	00050a63          	beqz	a0,80005a90 <_Z11printStringPKc+0x58>
     {
         putc(*string);
-    80005bb4:	ffffc097          	auipc	ra,0xffffc
-    80005bb8:	ae0080e7          	jalr	-1312(ra) # 80001694 <putc>
+    80005a80:	ffffc097          	auipc	ra,0xffffc
+    80005a84:	c14080e7          	jalr	-1004(ra) # 80001694 <putc>
         string++;
-    80005bbc:	00148493          	addi	s1,s1,1
+    80005a88:	00148493          	addi	s1,s1,1
     while (*string != '\0')
-    80005bc0:	fedff06f          	j	80005bac <_Z11printStringPKc+0x40>
+    80005a8c:	fedff06f          	j	80005a78 <_Z11printStringPKc+0x40>
     }
     UNLOCK();
-    80005bc4:	00000613          	li	a2,0
-    80005bc8:	00100593          	li	a1,1
-    80005bcc:	00006517          	auipc	a0,0x6
-    80005bd0:	fbc50513          	addi	a0,a0,-68 # 8000bb88 <lockPrint>
-    80005bd4:	ffffb097          	auipc	ra,0xffffb
-    80005bd8:	6f4080e7          	jalr	1780(ra) # 800012c8 <copy_and_swap>
-    80005bdc:	fe0514e3          	bnez	a0,80005bc4 <_Z11printStringPKc+0x58>
+    80005a90:	00000613          	li	a2,0
+    80005a94:	00100593          	li	a1,1
+    80005a98:	00006517          	auipc	a0,0x6
+    80005a9c:	19050513          	addi	a0,a0,400 # 8000bc28 <lockPrint>
+    80005aa0:	ffffc097          	auipc	ra,0xffffc
+    80005aa4:	828080e7          	jalr	-2008(ra) # 800012c8 <copy_and_swap>
+    80005aa8:	fe0514e3          	bnez	a0,80005a90 <_Z11printStringPKc+0x58>
 }
-    80005be0:	01813083          	ld	ra,24(sp)
-    80005be4:	01013403          	ld	s0,16(sp)
-    80005be8:	00813483          	ld	s1,8(sp)
-    80005bec:	02010113          	addi	sp,sp,32
-    80005bf0:	00008067          	ret
+    80005aac:	01813083          	ld	ra,24(sp)
+    80005ab0:	01013403          	ld	s0,16(sp)
+    80005ab4:	00813483          	ld	s1,8(sp)
+    80005ab8:	02010113          	addi	sp,sp,32
+    80005abc:	00008067          	ret
 
-0000000080005bf4 <_Z9getStringPci>:
+0000000080005ac0 <_Z9getStringPci>:
 
 char* getString(char *buf, int max) {
-    80005bf4:	fd010113          	addi	sp,sp,-48
-    80005bf8:	02113423          	sd	ra,40(sp)
-    80005bfc:	02813023          	sd	s0,32(sp)
-    80005c00:	00913c23          	sd	s1,24(sp)
-    80005c04:	01213823          	sd	s2,16(sp)
-    80005c08:	01313423          	sd	s3,8(sp)
-    80005c0c:	01413023          	sd	s4,0(sp)
-    80005c10:	03010413          	addi	s0,sp,48
-    80005c14:	00050993          	mv	s3,a0
-    80005c18:	00058a13          	mv	s4,a1
+    80005ac0:	fd010113          	addi	sp,sp,-48
+    80005ac4:	02113423          	sd	ra,40(sp)
+    80005ac8:	02813023          	sd	s0,32(sp)
+    80005acc:	00913c23          	sd	s1,24(sp)
+    80005ad0:	01213823          	sd	s2,16(sp)
+    80005ad4:	01313423          	sd	s3,8(sp)
+    80005ad8:	01413023          	sd	s4,0(sp)
+    80005adc:	03010413          	addi	s0,sp,48
+    80005ae0:	00050993          	mv	s3,a0
+    80005ae4:	00058a13          	mv	s4,a1
     LOCK();
-    80005c1c:	00100613          	li	a2,1
-    80005c20:	00000593          	li	a1,0
-    80005c24:	00006517          	auipc	a0,0x6
-    80005c28:	f6450513          	addi	a0,a0,-156 # 8000bb88 <lockPrint>
-    80005c2c:	ffffb097          	auipc	ra,0xffffb
-    80005c30:	69c080e7          	jalr	1692(ra) # 800012c8 <copy_and_swap>
-    80005c34:	00050863          	beqz	a0,80005c44 <_Z9getStringPci+0x50>
-    80005c38:	ffffc097          	auipc	ra,0xffffc
-    80005c3c:	81c080e7          	jalr	-2020(ra) # 80001454 <thread_dispatch>
-    80005c40:	fddff06f          	j	80005c1c <_Z9getStringPci+0x28>
+    80005ae8:	00100613          	li	a2,1
+    80005aec:	00000593          	li	a1,0
+    80005af0:	00006517          	auipc	a0,0x6
+    80005af4:	13850513          	addi	a0,a0,312 # 8000bc28 <lockPrint>
+    80005af8:	ffffb097          	auipc	ra,0xffffb
+    80005afc:	7d0080e7          	jalr	2000(ra) # 800012c8 <copy_and_swap>
+    80005b00:	00050863          	beqz	a0,80005b10 <_Z9getStringPci+0x50>
+    80005b04:	ffffc097          	auipc	ra,0xffffc
+    80005b08:	950080e7          	jalr	-1712(ra) # 80001454 <thread_dispatch>
+    80005b0c:	fddff06f          	j	80005ae8 <_Z9getStringPci+0x28>
     int i, cc;
     char c;
 
     for(i=0; i+1 < max; ){
-    80005c44:	00000913          	li	s2,0
-    80005c48:	00090493          	mv	s1,s2
-    80005c4c:	0019091b          	addiw	s2,s2,1
-    80005c50:	03495a63          	bge	s2,s4,80005c84 <_Z9getStringPci+0x90>
+    80005b10:	00000913          	li	s2,0
+    80005b14:	00090493          	mv	s1,s2
+    80005b18:	0019091b          	addiw	s2,s2,1
+    80005b1c:	03495a63          	bge	s2,s4,80005b50 <_Z9getStringPci+0x90>
         cc = getc();
-    80005c54:	ffffc097          	auipc	ra,0xffffc
-    80005c58:	a00080e7          	jalr	-1536(ra) # 80001654 <getc>
+    80005b20:	ffffc097          	auipc	ra,0xffffc
+    80005b24:	b34080e7          	jalr	-1228(ra) # 80001654 <getc>
         if(cc < 1)
-    80005c5c:	02050463          	beqz	a0,80005c84 <_Z9getStringPci+0x90>
+    80005b28:	02050463          	beqz	a0,80005b50 <_Z9getStringPci+0x90>
             break;
         c = cc;
         buf[i++] = c;
-    80005c60:	009984b3          	add	s1,s3,s1
-    80005c64:	00a48023          	sb	a0,0(s1)
+    80005b2c:	009984b3          	add	s1,s3,s1
+    80005b30:	00a48023          	sb	a0,0(s1)
         if(c == '\n' || c == '\r')
-    80005c68:	00a00793          	li	a5,10
-    80005c6c:	00f50a63          	beq	a0,a5,80005c80 <_Z9getStringPci+0x8c>
-    80005c70:	00d00793          	li	a5,13
-    80005c74:	fcf51ae3          	bne	a0,a5,80005c48 <_Z9getStringPci+0x54>
+    80005b34:	00a00793          	li	a5,10
+    80005b38:	00f50a63          	beq	a0,a5,80005b4c <_Z9getStringPci+0x8c>
+    80005b3c:	00d00793          	li	a5,13
+    80005b40:	fcf51ae3          	bne	a0,a5,80005b14 <_Z9getStringPci+0x54>
         buf[i++] = c;
-    80005c78:	00090493          	mv	s1,s2
-    80005c7c:	0080006f          	j	80005c84 <_Z9getStringPci+0x90>
-    80005c80:	00090493          	mv	s1,s2
+    80005b44:	00090493          	mv	s1,s2
+    80005b48:	0080006f          	j	80005b50 <_Z9getStringPci+0x90>
+    80005b4c:	00090493          	mv	s1,s2
             break;
     }
     buf[i] = '\0';
-    80005c84:	009984b3          	add	s1,s3,s1
-    80005c88:	00048023          	sb	zero,0(s1)
+    80005b50:	009984b3          	add	s1,s3,s1
+    80005b54:	00048023          	sb	zero,0(s1)
 
     UNLOCK();
-    80005c8c:	00000613          	li	a2,0
-    80005c90:	00100593          	li	a1,1
-    80005c94:	00006517          	auipc	a0,0x6
-    80005c98:	ef450513          	addi	a0,a0,-268 # 8000bb88 <lockPrint>
-    80005c9c:	ffffb097          	auipc	ra,0xffffb
-    80005ca0:	62c080e7          	jalr	1580(ra) # 800012c8 <copy_and_swap>
-    80005ca4:	fe0514e3          	bnez	a0,80005c8c <_Z9getStringPci+0x98>
+    80005b58:	00000613          	li	a2,0
+    80005b5c:	00100593          	li	a1,1
+    80005b60:	00006517          	auipc	a0,0x6
+    80005b64:	0c850513          	addi	a0,a0,200 # 8000bc28 <lockPrint>
+    80005b68:	ffffb097          	auipc	ra,0xffffb
+    80005b6c:	760080e7          	jalr	1888(ra) # 800012c8 <copy_and_swap>
+    80005b70:	fe0514e3          	bnez	a0,80005b58 <_Z9getStringPci+0x98>
     return buf;
 }
-    80005ca8:	00098513          	mv	a0,s3
-    80005cac:	02813083          	ld	ra,40(sp)
-    80005cb0:	02013403          	ld	s0,32(sp)
-    80005cb4:	01813483          	ld	s1,24(sp)
-    80005cb8:	01013903          	ld	s2,16(sp)
-    80005cbc:	00813983          	ld	s3,8(sp)
-    80005cc0:	00013a03          	ld	s4,0(sp)
-    80005cc4:	03010113          	addi	sp,sp,48
-    80005cc8:	00008067          	ret
+    80005b74:	00098513          	mv	a0,s3
+    80005b78:	02813083          	ld	ra,40(sp)
+    80005b7c:	02013403          	ld	s0,32(sp)
+    80005b80:	01813483          	ld	s1,24(sp)
+    80005b84:	01013903          	ld	s2,16(sp)
+    80005b88:	00813983          	ld	s3,8(sp)
+    80005b8c:	00013a03          	ld	s4,0(sp)
+    80005b90:	03010113          	addi	sp,sp,48
+    80005b94:	00008067          	ret
 
-0000000080005ccc <_Z11stringToIntPKc>:
+0000000080005b98 <_Z11stringToIntPKc>:
 
 int stringToInt(const char *s) {
-    80005ccc:	ff010113          	addi	sp,sp,-16
-    80005cd0:	00813423          	sd	s0,8(sp)
-    80005cd4:	01010413          	addi	s0,sp,16
-    80005cd8:	00050693          	mv	a3,a0
+    80005b98:	ff010113          	addi	sp,sp,-16
+    80005b9c:	00813423          	sd	s0,8(sp)
+    80005ba0:	01010413          	addi	s0,sp,16
+    80005ba4:	00050693          	mv	a3,a0
     int n;
 
     n = 0;
-    80005cdc:	00000513          	li	a0,0
+    80005ba8:	00000513          	li	a0,0
     while ('0' <= *s && *s <= '9')
-    80005ce0:	0006c603          	lbu	a2,0(a3)
-    80005ce4:	fd06071b          	addiw	a4,a2,-48
-    80005ce8:	0ff77713          	andi	a4,a4,255
-    80005cec:	00900793          	li	a5,9
-    80005cf0:	02e7e063          	bltu	a5,a4,80005d10 <_Z11stringToIntPKc+0x44>
+    80005bac:	0006c603          	lbu	a2,0(a3)
+    80005bb0:	fd06071b          	addiw	a4,a2,-48
+    80005bb4:	0ff77713          	andi	a4,a4,255
+    80005bb8:	00900793          	li	a5,9
+    80005bbc:	02e7e063          	bltu	a5,a4,80005bdc <_Z11stringToIntPKc+0x44>
         n = n * 10 + *s++ - '0';
-    80005cf4:	0025179b          	slliw	a5,a0,0x2
-    80005cf8:	00a787bb          	addw	a5,a5,a0
-    80005cfc:	0017979b          	slliw	a5,a5,0x1
-    80005d00:	00168693          	addi	a3,a3,1
-    80005d04:	00c787bb          	addw	a5,a5,a2
-    80005d08:	fd07851b          	addiw	a0,a5,-48
+    80005bc0:	0025179b          	slliw	a5,a0,0x2
+    80005bc4:	00a787bb          	addw	a5,a5,a0
+    80005bc8:	0017979b          	slliw	a5,a5,0x1
+    80005bcc:	00168693          	addi	a3,a3,1
+    80005bd0:	00c787bb          	addw	a5,a5,a2
+    80005bd4:	fd07851b          	addiw	a0,a5,-48
     while ('0' <= *s && *s <= '9')
-    80005d0c:	fd5ff06f          	j	80005ce0 <_Z11stringToIntPKc+0x14>
+    80005bd8:	fd5ff06f          	j	80005bac <_Z11stringToIntPKc+0x14>
     return n;
 }
-    80005d10:	00813403          	ld	s0,8(sp)
-    80005d14:	01010113          	addi	sp,sp,16
-    80005d18:	00008067          	ret
+    80005bdc:	00813403          	ld	s0,8(sp)
+    80005be0:	01010113          	addi	sp,sp,16
+    80005be4:	00008067          	ret
 
-0000000080005d1c <_Z8printIntiii>:
+0000000080005be8 <_Z8printIntiii>:
 
 char digits[] = "0123456789ABCDEF";
 
 void printInt(int xx, int base, int sgn)
 {
-    80005d1c:	fc010113          	addi	sp,sp,-64
-    80005d20:	02113c23          	sd	ra,56(sp)
-    80005d24:	02813823          	sd	s0,48(sp)
-    80005d28:	02913423          	sd	s1,40(sp)
-    80005d2c:	03213023          	sd	s2,32(sp)
-    80005d30:	01313c23          	sd	s3,24(sp)
-    80005d34:	04010413          	addi	s0,sp,64
-    80005d38:	00050493          	mv	s1,a0
-    80005d3c:	00058913          	mv	s2,a1
-    80005d40:	00060993          	mv	s3,a2
+    80005be8:	fc010113          	addi	sp,sp,-64
+    80005bec:	02113c23          	sd	ra,56(sp)
+    80005bf0:	02813823          	sd	s0,48(sp)
+    80005bf4:	02913423          	sd	s1,40(sp)
+    80005bf8:	03213023          	sd	s2,32(sp)
+    80005bfc:	01313c23          	sd	s3,24(sp)
+    80005c00:	04010413          	addi	s0,sp,64
+    80005c04:	00050493          	mv	s1,a0
+    80005c08:	00058913          	mv	s2,a1
+    80005c0c:	00060993          	mv	s3,a2
     LOCK();
-    80005d44:	00100613          	li	a2,1
-    80005d48:	00000593          	li	a1,0
-    80005d4c:	00006517          	auipc	a0,0x6
-    80005d50:	e3c50513          	addi	a0,a0,-452 # 8000bb88 <lockPrint>
-    80005d54:	ffffb097          	auipc	ra,0xffffb
-    80005d58:	574080e7          	jalr	1396(ra) # 800012c8 <copy_and_swap>
-    80005d5c:	00050863          	beqz	a0,80005d6c <_Z8printIntiii+0x50>
-    80005d60:	ffffb097          	auipc	ra,0xffffb
-    80005d64:	6f4080e7          	jalr	1780(ra) # 80001454 <thread_dispatch>
-    80005d68:	fddff06f          	j	80005d44 <_Z8printIntiii+0x28>
+    80005c10:	00100613          	li	a2,1
+    80005c14:	00000593          	li	a1,0
+    80005c18:	00006517          	auipc	a0,0x6
+    80005c1c:	01050513          	addi	a0,a0,16 # 8000bc28 <lockPrint>
+    80005c20:	ffffb097          	auipc	ra,0xffffb
+    80005c24:	6a8080e7          	jalr	1704(ra) # 800012c8 <copy_and_swap>
+    80005c28:	00050863          	beqz	a0,80005c38 <_Z8printIntiii+0x50>
+    80005c2c:	ffffc097          	auipc	ra,0xffffc
+    80005c30:	828080e7          	jalr	-2008(ra) # 80001454 <thread_dispatch>
+    80005c34:	fddff06f          	j	80005c10 <_Z8printIntiii+0x28>
     char buf[16];
     int i, neg;
     uint x;
 
     neg = 0;
     if(sgn && xx < 0){
-    80005d6c:	00098463          	beqz	s3,80005d74 <_Z8printIntiii+0x58>
-    80005d70:	0804c463          	bltz	s1,80005df8 <_Z8printIntiii+0xdc>
+    80005c38:	00098463          	beqz	s3,80005c40 <_Z8printIntiii+0x58>
+    80005c3c:	0804c463          	bltz	s1,80005cc4 <_Z8printIntiii+0xdc>
         neg = 1;
         x = -xx;
     } else {
         x = xx;
-    80005d74:	0004851b          	sext.w	a0,s1
+    80005c40:	0004851b          	sext.w	a0,s1
     neg = 0;
-    80005d78:	00000593          	li	a1,0
+    80005c44:	00000593          	li	a1,0
     }
 
     i = 0;
-    80005d7c:	00000493          	li	s1,0
+    80005c48:	00000493          	li	s1,0
     do{
         buf[i++] = digits[x % base];
-    80005d80:	0009079b          	sext.w	a5,s2
-    80005d84:	0325773b          	remuw	a4,a0,s2
-    80005d88:	00048613          	mv	a2,s1
-    80005d8c:	0014849b          	addiw	s1,s1,1
-    80005d90:	02071693          	slli	a3,a4,0x20
-    80005d94:	0206d693          	srli	a3,a3,0x20
-    80005d98:	00006717          	auipc	a4,0x6
-    80005d9c:	c2870713          	addi	a4,a4,-984 # 8000b9c0 <digits>
-    80005da0:	00d70733          	add	a4,a4,a3
-    80005da4:	00074683          	lbu	a3,0(a4)
-    80005da8:	fd040713          	addi	a4,s0,-48
-    80005dac:	00c70733          	add	a4,a4,a2
-    80005db0:	fed70823          	sb	a3,-16(a4)
+    80005c4c:	0009079b          	sext.w	a5,s2
+    80005c50:	0325773b          	remuw	a4,a0,s2
+    80005c54:	00048613          	mv	a2,s1
+    80005c58:	0014849b          	addiw	s1,s1,1
+    80005c5c:	02071693          	slli	a3,a4,0x20
+    80005c60:	0206d693          	srli	a3,a3,0x20
+    80005c64:	00006717          	auipc	a4,0x6
+    80005c68:	dfc70713          	addi	a4,a4,-516 # 8000ba60 <digits>
+    80005c6c:	00d70733          	add	a4,a4,a3
+    80005c70:	00074683          	lbu	a3,0(a4)
+    80005c74:	fd040713          	addi	a4,s0,-48
+    80005c78:	00c70733          	add	a4,a4,a2
+    80005c7c:	fed70823          	sb	a3,-16(a4)
     }while((x /= base) != 0);
-    80005db4:	0005071b          	sext.w	a4,a0
-    80005db8:	0325553b          	divuw	a0,a0,s2
-    80005dbc:	fcf772e3          	bgeu	a4,a5,80005d80 <_Z8printIntiii+0x64>
+    80005c80:	0005071b          	sext.w	a4,a0
+    80005c84:	0325553b          	divuw	a0,a0,s2
+    80005c88:	fcf772e3          	bgeu	a4,a5,80005c4c <_Z8printIntiii+0x64>
     if(neg)
-    80005dc0:	00058c63          	beqz	a1,80005dd8 <_Z8printIntiii+0xbc>
+    80005c8c:	00058c63          	beqz	a1,80005ca4 <_Z8printIntiii+0xbc>
         buf[i++] = '-';
-    80005dc4:	fd040793          	addi	a5,s0,-48
-    80005dc8:	009784b3          	add	s1,a5,s1
-    80005dcc:	02d00793          	li	a5,45
-    80005dd0:	fef48823          	sb	a5,-16(s1)
-    80005dd4:	0026049b          	addiw	s1,a2,2
+    80005c90:	fd040793          	addi	a5,s0,-48
+    80005c94:	009784b3          	add	s1,a5,s1
+    80005c98:	02d00793          	li	a5,45
+    80005c9c:	fef48823          	sb	a5,-16(s1)
+    80005ca0:	0026049b          	addiw	s1,a2,2
 
     while(--i >= 0)
-    80005dd8:	fff4849b          	addiw	s1,s1,-1
-    80005ddc:	0204c463          	bltz	s1,80005e04 <_Z8printIntiii+0xe8>
+    80005ca4:	fff4849b          	addiw	s1,s1,-1
+    80005ca8:	0204c463          	bltz	s1,80005cd0 <_Z8printIntiii+0xe8>
         putc(buf[i]);
-    80005de0:	fd040793          	addi	a5,s0,-48
-    80005de4:	009787b3          	add	a5,a5,s1
-    80005de8:	ff07c503          	lbu	a0,-16(a5)
-    80005dec:	ffffc097          	auipc	ra,0xffffc
-    80005df0:	8a8080e7          	jalr	-1880(ra) # 80001694 <putc>
-    80005df4:	fe5ff06f          	j	80005dd8 <_Z8printIntiii+0xbc>
+    80005cac:	fd040793          	addi	a5,s0,-48
+    80005cb0:	009787b3          	add	a5,a5,s1
+    80005cb4:	ff07c503          	lbu	a0,-16(a5)
+    80005cb8:	ffffc097          	auipc	ra,0xffffc
+    80005cbc:	9dc080e7          	jalr	-1572(ra) # 80001694 <putc>
+    80005cc0:	fe5ff06f          	j	80005ca4 <_Z8printIntiii+0xbc>
         x = -xx;
-    80005df8:	4090053b          	negw	a0,s1
+    80005cc4:	4090053b          	negw	a0,s1
         neg = 1;
-    80005dfc:	00100593          	li	a1,1
+    80005cc8:	00100593          	li	a1,1
         x = -xx;
-    80005e00:	f7dff06f          	j	80005d7c <_Z8printIntiii+0x60>
+    80005ccc:	f7dff06f          	j	80005c48 <_Z8printIntiii+0x60>
 
     UNLOCK();
-    80005e04:	00000613          	li	a2,0
-    80005e08:	00100593          	li	a1,1
-    80005e0c:	00006517          	auipc	a0,0x6
-    80005e10:	d7c50513          	addi	a0,a0,-644 # 8000bb88 <lockPrint>
-    80005e14:	ffffb097          	auipc	ra,0xffffb
-    80005e18:	4b4080e7          	jalr	1204(ra) # 800012c8 <copy_and_swap>
-    80005e1c:	fe0514e3          	bnez	a0,80005e04 <_Z8printIntiii+0xe8>
-    80005e20:	03813083          	ld	ra,56(sp)
-    80005e24:	03013403          	ld	s0,48(sp)
-    80005e28:	02813483          	ld	s1,40(sp)
-    80005e2c:	02013903          	ld	s2,32(sp)
-    80005e30:	01813983          	ld	s3,24(sp)
-    80005e34:	04010113          	addi	sp,sp,64
-    80005e38:	00008067          	ret
+    80005cd0:	00000613          	li	a2,0
+    80005cd4:	00100593          	li	a1,1
+    80005cd8:	00006517          	auipc	a0,0x6
+    80005cdc:	f5050513          	addi	a0,a0,-176 # 8000bc28 <lockPrint>
+    80005ce0:	ffffb097          	auipc	ra,0xffffb
+    80005ce4:	5e8080e7          	jalr	1512(ra) # 800012c8 <copy_and_swap>
+    80005ce8:	fe0514e3          	bnez	a0,80005cd0 <_Z8printIntiii+0xe8>
+    80005cec:	03813083          	ld	ra,56(sp)
+    80005cf0:	03013403          	ld	s0,48(sp)
+    80005cf4:	02813483          	ld	s1,40(sp)
+    80005cf8:	02013903          	ld	s2,32(sp)
+    80005cfc:	01813983          	ld	s3,24(sp)
+    80005d00:	04010113          	addi	sp,sp,64
+    80005d04:	00008067          	ret
 
-0000000080005e3c <_ZN9BufferCPPC1Ei>:
+0000000080005d08 <_ZN9BufferCPPC1Ei>:
 #include "buffer_CPP_API.hpp"
 
 BufferCPP::BufferCPP(int _cap) : cap(_cap + 1), head(0), tail(0) {
-    80005e3c:	fd010113          	addi	sp,sp,-48
-    80005e40:	02113423          	sd	ra,40(sp)
-    80005e44:	02813023          	sd	s0,32(sp)
-    80005e48:	00913c23          	sd	s1,24(sp)
-    80005e4c:	01213823          	sd	s2,16(sp)
-    80005e50:	01313423          	sd	s3,8(sp)
-    80005e54:	03010413          	addi	s0,sp,48
-    80005e58:	00050493          	mv	s1,a0
-    80005e5c:	00058913          	mv	s2,a1
-    80005e60:	0015879b          	addiw	a5,a1,1
-    80005e64:	0007851b          	sext.w	a0,a5
-    80005e68:	00f4a023          	sw	a5,0(s1)
-    80005e6c:	0004a823          	sw	zero,16(s1)
-    80005e70:	0004aa23          	sw	zero,20(s1)
+    80005d08:	fd010113          	addi	sp,sp,-48
+    80005d0c:	02113423          	sd	ra,40(sp)
+    80005d10:	02813023          	sd	s0,32(sp)
+    80005d14:	00913c23          	sd	s1,24(sp)
+    80005d18:	01213823          	sd	s2,16(sp)
+    80005d1c:	01313423          	sd	s3,8(sp)
+    80005d20:	03010413          	addi	s0,sp,48
+    80005d24:	00050493          	mv	s1,a0
+    80005d28:	00058913          	mv	s2,a1
+    80005d2c:	0015879b          	addiw	a5,a1,1
+    80005d30:	0007851b          	sext.w	a0,a5
+    80005d34:	00f4a023          	sw	a5,0(s1)
+    80005d38:	0004a823          	sw	zero,16(s1)
+    80005d3c:	0004aa23          	sw	zero,20(s1)
     buffer = (int *)mem_alloc(sizeof(int) * cap);
-    80005e74:	00251513          	slli	a0,a0,0x2
-    80005e78:	ffffb097          	auipc	ra,0xffffb
-    80005e7c:	498080e7          	jalr	1176(ra) # 80001310 <mem_alloc>
-    80005e80:	00a4b423          	sd	a0,8(s1)
+    80005d40:	00251513          	slli	a0,a0,0x2
+    80005d44:	ffffb097          	auipc	ra,0xffffb
+    80005d48:	5cc080e7          	jalr	1484(ra) # 80001310 <mem_alloc>
+    80005d4c:	00a4b423          	sd	a0,8(s1)
     itemAvailable = new Semaphore(0);
-    80005e84:	01000513          	li	a0,16
-    80005e88:	ffffc097          	auipc	ra,0xffffc
-    80005e8c:	0cc080e7          	jalr	204(ra) # 80001f54 <_Znwm>
-    80005e90:	00050993          	mv	s3,a0
-    80005e94:	00000593          	li	a1,0
-    80005e98:	ffffc097          	auipc	ra,0xffffc
-    80005e9c:	378080e7          	jalr	888(ra) # 80002210 <_ZN9SemaphoreC1Ej>
-    80005ea0:	0334b023          	sd	s3,32(s1)
+    80005d50:	01000513          	li	a0,16
+    80005d54:	ffffc097          	auipc	ra,0xffffc
+    80005d58:	dfc080e7          	jalr	-516(ra) # 80001b50 <_Znwm>
+    80005d5c:	00050993          	mv	s3,a0
+    80005d60:	00000593          	li	a1,0
+    80005d64:	ffffc097          	auipc	ra,0xffffc
+    80005d68:	0a8080e7          	jalr	168(ra) # 80001e0c <_ZN9SemaphoreC1Ej>
+    80005d6c:	0334b023          	sd	s3,32(s1)
     spaceAvailable = new Semaphore(_cap);
-    80005ea4:	01000513          	li	a0,16
-    80005ea8:	ffffc097          	auipc	ra,0xffffc
-    80005eac:	0ac080e7          	jalr	172(ra) # 80001f54 <_Znwm>
-    80005eb0:	00050993          	mv	s3,a0
-    80005eb4:	00090593          	mv	a1,s2
-    80005eb8:	ffffc097          	auipc	ra,0xffffc
-    80005ebc:	358080e7          	jalr	856(ra) # 80002210 <_ZN9SemaphoreC1Ej>
-    80005ec0:	0134bc23          	sd	s3,24(s1)
+    80005d70:	01000513          	li	a0,16
+    80005d74:	ffffc097          	auipc	ra,0xffffc
+    80005d78:	ddc080e7          	jalr	-548(ra) # 80001b50 <_Znwm>
+    80005d7c:	00050993          	mv	s3,a0
+    80005d80:	00090593          	mv	a1,s2
+    80005d84:	ffffc097          	auipc	ra,0xffffc
+    80005d88:	088080e7          	jalr	136(ra) # 80001e0c <_ZN9SemaphoreC1Ej>
+    80005d8c:	0134bc23          	sd	s3,24(s1)
     mutexHead = new Semaphore(1);
-    80005ec4:	01000513          	li	a0,16
-    80005ec8:	ffffc097          	auipc	ra,0xffffc
-    80005ecc:	08c080e7          	jalr	140(ra) # 80001f54 <_Znwm>
-    80005ed0:	00050913          	mv	s2,a0
-    80005ed4:	00100593          	li	a1,1
-    80005ed8:	ffffc097          	auipc	ra,0xffffc
-    80005edc:	338080e7          	jalr	824(ra) # 80002210 <_ZN9SemaphoreC1Ej>
-    80005ee0:	0324b423          	sd	s2,40(s1)
+    80005d90:	01000513          	li	a0,16
+    80005d94:	ffffc097          	auipc	ra,0xffffc
+    80005d98:	dbc080e7          	jalr	-580(ra) # 80001b50 <_Znwm>
+    80005d9c:	00050913          	mv	s2,a0
+    80005da0:	00100593          	li	a1,1
+    80005da4:	ffffc097          	auipc	ra,0xffffc
+    80005da8:	068080e7          	jalr	104(ra) # 80001e0c <_ZN9SemaphoreC1Ej>
+    80005dac:	0324b423          	sd	s2,40(s1)
     mutexTail = new Semaphore(1);
-    80005ee4:	01000513          	li	a0,16
-    80005ee8:	ffffc097          	auipc	ra,0xffffc
-    80005eec:	06c080e7          	jalr	108(ra) # 80001f54 <_Znwm>
-    80005ef0:	00050913          	mv	s2,a0
-    80005ef4:	00100593          	li	a1,1
-    80005ef8:	ffffc097          	auipc	ra,0xffffc
-    80005efc:	318080e7          	jalr	792(ra) # 80002210 <_ZN9SemaphoreC1Ej>
-    80005f00:	0324b823          	sd	s2,48(s1)
+    80005db0:	01000513          	li	a0,16
+    80005db4:	ffffc097          	auipc	ra,0xffffc
+    80005db8:	d9c080e7          	jalr	-612(ra) # 80001b50 <_Znwm>
+    80005dbc:	00050913          	mv	s2,a0
+    80005dc0:	00100593          	li	a1,1
+    80005dc4:	ffffc097          	auipc	ra,0xffffc
+    80005dc8:	048080e7          	jalr	72(ra) # 80001e0c <_ZN9SemaphoreC1Ej>
+    80005dcc:	0324b823          	sd	s2,48(s1)
 }
-    80005f04:	02813083          	ld	ra,40(sp)
-    80005f08:	02013403          	ld	s0,32(sp)
-    80005f0c:	01813483          	ld	s1,24(sp)
-    80005f10:	01013903          	ld	s2,16(sp)
-    80005f14:	00813983          	ld	s3,8(sp)
-    80005f18:	03010113          	addi	sp,sp,48
-    80005f1c:	00008067          	ret
-    80005f20:	00050493          	mv	s1,a0
+    80005dd0:	02813083          	ld	ra,40(sp)
+    80005dd4:	02013403          	ld	s0,32(sp)
+    80005dd8:	01813483          	ld	s1,24(sp)
+    80005ddc:	01013903          	ld	s2,16(sp)
+    80005de0:	00813983          	ld	s3,8(sp)
+    80005de4:	03010113          	addi	sp,sp,48
+    80005de8:	00008067          	ret
+    80005dec:	00050493          	mv	s1,a0
     itemAvailable = new Semaphore(0);
-    80005f24:	00098513          	mv	a0,s3
-    80005f28:	ffffc097          	auipc	ra,0xffffc
-    80005f2c:	07c080e7          	jalr	124(ra) # 80001fa4 <_ZdlPv>
-    80005f30:	00048513          	mv	a0,s1
-    80005f34:	00007097          	auipc	ra,0x7
-    80005f38:	d34080e7          	jalr	-716(ra) # 8000cc68 <_Unwind_Resume>
-    80005f3c:	00050493          	mv	s1,a0
+    80005df0:	00098513          	mv	a0,s3
+    80005df4:	ffffc097          	auipc	ra,0xffffc
+    80005df8:	dac080e7          	jalr	-596(ra) # 80001ba0 <_ZdlPv>
+    80005dfc:	00048513          	mv	a0,s1
+    80005e00:	00007097          	auipc	ra,0x7
+    80005e04:	f08080e7          	jalr	-248(ra) # 8000cd08 <_Unwind_Resume>
+    80005e08:	00050493          	mv	s1,a0
     spaceAvailable = new Semaphore(_cap);
-    80005f40:	00098513          	mv	a0,s3
-    80005f44:	ffffc097          	auipc	ra,0xffffc
-    80005f48:	060080e7          	jalr	96(ra) # 80001fa4 <_ZdlPv>
-    80005f4c:	00048513          	mv	a0,s1
-    80005f50:	00007097          	auipc	ra,0x7
-    80005f54:	d18080e7          	jalr	-744(ra) # 8000cc68 <_Unwind_Resume>
-    80005f58:	00050493          	mv	s1,a0
+    80005e0c:	00098513          	mv	a0,s3
+    80005e10:	ffffc097          	auipc	ra,0xffffc
+    80005e14:	d90080e7          	jalr	-624(ra) # 80001ba0 <_ZdlPv>
+    80005e18:	00048513          	mv	a0,s1
+    80005e1c:	00007097          	auipc	ra,0x7
+    80005e20:	eec080e7          	jalr	-276(ra) # 8000cd08 <_Unwind_Resume>
+    80005e24:	00050493          	mv	s1,a0
     mutexHead = new Semaphore(1);
-    80005f5c:	00090513          	mv	a0,s2
-    80005f60:	ffffc097          	auipc	ra,0xffffc
-    80005f64:	044080e7          	jalr	68(ra) # 80001fa4 <_ZdlPv>
-    80005f68:	00048513          	mv	a0,s1
-    80005f6c:	00007097          	auipc	ra,0x7
-    80005f70:	cfc080e7          	jalr	-772(ra) # 8000cc68 <_Unwind_Resume>
-    80005f74:	00050493          	mv	s1,a0
+    80005e28:	00090513          	mv	a0,s2
+    80005e2c:	ffffc097          	auipc	ra,0xffffc
+    80005e30:	d74080e7          	jalr	-652(ra) # 80001ba0 <_ZdlPv>
+    80005e34:	00048513          	mv	a0,s1
+    80005e38:	00007097          	auipc	ra,0x7
+    80005e3c:	ed0080e7          	jalr	-304(ra) # 8000cd08 <_Unwind_Resume>
+    80005e40:	00050493          	mv	s1,a0
     mutexTail = new Semaphore(1);
-    80005f78:	00090513          	mv	a0,s2
-    80005f7c:	ffffc097          	auipc	ra,0xffffc
-    80005f80:	028080e7          	jalr	40(ra) # 80001fa4 <_ZdlPv>
-    80005f84:	00048513          	mv	a0,s1
-    80005f88:	00007097          	auipc	ra,0x7
-    80005f8c:	ce0080e7          	jalr	-800(ra) # 8000cc68 <_Unwind_Resume>
+    80005e44:	00090513          	mv	a0,s2
+    80005e48:	ffffc097          	auipc	ra,0xffffc
+    80005e4c:	d58080e7          	jalr	-680(ra) # 80001ba0 <_ZdlPv>
+    80005e50:	00048513          	mv	a0,s1
+    80005e54:	00007097          	auipc	ra,0x7
+    80005e58:	eb4080e7          	jalr	-332(ra) # 8000cd08 <_Unwind_Resume>
 
-0000000080005f90 <_ZN9BufferCPP3putEi>:
+0000000080005e5c <_ZN9BufferCPP3putEi>:
     delete mutexTail;
     delete mutexHead;
 
 }
 
 void BufferCPP::put(int val) {
-    80005f90:	fe010113          	addi	sp,sp,-32
-    80005f94:	00113c23          	sd	ra,24(sp)
-    80005f98:	00813823          	sd	s0,16(sp)
-    80005f9c:	00913423          	sd	s1,8(sp)
-    80005fa0:	01213023          	sd	s2,0(sp)
-    80005fa4:	02010413          	addi	s0,sp,32
-    80005fa8:	00050493          	mv	s1,a0
-    80005fac:	00058913          	mv	s2,a1
+    80005e5c:	fe010113          	addi	sp,sp,-32
+    80005e60:	00113c23          	sd	ra,24(sp)
+    80005e64:	00813823          	sd	s0,16(sp)
+    80005e68:	00913423          	sd	s1,8(sp)
+    80005e6c:	01213023          	sd	s2,0(sp)
+    80005e70:	02010413          	addi	s0,sp,32
+    80005e74:	00050493          	mv	s1,a0
+    80005e78:	00058913          	mv	s2,a1
     spaceAvailable->wait();
-    80005fb0:	01853503          	ld	a0,24(a0)
-    80005fb4:	ffffc097          	auipc	ra,0xffffc
-    80005fb8:	294080e7          	jalr	660(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80005e7c:	01853503          	ld	a0,24(a0)
+    80005e80:	ffffc097          	auipc	ra,0xffffc
+    80005e84:	fc4080e7          	jalr	-60(ra) # 80001e44 <_ZN9Semaphore4waitEv>
 
     mutexTail->wait();
-    80005fbc:	0304b503          	ld	a0,48(s1)
-    80005fc0:	ffffc097          	auipc	ra,0xffffc
-    80005fc4:	288080e7          	jalr	648(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80005e88:	0304b503          	ld	a0,48(s1)
+    80005e8c:	ffffc097          	auipc	ra,0xffffc
+    80005e90:	fb8080e7          	jalr	-72(ra) # 80001e44 <_ZN9Semaphore4waitEv>
     buffer[tail] = val;
-    80005fc8:	0084b783          	ld	a5,8(s1)
-    80005fcc:	0144a703          	lw	a4,20(s1)
-    80005fd0:	00271713          	slli	a4,a4,0x2
-    80005fd4:	00e787b3          	add	a5,a5,a4
-    80005fd8:	0127a023          	sw	s2,0(a5)
+    80005e94:	0084b783          	ld	a5,8(s1)
+    80005e98:	0144a703          	lw	a4,20(s1)
+    80005e9c:	00271713          	slli	a4,a4,0x2
+    80005ea0:	00e787b3          	add	a5,a5,a4
+    80005ea4:	0127a023          	sw	s2,0(a5)
     tail = (tail + 1) % cap;
-    80005fdc:	0144a783          	lw	a5,20(s1)
-    80005fe0:	0017879b          	addiw	a5,a5,1
-    80005fe4:	0004a703          	lw	a4,0(s1)
-    80005fe8:	02e7e7bb          	remw	a5,a5,a4
-    80005fec:	00f4aa23          	sw	a5,20(s1)
+    80005ea8:	0144a783          	lw	a5,20(s1)
+    80005eac:	0017879b          	addiw	a5,a5,1
+    80005eb0:	0004a703          	lw	a4,0(s1)
+    80005eb4:	02e7e7bb          	remw	a5,a5,a4
+    80005eb8:	00f4aa23          	sw	a5,20(s1)
     mutexTail->signal();
-    80005ff0:	0304b503          	ld	a0,48(s1)
-    80005ff4:	ffffc097          	auipc	ra,0xffffc
-    80005ff8:	280080e7          	jalr	640(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005ebc:	0304b503          	ld	a0,48(s1)
+    80005ec0:	ffffc097          	auipc	ra,0xffffc
+    80005ec4:	fb0080e7          	jalr	-80(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 
     itemAvailable->signal();
-    80005ffc:	0204b503          	ld	a0,32(s1)
-    80006000:	ffffc097          	auipc	ra,0xffffc
-    80006004:	274080e7          	jalr	628(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005ec8:	0204b503          	ld	a0,32(s1)
+    80005ecc:	ffffc097          	auipc	ra,0xffffc
+    80005ed0:	fa4080e7          	jalr	-92(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 
 }
-    80006008:	01813083          	ld	ra,24(sp)
-    8000600c:	01013403          	ld	s0,16(sp)
-    80006010:	00813483          	ld	s1,8(sp)
-    80006014:	00013903          	ld	s2,0(sp)
-    80006018:	02010113          	addi	sp,sp,32
-    8000601c:	00008067          	ret
+    80005ed4:	01813083          	ld	ra,24(sp)
+    80005ed8:	01013403          	ld	s0,16(sp)
+    80005edc:	00813483          	ld	s1,8(sp)
+    80005ee0:	00013903          	ld	s2,0(sp)
+    80005ee4:	02010113          	addi	sp,sp,32
+    80005ee8:	00008067          	ret
 
-0000000080006020 <_ZN9BufferCPP3getEv>:
+0000000080005eec <_ZN9BufferCPP3getEv>:
 
 int BufferCPP::get() {
-    80006020:	fe010113          	addi	sp,sp,-32
-    80006024:	00113c23          	sd	ra,24(sp)
-    80006028:	00813823          	sd	s0,16(sp)
-    8000602c:	00913423          	sd	s1,8(sp)
-    80006030:	01213023          	sd	s2,0(sp)
-    80006034:	02010413          	addi	s0,sp,32
-    80006038:	00050493          	mv	s1,a0
+    80005eec:	fe010113          	addi	sp,sp,-32
+    80005ef0:	00113c23          	sd	ra,24(sp)
+    80005ef4:	00813823          	sd	s0,16(sp)
+    80005ef8:	00913423          	sd	s1,8(sp)
+    80005efc:	01213023          	sd	s2,0(sp)
+    80005f00:	02010413          	addi	s0,sp,32
+    80005f04:	00050493          	mv	s1,a0
     itemAvailable->wait();
-    8000603c:	02053503          	ld	a0,32(a0)
-    80006040:	ffffc097          	auipc	ra,0xffffc
-    80006044:	208080e7          	jalr	520(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80005f08:	02053503          	ld	a0,32(a0)
+    80005f0c:	ffffc097          	auipc	ra,0xffffc
+    80005f10:	f38080e7          	jalr	-200(ra) # 80001e44 <_ZN9Semaphore4waitEv>
 
     mutexHead->wait();
-    80006048:	0284b503          	ld	a0,40(s1)
-    8000604c:	ffffc097          	auipc	ra,0xffffc
-    80006050:	1fc080e7          	jalr	508(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80005f14:	0284b503          	ld	a0,40(s1)
+    80005f18:	ffffc097          	auipc	ra,0xffffc
+    80005f1c:	f2c080e7          	jalr	-212(ra) # 80001e44 <_ZN9Semaphore4waitEv>
 
     int ret = buffer[head];
-    80006054:	0084b703          	ld	a4,8(s1)
-    80006058:	0104a783          	lw	a5,16(s1)
-    8000605c:	00279693          	slli	a3,a5,0x2
-    80006060:	00d70733          	add	a4,a4,a3
-    80006064:	00072903          	lw	s2,0(a4)
+    80005f20:	0084b703          	ld	a4,8(s1)
+    80005f24:	0104a783          	lw	a5,16(s1)
+    80005f28:	00279693          	slli	a3,a5,0x2
+    80005f2c:	00d70733          	add	a4,a4,a3
+    80005f30:	00072903          	lw	s2,0(a4)
     head = (head + 1) % cap;
-    80006068:	0017879b          	addiw	a5,a5,1
-    8000606c:	0004a703          	lw	a4,0(s1)
-    80006070:	02e7e7bb          	remw	a5,a5,a4
-    80006074:	00f4a823          	sw	a5,16(s1)
+    80005f34:	0017879b          	addiw	a5,a5,1
+    80005f38:	0004a703          	lw	a4,0(s1)
+    80005f3c:	02e7e7bb          	remw	a5,a5,a4
+    80005f40:	00f4a823          	sw	a5,16(s1)
     mutexHead->signal();
-    80006078:	0284b503          	ld	a0,40(s1)
-    8000607c:	ffffc097          	auipc	ra,0xffffc
-    80006080:	1f8080e7          	jalr	504(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005f44:	0284b503          	ld	a0,40(s1)
+    80005f48:	ffffc097          	auipc	ra,0xffffc
+    80005f4c:	f28080e7          	jalr	-216(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 
     spaceAvailable->signal();
-    80006084:	0184b503          	ld	a0,24(s1)
-    80006088:	ffffc097          	auipc	ra,0xffffc
-    8000608c:	1ec080e7          	jalr	492(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005f50:	0184b503          	ld	a0,24(s1)
+    80005f54:	ffffc097          	auipc	ra,0xffffc
+    80005f58:	f1c080e7          	jalr	-228(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 
     return ret;
 }
-    80006090:	00090513          	mv	a0,s2
-    80006094:	01813083          	ld	ra,24(sp)
-    80006098:	01013403          	ld	s0,16(sp)
-    8000609c:	00813483          	ld	s1,8(sp)
-    800060a0:	00013903          	ld	s2,0(sp)
-    800060a4:	02010113          	addi	sp,sp,32
-    800060a8:	00008067          	ret
+    80005f5c:	00090513          	mv	a0,s2
+    80005f60:	01813083          	ld	ra,24(sp)
+    80005f64:	01013403          	ld	s0,16(sp)
+    80005f68:	00813483          	ld	s1,8(sp)
+    80005f6c:	00013903          	ld	s2,0(sp)
+    80005f70:	02010113          	addi	sp,sp,32
+    80005f74:	00008067          	ret
 
-00000000800060ac <_ZN9BufferCPP6getCntEv>:
+0000000080005f78 <_ZN9BufferCPP6getCntEv>:
 
 int BufferCPP::getCnt() {
-    800060ac:	fe010113          	addi	sp,sp,-32
-    800060b0:	00113c23          	sd	ra,24(sp)
-    800060b4:	00813823          	sd	s0,16(sp)
-    800060b8:	00913423          	sd	s1,8(sp)
-    800060bc:	01213023          	sd	s2,0(sp)
-    800060c0:	02010413          	addi	s0,sp,32
-    800060c4:	00050493          	mv	s1,a0
+    80005f78:	fe010113          	addi	sp,sp,-32
+    80005f7c:	00113c23          	sd	ra,24(sp)
+    80005f80:	00813823          	sd	s0,16(sp)
+    80005f84:	00913423          	sd	s1,8(sp)
+    80005f88:	01213023          	sd	s2,0(sp)
+    80005f8c:	02010413          	addi	s0,sp,32
+    80005f90:	00050493          	mv	s1,a0
     int ret;
 
     mutexHead->wait();
-    800060c8:	02853503          	ld	a0,40(a0)
-    800060cc:	ffffc097          	auipc	ra,0xffffc
-    800060d0:	17c080e7          	jalr	380(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80005f94:	02853503          	ld	a0,40(a0)
+    80005f98:	ffffc097          	auipc	ra,0xffffc
+    80005f9c:	eac080e7          	jalr	-340(ra) # 80001e44 <_ZN9Semaphore4waitEv>
     mutexTail->wait();
-    800060d4:	0304b503          	ld	a0,48(s1)
-    800060d8:	ffffc097          	auipc	ra,0xffffc
-    800060dc:	170080e7          	jalr	368(ra) # 80002248 <_ZN9Semaphore4waitEv>
+    80005fa0:	0304b503          	ld	a0,48(s1)
+    80005fa4:	ffffc097          	auipc	ra,0xffffc
+    80005fa8:	ea0080e7          	jalr	-352(ra) # 80001e44 <_ZN9Semaphore4waitEv>
 
     if (tail >= head) {
-    800060e0:	0144a783          	lw	a5,20(s1)
-    800060e4:	0104a903          	lw	s2,16(s1)
-    800060e8:	0327ce63          	blt	a5,s2,80006124 <_ZN9BufferCPP6getCntEv+0x78>
+    80005fac:	0144a783          	lw	a5,20(s1)
+    80005fb0:	0104a903          	lw	s2,16(s1)
+    80005fb4:	0327ce63          	blt	a5,s2,80005ff0 <_ZN9BufferCPP6getCntEv+0x78>
         ret = tail - head;
-    800060ec:	4127893b          	subw	s2,a5,s2
+    80005fb8:	4127893b          	subw	s2,a5,s2
     } else {
         ret = cap - head + tail;
     }
 
     mutexTail->signal();
-    800060f0:	0304b503          	ld	a0,48(s1)
-    800060f4:	ffffc097          	auipc	ra,0xffffc
-    800060f8:	180080e7          	jalr	384(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005fbc:	0304b503          	ld	a0,48(s1)
+    80005fc0:	ffffc097          	auipc	ra,0xffffc
+    80005fc4:	eb0080e7          	jalr	-336(ra) # 80001e70 <_ZN9Semaphore6signalEv>
     mutexHead->signal();
-    800060fc:	0284b503          	ld	a0,40(s1)
-    80006100:	ffffc097          	auipc	ra,0xffffc
-    80006104:	174080e7          	jalr	372(ra) # 80002274 <_ZN9Semaphore6signalEv>
+    80005fc8:	0284b503          	ld	a0,40(s1)
+    80005fcc:	ffffc097          	auipc	ra,0xffffc
+    80005fd0:	ea4080e7          	jalr	-348(ra) # 80001e70 <_ZN9Semaphore6signalEv>
 
     return ret;
 }
-    80006108:	00090513          	mv	a0,s2
-    8000610c:	01813083          	ld	ra,24(sp)
-    80006110:	01013403          	ld	s0,16(sp)
-    80006114:	00813483          	ld	s1,8(sp)
-    80006118:	00013903          	ld	s2,0(sp)
-    8000611c:	02010113          	addi	sp,sp,32
-    80006120:	00008067          	ret
+    80005fd4:	00090513          	mv	a0,s2
+    80005fd8:	01813083          	ld	ra,24(sp)
+    80005fdc:	01013403          	ld	s0,16(sp)
+    80005fe0:	00813483          	ld	s1,8(sp)
+    80005fe4:	00013903          	ld	s2,0(sp)
+    80005fe8:	02010113          	addi	sp,sp,32
+    80005fec:	00008067          	ret
         ret = cap - head + tail;
-    80006124:	0004a703          	lw	a4,0(s1)
-    80006128:	4127093b          	subw	s2,a4,s2
-    8000612c:	00f9093b          	addw	s2,s2,a5
-    80006130:	fc1ff06f          	j	800060f0 <_ZN9BufferCPP6getCntEv+0x44>
+    80005ff0:	0004a703          	lw	a4,0(s1)
+    80005ff4:	4127093b          	subw	s2,a4,s2
+    80005ff8:	00f9093b          	addw	s2,s2,a5
+    80005ffc:	fc1ff06f          	j	80005fbc <_ZN9BufferCPP6getCntEv+0x44>
 
-0000000080006134 <_ZN9BufferCPPD1Ev>:
+0000000080006000 <_ZN9BufferCPPD1Ev>:
 BufferCPP::~BufferCPP() {
-    80006134:	fe010113          	addi	sp,sp,-32
-    80006138:	00113c23          	sd	ra,24(sp)
-    8000613c:	00813823          	sd	s0,16(sp)
-    80006140:	00913423          	sd	s1,8(sp)
-    80006144:	02010413          	addi	s0,sp,32
-    80006148:	00050493          	mv	s1,a0
+    80006000:	fe010113          	addi	sp,sp,-32
+    80006004:	00113c23          	sd	ra,24(sp)
+    80006008:	00813823          	sd	s0,16(sp)
+    8000600c:	00913423          	sd	s1,8(sp)
+    80006010:	02010413          	addi	s0,sp,32
+    80006014:	00050493          	mv	s1,a0
     Console::putc('\n');
-    8000614c:	00a00513          	li	a0,10
-    80006150:	ffffc097          	auipc	ra,0xffffc
-    80006154:	178080e7          	jalr	376(ra) # 800022c8 <_ZN7Console4putcEc>
+    80006018:	00a00513          	li	a0,10
+    8000601c:	ffffc097          	auipc	ra,0xffffc
+    80006020:	f00080e7          	jalr	-256(ra) # 80001f1c <_ZN7Console4putcEc>
     printString("Buffer deleted!\n");
-    80006158:	00003517          	auipc	a0,0x3
-    8000615c:	19850513          	addi	a0,a0,408 # 800092f0 <_ZZ13printInteger1mE6digits+0x1b8>
-    80006160:	00000097          	auipc	ra,0x0
-    80006164:	a0c080e7          	jalr	-1524(ra) # 80005b6c <_Z11printStringPKc>
+    80006024:	00003517          	auipc	a0,0x3
+    80006028:	2ac50513          	addi	a0,a0,684 # 800092d0 <_ZZ13printInteger1mE6digits+0x200>
+    8000602c:	00000097          	auipc	ra,0x0
+    80006030:	a0c080e7          	jalr	-1524(ra) # 80005a38 <_Z11printStringPKc>
     while (getCnt()) {
-    80006168:	00048513          	mv	a0,s1
-    8000616c:	00000097          	auipc	ra,0x0
-    80006170:	f40080e7          	jalr	-192(ra) # 800060ac <_ZN9BufferCPP6getCntEv>
-    80006174:	02050c63          	beqz	a0,800061ac <_ZN9BufferCPPD1Ev+0x78>
+    80006034:	00048513          	mv	a0,s1
+    80006038:	00000097          	auipc	ra,0x0
+    8000603c:	f40080e7          	jalr	-192(ra) # 80005f78 <_ZN9BufferCPP6getCntEv>
+    80006040:	02050c63          	beqz	a0,80006078 <_ZN9BufferCPPD1Ev+0x78>
         char ch = buffer[head];
-    80006178:	0084b783          	ld	a5,8(s1)
-    8000617c:	0104a703          	lw	a4,16(s1)
-    80006180:	00271713          	slli	a4,a4,0x2
-    80006184:	00e787b3          	add	a5,a5,a4
+    80006044:	0084b783          	ld	a5,8(s1)
+    80006048:	0104a703          	lw	a4,16(s1)
+    8000604c:	00271713          	slli	a4,a4,0x2
+    80006050:	00e787b3          	add	a5,a5,a4
         Console::putc(ch);
-    80006188:	0007c503          	lbu	a0,0(a5)
-    8000618c:	ffffc097          	auipc	ra,0xffffc
-    80006190:	13c080e7          	jalr	316(ra) # 800022c8 <_ZN7Console4putcEc>
+    80006054:	0007c503          	lbu	a0,0(a5)
+    80006058:	ffffc097          	auipc	ra,0xffffc
+    8000605c:	ec4080e7          	jalr	-316(ra) # 80001f1c <_ZN7Console4putcEc>
         head = (head + 1) % cap;
-    80006194:	0104a783          	lw	a5,16(s1)
-    80006198:	0017879b          	addiw	a5,a5,1
-    8000619c:	0004a703          	lw	a4,0(s1)
-    800061a0:	02e7e7bb          	remw	a5,a5,a4
-    800061a4:	00f4a823          	sw	a5,16(s1)
+    80006060:	0104a783          	lw	a5,16(s1)
+    80006064:	0017879b          	addiw	a5,a5,1
+    80006068:	0004a703          	lw	a4,0(s1)
+    8000606c:	02e7e7bb          	remw	a5,a5,a4
+    80006070:	00f4a823          	sw	a5,16(s1)
     while (getCnt()) {
-    800061a8:	fc1ff06f          	j	80006168 <_ZN9BufferCPPD1Ev+0x34>
+    80006074:	fc1ff06f          	j	80006034 <_ZN9BufferCPPD1Ev+0x34>
     Console::putc('!');
-    800061ac:	02100513          	li	a0,33
-    800061b0:	ffffc097          	auipc	ra,0xffffc
-    800061b4:	118080e7          	jalr	280(ra) # 800022c8 <_ZN7Console4putcEc>
+    80006078:	02100513          	li	a0,33
+    8000607c:	ffffc097          	auipc	ra,0xffffc
+    80006080:	ea0080e7          	jalr	-352(ra) # 80001f1c <_ZN7Console4putcEc>
     Console::putc('\n');
-    800061b8:	00a00513          	li	a0,10
-    800061bc:	ffffc097          	auipc	ra,0xffffc
-    800061c0:	10c080e7          	jalr	268(ra) # 800022c8 <_ZN7Console4putcEc>
+    80006084:	00a00513          	li	a0,10
+    80006088:	ffffc097          	auipc	ra,0xffffc
+    8000608c:	e94080e7          	jalr	-364(ra) # 80001f1c <_ZN7Console4putcEc>
     mem_free(buffer);
-    800061c4:	0084b503          	ld	a0,8(s1)
-    800061c8:	ffffb097          	auipc	ra,0xffffb
-    800061cc:	184080e7          	jalr	388(ra) # 8000134c <mem_free>
+    80006090:	0084b503          	ld	a0,8(s1)
+    80006094:	ffffb097          	auipc	ra,0xffffb
+    80006098:	2b8080e7          	jalr	696(ra) # 8000134c <mem_free>
     delete itemAvailable;
-    800061d0:	0204b503          	ld	a0,32(s1)
-    800061d4:	00050863          	beqz	a0,800061e4 <_ZN9BufferCPPD1Ev+0xb0>
-    800061d8:	00053783          	ld	a5,0(a0)
-    800061dc:	0087b783          	ld	a5,8(a5)
-    800061e0:	000780e7          	jalr	a5
+    8000609c:	0204b503          	ld	a0,32(s1)
+    800060a0:	00050863          	beqz	a0,800060b0 <_ZN9BufferCPPD1Ev+0xb0>
+    800060a4:	00053783          	ld	a5,0(a0)
+    800060a8:	0087b783          	ld	a5,8(a5)
+    800060ac:	000780e7          	jalr	a5
     delete spaceAvailable;
-    800061e4:	0184b503          	ld	a0,24(s1)
-    800061e8:	00050863          	beqz	a0,800061f8 <_ZN9BufferCPPD1Ev+0xc4>
-    800061ec:	00053783          	ld	a5,0(a0)
-    800061f0:	0087b783          	ld	a5,8(a5)
-    800061f4:	000780e7          	jalr	a5
+    800060b0:	0184b503          	ld	a0,24(s1)
+    800060b4:	00050863          	beqz	a0,800060c4 <_ZN9BufferCPPD1Ev+0xc4>
+    800060b8:	00053783          	ld	a5,0(a0)
+    800060bc:	0087b783          	ld	a5,8(a5)
+    800060c0:	000780e7          	jalr	a5
     delete mutexTail;
-    800061f8:	0304b503          	ld	a0,48(s1)
-    800061fc:	00050863          	beqz	a0,8000620c <_ZN9BufferCPPD1Ev+0xd8>
-    80006200:	00053783          	ld	a5,0(a0)
-    80006204:	0087b783          	ld	a5,8(a5)
-    80006208:	000780e7          	jalr	a5
+    800060c4:	0304b503          	ld	a0,48(s1)
+    800060c8:	00050863          	beqz	a0,800060d8 <_ZN9BufferCPPD1Ev+0xd8>
+    800060cc:	00053783          	ld	a5,0(a0)
+    800060d0:	0087b783          	ld	a5,8(a5)
+    800060d4:	000780e7          	jalr	a5
     delete mutexHead;
-    8000620c:	0284b503          	ld	a0,40(s1)
-    80006210:	00050863          	beqz	a0,80006220 <_ZN9BufferCPPD1Ev+0xec>
-    80006214:	00053783          	ld	a5,0(a0)
-    80006218:	0087b783          	ld	a5,8(a5)
-    8000621c:	000780e7          	jalr	a5
+    800060d8:	0284b503          	ld	a0,40(s1)
+    800060dc:	00050863          	beqz	a0,800060ec <_ZN9BufferCPPD1Ev+0xec>
+    800060e0:	00053783          	ld	a5,0(a0)
+    800060e4:	0087b783          	ld	a5,8(a5)
+    800060e8:	000780e7          	jalr	a5
 }
-    80006220:	01813083          	ld	ra,24(sp)
-    80006224:	01013403          	ld	s0,16(sp)
-    80006228:	00813483          	ld	s1,8(sp)
-    8000622c:	02010113          	addi	sp,sp,32
-    80006230:	00008067          	ret
+    800060ec:	01813083          	ld	ra,24(sp)
+    800060f0:	01013403          	ld	s0,16(sp)
+    800060f4:	00813483          	ld	s1,8(sp)
+    800060f8:	02010113          	addi	sp,sp,32
+    800060fc:	00008067          	ret
 
-0000000080006234 <_Z8userMainv>:
+0000000080006100 <_Z8userMainv>:
 #include "../test/ConsumerProducer_CPP_API_test.hpp"
 #include "System_Mode_test.hpp"
 
 #endif
 
 void userMain() {
-    80006234:	fe010113          	addi	sp,sp,-32
-    80006238:	00113c23          	sd	ra,24(sp)
-    8000623c:	00813823          	sd	s0,16(sp)
-    80006240:	00913423          	sd	s1,8(sp)
-    80006244:	02010413          	addi	s0,sp,32
+    80006100:	fe010113          	addi	sp,sp,-32
+    80006104:	00113c23          	sd	ra,24(sp)
+    80006108:	00813823          	sd	s0,16(sp)
+    8000610c:	00913423          	sd	s1,8(sp)
+    80006110:	02010413          	addi	s0,sp,32
     printString("Unesite broj testa? [1-7]\n");
-    80006248:	00003517          	auipc	a0,0x3
-    8000624c:	0c050513          	addi	a0,a0,192 # 80009308 <_ZZ13printInteger1mE6digits+0x1d0>
-    80006250:	00000097          	auipc	ra,0x0
-    80006254:	91c080e7          	jalr	-1764(ra) # 80005b6c <_Z11printStringPKc>
+    80006114:	00003517          	auipc	a0,0x3
+    80006118:	1d450513          	addi	a0,a0,468 # 800092e8 <_ZZ13printInteger1mE6digits+0x218>
+    8000611c:	00000097          	auipc	ra,0x0
+    80006120:	91c080e7          	jalr	-1764(ra) # 80005a38 <_Z11printStringPKc>
     int test = getc() - '0';
-    80006258:	ffffb097          	auipc	ra,0xffffb
-    8000625c:	3fc080e7          	jalr	1020(ra) # 80001654 <getc>
-    80006260:	fd05049b          	addiw	s1,a0,-48
+    80006124:	ffffb097          	auipc	ra,0xffffb
+    80006128:	530080e7          	jalr	1328(ra) # 80001654 <getc>
+    8000612c:	fd05049b          	addiw	s1,a0,-48
     getc(); // Enter posle broja
-    80006264:	ffffb097          	auipc	ra,0xffffb
-    80006268:	3f0080e7          	jalr	1008(ra) # 80001654 <getc>
+    80006130:	ffffb097          	auipc	ra,0xffffb
+    80006134:	524080e7          	jalr	1316(ra) # 80001654 <getc>
             printString("Nije navedeno da je zadatak 4 implementiran\n");
             return;
         }
     }
 
     switch (test) {
-    8000626c:	00700793          	li	a5,7
-    80006270:	1097e263          	bltu	a5,s1,80006374 <_Z8userMainv+0x140>
-    80006274:	00249493          	slli	s1,s1,0x2
-    80006278:	00003717          	auipc	a4,0x3
-    8000627c:	2e870713          	addi	a4,a4,744 # 80009560 <_ZZ13printInteger1mE6digits+0x428>
-    80006280:	00e484b3          	add	s1,s1,a4
-    80006284:	0004a783          	lw	a5,0(s1)
-    80006288:	00e787b3          	add	a5,a5,a4
-    8000628c:	00078067          	jr	a5
+    80006138:	00700793          	li	a5,7
+    8000613c:	1097e263          	bltu	a5,s1,80006240 <_Z8userMainv+0x140>
+    80006140:	00249493          	slli	s1,s1,0x2
+    80006144:	00003717          	auipc	a4,0x3
+    80006148:	3fc70713          	addi	a4,a4,1020 # 80009540 <_ZZ13printInteger1mE6digits+0x470>
+    8000614c:	00e484b3          	add	s1,s1,a4
+    80006150:	0004a783          	lw	a5,0(s1)
+    80006154:	00e787b3          	add	a5,a5,a4
+    80006158:	00078067          	jr	a5
         case 1:
 #if LEVEL_2_IMPLEMENTED == 1
             Threads_C_API_test();
-    80006290:	fffff097          	auipc	ra,0xfffff
-    80006294:	f54080e7          	jalr	-172(ra) # 800051e4 <_Z18Threads_C_API_testv>
+    8000615c:	fffff097          	auipc	ra,0xfffff
+    80006160:	f54080e7          	jalr	-172(ra) # 800050b0 <_Z18Threads_C_API_testv>
             printString("TEST 1 (zadatak 2, niti C API i sinhrona promena konteksta)\n");
-    80006298:	00003517          	auipc	a0,0x3
-    8000629c:	09050513          	addi	a0,a0,144 # 80009328 <_ZZ13printInteger1mE6digits+0x1f0>
-    800062a0:	00000097          	auipc	ra,0x0
-    800062a4:	8cc080e7          	jalr	-1844(ra) # 80005b6c <_Z11printStringPKc>
+    80006164:	00003517          	auipc	a0,0x3
+    80006168:	1a450513          	addi	a0,a0,420 # 80009308 <_ZZ13printInteger1mE6digits+0x238>
+    8000616c:	00000097          	auipc	ra,0x0
+    80006170:	8cc080e7          	jalr	-1844(ra) # 80005a38 <_Z11printStringPKc>
 #endif
             break;
         default:
             printString("Niste uneli odgovarajuci broj za test\n");
     }
-    800062a8:	01813083          	ld	ra,24(sp)
-    800062ac:	01013403          	ld	s0,16(sp)
-    800062b0:	00813483          	ld	s1,8(sp)
-    800062b4:	02010113          	addi	sp,sp,32
-    800062b8:	00008067          	ret
+    80006174:	01813083          	ld	ra,24(sp)
+    80006178:	01013403          	ld	s0,16(sp)
+    8000617c:	00813483          	ld	s1,8(sp)
+    80006180:	02010113          	addi	sp,sp,32
+    80006184:	00008067          	ret
             Threads_CPP_API_test();
-    800062bc:	ffffe097          	auipc	ra,0xffffe
-    800062c0:	e08080e7          	jalr	-504(ra) # 800040c4 <_Z20Threads_CPP_API_testv>
+    80006188:	ffffe097          	auipc	ra,0xffffe
+    8000618c:	e08080e7          	jalr	-504(ra) # 80003f90 <_Z20Threads_CPP_API_testv>
             printString("TEST 2 (zadatak 2., niti CPP API i sinhrona promena konteksta)\n");
-    800062c4:	00003517          	auipc	a0,0x3
-    800062c8:	0a450513          	addi	a0,a0,164 # 80009368 <_ZZ13printInteger1mE6digits+0x230>
-    800062cc:	00000097          	auipc	ra,0x0
-    800062d0:	8a0080e7          	jalr	-1888(ra) # 80005b6c <_Z11printStringPKc>
+    80006190:	00003517          	auipc	a0,0x3
+    80006194:	1b850513          	addi	a0,a0,440 # 80009348 <_ZZ13printInteger1mE6digits+0x278>
+    80006198:	00000097          	auipc	ra,0x0
+    8000619c:	8a0080e7          	jalr	-1888(ra) # 80005a38 <_Z11printStringPKc>
             break;
-    800062d4:	fd5ff06f          	j	800062a8 <_Z8userMainv+0x74>
+    800061a0:	fd5ff06f          	j	80006174 <_Z8userMainv+0x74>
             producerConsumer_C_API();
-    800062d8:	ffffd097          	auipc	ra,0xffffd
-    800062dc:	640080e7          	jalr	1600(ra) # 80003918 <_Z22producerConsumer_C_APIv>
+    800061a4:	ffffd097          	auipc	ra,0xffffd
+    800061a8:	640080e7          	jalr	1600(ra) # 800037e4 <_Z22producerConsumer_C_APIv>
             printString("TEST 3 (zadatak 3., kompletan C API sa semaforima, sinhrona promena konteksta)\n");
-    800062e0:	00003517          	auipc	a0,0x3
-    800062e4:	0c850513          	addi	a0,a0,200 # 800093a8 <_ZZ13printInteger1mE6digits+0x270>
-    800062e8:	00000097          	auipc	ra,0x0
-    800062ec:	884080e7          	jalr	-1916(ra) # 80005b6c <_Z11printStringPKc>
+    800061ac:	00003517          	auipc	a0,0x3
+    800061b0:	1dc50513          	addi	a0,a0,476 # 80009388 <_ZZ13printInteger1mE6digits+0x2b8>
+    800061b4:	00000097          	auipc	ra,0x0
+    800061b8:	884080e7          	jalr	-1916(ra) # 80005a38 <_Z11printStringPKc>
             break;
-    800062f0:	fb9ff06f          	j	800062a8 <_Z8userMainv+0x74>
+    800061bc:	fb9ff06f          	j	80006174 <_Z8userMainv+0x74>
             producerConsumer_CPP_Sync_API();
-    800062f4:	fffff097          	auipc	ra,0xfffff
-    800062f8:	234080e7          	jalr	564(ra) # 80005528 <_Z29producerConsumer_CPP_Sync_APIv>
+    800061c0:	fffff097          	auipc	ra,0xfffff
+    800061c4:	234080e7          	jalr	564(ra) # 800053f4 <_Z29producerConsumer_CPP_Sync_APIv>
             printString("TEST 4 (zadatak 3., kompletan CPP API sa semaforima, sinhrona promena konteksta)\n");
-    800062fc:	00003517          	auipc	a0,0x3
-    80006300:	0fc50513          	addi	a0,a0,252 # 800093f8 <_ZZ13printInteger1mE6digits+0x2c0>
-    80006304:	00000097          	auipc	ra,0x0
-    80006308:	868080e7          	jalr	-1944(ra) # 80005b6c <_Z11printStringPKc>
+    800061c8:	00003517          	auipc	a0,0x3
+    800061cc:	21050513          	addi	a0,a0,528 # 800093d8 <_ZZ13printInteger1mE6digits+0x308>
+    800061d0:	00000097          	auipc	ra,0x0
+    800061d4:	868080e7          	jalr	-1944(ra) # 80005a38 <_Z11printStringPKc>
             break;
-    8000630c:	f9dff06f          	j	800062a8 <_Z8userMainv+0x74>
+    800061d8:	f9dff06f          	j	80006174 <_Z8userMainv+0x74>
             testSleeping();
-    80006310:	00000097          	auipc	ra,0x0
-    80006314:	11c080e7          	jalr	284(ra) # 8000642c <_Z12testSleepingv>
+    800061dc:	00000097          	auipc	ra,0x0
+    800061e0:	11c080e7          	jalr	284(ra) # 800062f8 <_Z12testSleepingv>
             printString("TEST 5 (zadatak 4., thread_sleep test C API)\n");
-    80006318:	00003517          	auipc	a0,0x3
-    8000631c:	13850513          	addi	a0,a0,312 # 80009450 <_ZZ13printInteger1mE6digits+0x318>
-    80006320:	00000097          	auipc	ra,0x0
-    80006324:	84c080e7          	jalr	-1972(ra) # 80005b6c <_Z11printStringPKc>
+    800061e4:	00003517          	auipc	a0,0x3
+    800061e8:	24c50513          	addi	a0,a0,588 # 80009430 <_ZZ13printInteger1mE6digits+0x360>
+    800061ec:	00000097          	auipc	ra,0x0
+    800061f0:	84c080e7          	jalr	-1972(ra) # 80005a38 <_Z11printStringPKc>
             break;
-    80006328:	f81ff06f          	j	800062a8 <_Z8userMainv+0x74>
+    800061f4:	f81ff06f          	j	80006174 <_Z8userMainv+0x74>
             testConsumerProducer();
-    8000632c:	ffffe097          	auipc	ra,0xffffe
-    80006330:	258080e7          	jalr	600(ra) # 80004584 <_Z20testConsumerProducerv>
+    800061f8:	ffffe097          	auipc	ra,0xffffe
+    800061fc:	258080e7          	jalr	600(ra) # 80004450 <_Z20testConsumerProducerv>
             printString("TEST 6 (zadatak 4. CPP API i asinhrona promena konteksta)\n");
-    80006334:	00003517          	auipc	a0,0x3
-    80006338:	14c50513          	addi	a0,a0,332 # 80009480 <_ZZ13printInteger1mE6digits+0x348>
-    8000633c:	00000097          	auipc	ra,0x0
-    80006340:	830080e7          	jalr	-2000(ra) # 80005b6c <_Z11printStringPKc>
+    80006200:	00003517          	auipc	a0,0x3
+    80006204:	26050513          	addi	a0,a0,608 # 80009460 <_ZZ13printInteger1mE6digits+0x390>
+    80006208:	00000097          	auipc	ra,0x0
+    8000620c:	830080e7          	jalr	-2000(ra) # 80005a38 <_Z11printStringPKc>
             break;
-    80006344:	f65ff06f          	j	800062a8 <_Z8userMainv+0x74>
+    80006210:	f65ff06f          	j	80006174 <_Z8userMainv+0x74>
             System_Mode_test();
-    80006348:	00000097          	auipc	ra,0x0
-    8000634c:	658080e7          	jalr	1624(ra) # 800069a0 <_Z16System_Mode_testv>
+    80006214:	00000097          	auipc	ra,0x0
+    80006218:	658080e7          	jalr	1624(ra) # 8000686c <_Z16System_Mode_testv>
             printString("Test se nije uspesno zavrsio\n");
-    80006350:	00003517          	auipc	a0,0x3
-    80006354:	17050513          	addi	a0,a0,368 # 800094c0 <_ZZ13printInteger1mE6digits+0x388>
-    80006358:	00000097          	auipc	ra,0x0
-    8000635c:	814080e7          	jalr	-2028(ra) # 80005b6c <_Z11printStringPKc>
+    8000621c:	00003517          	auipc	a0,0x3
+    80006220:	28450513          	addi	a0,a0,644 # 800094a0 <_ZZ13printInteger1mE6digits+0x3d0>
+    80006224:	00000097          	auipc	ra,0x0
+    80006228:	814080e7          	jalr	-2028(ra) # 80005a38 <_Z11printStringPKc>
             printString("TEST 7 (zadatak 2., testiranje da li se korisnicki kod izvrsava u korisnickom rezimu)\n");
-    80006360:	00003517          	auipc	a0,0x3
-    80006364:	18050513          	addi	a0,a0,384 # 800094e0 <_ZZ13printInteger1mE6digits+0x3a8>
-    80006368:	00000097          	auipc	ra,0x0
-    8000636c:	804080e7          	jalr	-2044(ra) # 80005b6c <_Z11printStringPKc>
+    8000622c:	00003517          	auipc	a0,0x3
+    80006230:	29450513          	addi	a0,a0,660 # 800094c0 <_ZZ13printInteger1mE6digits+0x3f0>
+    80006234:	00000097          	auipc	ra,0x0
+    80006238:	804080e7          	jalr	-2044(ra) # 80005a38 <_Z11printStringPKc>
             break;
-    80006370:	f39ff06f          	j	800062a8 <_Z8userMainv+0x74>
+    8000623c:	f39ff06f          	j	80006174 <_Z8userMainv+0x74>
             printString("Niste uneli odgovarajuci broj za test\n");
-    80006374:	00003517          	auipc	a0,0x3
-    80006378:	1c450513          	addi	a0,a0,452 # 80009538 <_ZZ13printInteger1mE6digits+0x400>
-    8000637c:	fffff097          	auipc	ra,0xfffff
-    80006380:	7f0080e7          	jalr	2032(ra) # 80005b6c <_Z11printStringPKc>
-    80006384:	f25ff06f          	j	800062a8 <_Z8userMainv+0x74>
+    80006240:	00003517          	auipc	a0,0x3
+    80006244:	2d850513          	addi	a0,a0,728 # 80009518 <_ZZ13printInteger1mE6digits+0x448>
+    80006248:	fffff097          	auipc	ra,0xfffff
+    8000624c:	7f0080e7          	jalr	2032(ra) # 80005a38 <_Z11printStringPKc>
+    80006250:	f25ff06f          	j	80006174 <_Z8userMainv+0x74>
 
-0000000080006388 <_ZL9sleepyRunPv>:
+0000000080006254 <_ZL9sleepyRunPv>:
 
 #include "printing.hpp"
 
 static volatile bool finished[2];
 
 static void sleepyRun(void *arg) {
-    80006388:	fe010113          	addi	sp,sp,-32
-    8000638c:	00113c23          	sd	ra,24(sp)
-    80006390:	00813823          	sd	s0,16(sp)
-    80006394:	00913423          	sd	s1,8(sp)
-    80006398:	01213023          	sd	s2,0(sp)
-    8000639c:	02010413          	addi	s0,sp,32
+    80006254:	fe010113          	addi	sp,sp,-32
+    80006258:	00113c23          	sd	ra,24(sp)
+    8000625c:	00813823          	sd	s0,16(sp)
+    80006260:	00913423          	sd	s1,8(sp)
+    80006264:	01213023          	sd	s2,0(sp)
+    80006268:	02010413          	addi	s0,sp,32
     time_t sleep_time = *((time_t *) arg);
-    800063a0:	00053903          	ld	s2,0(a0)
+    8000626c:	00053903          	ld	s2,0(a0)
     int i = 6;
-    800063a4:	00600493          	li	s1,6
+    80006270:	00600493          	li	s1,6
     while (--i > 0) {
-    800063a8:	fff4849b          	addiw	s1,s1,-1
-    800063ac:	04905463          	blez	s1,800063f4 <_ZL9sleepyRunPv+0x6c>
+    80006274:	fff4849b          	addiw	s1,s1,-1
+    80006278:	04905463          	blez	s1,800062c0 <_ZL9sleepyRunPv+0x6c>
         printString("Hello ");
-    800063b0:	00003517          	auipc	a0,0x3
-    800063b4:	1d050513          	addi	a0,a0,464 # 80009580 <_ZZ13printInteger1mE6digits+0x448>
-    800063b8:	fffff097          	auipc	ra,0xfffff
-    800063bc:	7b4080e7          	jalr	1972(ra) # 80005b6c <_Z11printStringPKc>
+    8000627c:	00003517          	auipc	a0,0x3
+    80006280:	2e450513          	addi	a0,a0,740 # 80009560 <_ZZ13printInteger1mE6digits+0x490>
+    80006284:	fffff097          	auipc	ra,0xfffff
+    80006288:	7b4080e7          	jalr	1972(ra) # 80005a38 <_Z11printStringPKc>
         printInt(sleep_time);
-    800063c0:	00000613          	li	a2,0
-    800063c4:	00a00593          	li	a1,10
-    800063c8:	0009051b          	sext.w	a0,s2
-    800063cc:	00000097          	auipc	ra,0x0
-    800063d0:	950080e7          	jalr	-1712(ra) # 80005d1c <_Z8printIntiii>
+    8000628c:	00000613          	li	a2,0
+    80006290:	00a00593          	li	a1,10
+    80006294:	0009051b          	sext.w	a0,s2
+    80006298:	00000097          	auipc	ra,0x0
+    8000629c:	950080e7          	jalr	-1712(ra) # 80005be8 <_Z8printIntiii>
         printString(" !\n");
-    800063d4:	00003517          	auipc	a0,0x3
-    800063d8:	1b450513          	addi	a0,a0,436 # 80009588 <_ZZ13printInteger1mE6digits+0x450>
-    800063dc:	fffff097          	auipc	ra,0xfffff
-    800063e0:	790080e7          	jalr	1936(ra) # 80005b6c <_Z11printStringPKc>
+    800062a0:	00003517          	auipc	a0,0x3
+    800062a4:	2c850513          	addi	a0,a0,712 # 80009568 <_ZZ13printInteger1mE6digits+0x498>
+    800062a8:	fffff097          	auipc	ra,0xfffff
+    800062ac:	790080e7          	jalr	1936(ra) # 80005a38 <_Z11printStringPKc>
         time_sleep(sleep_time);
-    800063e4:	00090513          	mv	a0,s2
-    800063e8:	ffffb097          	auipc	ra,0xffffb
-    800063ec:	22c080e7          	jalr	556(ra) # 80001614 <time_sleep>
+    800062b0:	00090513          	mv	a0,s2
+    800062b4:	ffffb097          	auipc	ra,0xffffb
+    800062b8:	360080e7          	jalr	864(ra) # 80001614 <time_sleep>
     while (--i > 0) {
-    800063f0:	fb9ff06f          	j	800063a8 <_ZL9sleepyRunPv+0x20>
+    800062bc:	fb9ff06f          	j	80006274 <_ZL9sleepyRunPv+0x20>
     }
     finished[sleep_time/10-1] = true;
-    800063f4:	00a00793          	li	a5,10
-    800063f8:	02f95933          	divu	s2,s2,a5
-    800063fc:	fff90913          	addi	s2,s2,-1
-    80006400:	00005797          	auipc	a5,0x5
-    80006404:	79078793          	addi	a5,a5,1936 # 8000bb90 <_ZL8finished>
-    80006408:	01278933          	add	s2,a5,s2
-    8000640c:	00100793          	li	a5,1
-    80006410:	00f90023          	sb	a5,0(s2)
+    800062c0:	00a00793          	li	a5,10
+    800062c4:	02f95933          	divu	s2,s2,a5
+    800062c8:	fff90913          	addi	s2,s2,-1
+    800062cc:	00006797          	auipc	a5,0x6
+    800062d0:	96478793          	addi	a5,a5,-1692 # 8000bc30 <_ZL8finished>
+    800062d4:	01278933          	add	s2,a5,s2
+    800062d8:	00100793          	li	a5,1
+    800062dc:	00f90023          	sb	a5,0(s2)
 }
-    80006414:	01813083          	ld	ra,24(sp)
-    80006418:	01013403          	ld	s0,16(sp)
-    8000641c:	00813483          	ld	s1,8(sp)
-    80006420:	00013903          	ld	s2,0(sp)
-    80006424:	02010113          	addi	sp,sp,32
-    80006428:	00008067          	ret
+    800062e0:	01813083          	ld	ra,24(sp)
+    800062e4:	01013403          	ld	s0,16(sp)
+    800062e8:	00813483          	ld	s1,8(sp)
+    800062ec:	00013903          	ld	s2,0(sp)
+    800062f0:	02010113          	addi	sp,sp,32
+    800062f4:	00008067          	ret
 
-000000008000642c <_Z12testSleepingv>:
+00000000800062f8 <_Z12testSleepingv>:
 
 void testSleeping() {
-    8000642c:	fc010113          	addi	sp,sp,-64
-    80006430:	02113c23          	sd	ra,56(sp)
-    80006434:	02813823          	sd	s0,48(sp)
-    80006438:	02913423          	sd	s1,40(sp)
-    8000643c:	04010413          	addi	s0,sp,64
+    800062f8:	fc010113          	addi	sp,sp,-64
+    800062fc:	02113c23          	sd	ra,56(sp)
+    80006300:	02813823          	sd	s0,48(sp)
+    80006304:	02913423          	sd	s1,40(sp)
+    80006308:	04010413          	addi	s0,sp,64
     const int sleepy_thread_count = 2;
     time_t sleep_times[sleepy_thread_count] = {10, 20};
-    80006440:	00a00793          	li	a5,10
-    80006444:	fcf43823          	sd	a5,-48(s0)
-    80006448:	01400793          	li	a5,20
-    8000644c:	fcf43c23          	sd	a5,-40(s0)
+    8000630c:	00a00793          	li	a5,10
+    80006310:	fcf43823          	sd	a5,-48(s0)
+    80006314:	01400793          	li	a5,20
+    80006318:	fcf43c23          	sd	a5,-40(s0)
     thread_t sleepyThread[sleepy_thread_count];
 
     for (int i = 0; i < sleepy_thread_count; i++) {
-    80006450:	00000493          	li	s1,0
-    80006454:	02c0006f          	j	80006480 <_Z12testSleepingv+0x54>
+    8000631c:	00000493          	li	s1,0
+    80006320:	02c0006f          	j	8000634c <_Z12testSleepingv+0x54>
         thread_create(&sleepyThread[i], sleepyRun, sleep_times + i);
-    80006458:	00349793          	slli	a5,s1,0x3
-    8000645c:	fd040613          	addi	a2,s0,-48
-    80006460:	00f60633          	add	a2,a2,a5
-    80006464:	00000597          	auipc	a1,0x0
-    80006468:	f2458593          	addi	a1,a1,-220 # 80006388 <_ZL9sleepyRunPv>
-    8000646c:	fc040513          	addi	a0,s0,-64
-    80006470:	00f50533          	add	a0,a0,a5
-    80006474:	ffffb097          	auipc	ra,0xffffb
-    80006478:	f18080e7          	jalr	-232(ra) # 8000138c <thread_create>
+    80006324:	00349793          	slli	a5,s1,0x3
+    80006328:	fd040613          	addi	a2,s0,-48
+    8000632c:	00f60633          	add	a2,a2,a5
+    80006330:	00000597          	auipc	a1,0x0
+    80006334:	f2458593          	addi	a1,a1,-220 # 80006254 <_ZL9sleepyRunPv>
+    80006338:	fc040513          	addi	a0,s0,-64
+    8000633c:	00f50533          	add	a0,a0,a5
+    80006340:	ffffb097          	auipc	ra,0xffffb
+    80006344:	04c080e7          	jalr	76(ra) # 8000138c <thread_create>
     for (int i = 0; i < sleepy_thread_count; i++) {
-    8000647c:	0014849b          	addiw	s1,s1,1
-    80006480:	00100793          	li	a5,1
-    80006484:	fc97dae3          	bge	a5,s1,80006458 <_Z12testSleepingv+0x2c>
+    80006348:	0014849b          	addiw	s1,s1,1
+    8000634c:	00100793          	li	a5,1
+    80006350:	fc97dae3          	bge	a5,s1,80006324 <_Z12testSleepingv+0x2c>
     }
 
     while (!(finished[0] && finished[1])) {}
-    80006488:	00005797          	auipc	a5,0x5
-    8000648c:	7087c783          	lbu	a5,1800(a5) # 8000bb90 <_ZL8finished>
-    80006490:	fe078ce3          	beqz	a5,80006488 <_Z12testSleepingv+0x5c>
-    80006494:	00005797          	auipc	a5,0x5
-    80006498:	6fd7c783          	lbu	a5,1789(a5) # 8000bb91 <_ZL8finished+0x1>
-    8000649c:	fe0786e3          	beqz	a5,80006488 <_Z12testSleepingv+0x5c>
+    80006354:	00006797          	auipc	a5,0x6
+    80006358:	8dc7c783          	lbu	a5,-1828(a5) # 8000bc30 <_ZL8finished>
+    8000635c:	fe078ce3          	beqz	a5,80006354 <_Z12testSleepingv+0x5c>
+    80006360:	00006797          	auipc	a5,0x6
+    80006364:	8d17c783          	lbu	a5,-1839(a5) # 8000bc31 <_ZL8finished+0x1>
+    80006368:	fe0786e3          	beqz	a5,80006354 <_Z12testSleepingv+0x5c>
 }
-    800064a0:	03813083          	ld	ra,56(sp)
-    800064a4:	03013403          	ld	s0,48(sp)
-    800064a8:	02813483          	ld	s1,40(sp)
-    800064ac:	04010113          	addi	sp,sp,64
-    800064b0:	00008067          	ret
+    8000636c:	03813083          	ld	ra,56(sp)
+    80006370:	03013403          	ld	s0,48(sp)
+    80006374:	02813483          	ld	s1,40(sp)
+    80006378:	04010113          	addi	sp,sp,64
+    8000637c:	00008067          	ret
 
-00000000800064b4 <_ZL9fibonaccim>:
+0000000080006380 <_ZL9fibonaccim>:
 static volatile bool finishedA = false;
 static volatile bool finishedB = false;
 static volatile bool finishedC = false;
 static volatile bool finishedD = false;
 
 static uint64 fibonacci(uint64 n) {
-    800064b4:	fe010113          	addi	sp,sp,-32
-    800064b8:	00113c23          	sd	ra,24(sp)
-    800064bc:	00813823          	sd	s0,16(sp)
-    800064c0:	00913423          	sd	s1,8(sp)
-    800064c4:	01213023          	sd	s2,0(sp)
-    800064c8:	02010413          	addi	s0,sp,32
-    800064cc:	00050493          	mv	s1,a0
+    80006380:	fe010113          	addi	sp,sp,-32
+    80006384:	00113c23          	sd	ra,24(sp)
+    80006388:	00813823          	sd	s0,16(sp)
+    8000638c:	00913423          	sd	s1,8(sp)
+    80006390:	01213023          	sd	s2,0(sp)
+    80006394:	02010413          	addi	s0,sp,32
+    80006398:	00050493          	mv	s1,a0
     if (n == 0 || n == 1) { return n; }
-    800064d0:	00100793          	li	a5,1
-    800064d4:	02a7f863          	bgeu	a5,a0,80006504 <_ZL9fibonaccim+0x50>
+    8000639c:	00100793          	li	a5,1
+    800063a0:	02a7f863          	bgeu	a5,a0,800063d0 <_ZL9fibonaccim+0x50>
     if (n % 10 == 0) { thread_dispatch(); }
-    800064d8:	00a00793          	li	a5,10
-    800064dc:	02f577b3          	remu	a5,a0,a5
-    800064e0:	02078e63          	beqz	a5,8000651c <_ZL9fibonaccim+0x68>
+    800063a4:	00a00793          	li	a5,10
+    800063a8:	02f577b3          	remu	a5,a0,a5
+    800063ac:	02078e63          	beqz	a5,800063e8 <_ZL9fibonaccim+0x68>
     return fibonacci(n - 1) + fibonacci(n - 2);
-    800064e4:	fff48513          	addi	a0,s1,-1
-    800064e8:	00000097          	auipc	ra,0x0
-    800064ec:	fcc080e7          	jalr	-52(ra) # 800064b4 <_ZL9fibonaccim>
-    800064f0:	00050913          	mv	s2,a0
-    800064f4:	ffe48513          	addi	a0,s1,-2
-    800064f8:	00000097          	auipc	ra,0x0
-    800064fc:	fbc080e7          	jalr	-68(ra) # 800064b4 <_ZL9fibonaccim>
-    80006500:	00a90533          	add	a0,s2,a0
+    800063b0:	fff48513          	addi	a0,s1,-1
+    800063b4:	00000097          	auipc	ra,0x0
+    800063b8:	fcc080e7          	jalr	-52(ra) # 80006380 <_ZL9fibonaccim>
+    800063bc:	00050913          	mv	s2,a0
+    800063c0:	ffe48513          	addi	a0,s1,-2
+    800063c4:	00000097          	auipc	ra,0x0
+    800063c8:	fbc080e7          	jalr	-68(ra) # 80006380 <_ZL9fibonaccim>
+    800063cc:	00a90533          	add	a0,s2,a0
 }
-    80006504:	01813083          	ld	ra,24(sp)
-    80006508:	01013403          	ld	s0,16(sp)
-    8000650c:	00813483          	ld	s1,8(sp)
-    80006510:	00013903          	ld	s2,0(sp)
-    80006514:	02010113          	addi	sp,sp,32
-    80006518:	00008067          	ret
+    800063d0:	01813083          	ld	ra,24(sp)
+    800063d4:	01013403          	ld	s0,16(sp)
+    800063d8:	00813483          	ld	s1,8(sp)
+    800063dc:	00013903          	ld	s2,0(sp)
+    800063e0:	02010113          	addi	sp,sp,32
+    800063e4:	00008067          	ret
     if (n % 10 == 0) { thread_dispatch(); }
-    8000651c:	ffffb097          	auipc	ra,0xffffb
-    80006520:	f38080e7          	jalr	-200(ra) # 80001454 <thread_dispatch>
-    80006524:	fc1ff06f          	j	800064e4 <_ZL9fibonaccim+0x30>
+    800063e8:	ffffb097          	auipc	ra,0xffffb
+    800063ec:	06c080e7          	jalr	108(ra) # 80001454 <thread_dispatch>
+    800063f0:	fc1ff06f          	j	800063b0 <_ZL9fibonaccim+0x30>
 
-0000000080006528 <_ZL11workerBodyDPv>:
+00000000800063f4 <_ZL11workerBodyDPv>:
     printString("C finished!\n");
     finishedC = true;
     thread_dispatch();
 }
 
 static void workerBodyD(void* arg) {
-    80006528:	fe010113          	addi	sp,sp,-32
-    8000652c:	00113c23          	sd	ra,24(sp)
-    80006530:	00813823          	sd	s0,16(sp)
-    80006534:	00913423          	sd	s1,8(sp)
-    80006538:	01213023          	sd	s2,0(sp)
-    8000653c:	02010413          	addi	s0,sp,32
+    800063f4:	fe010113          	addi	sp,sp,-32
+    800063f8:	00113c23          	sd	ra,24(sp)
+    800063fc:	00813823          	sd	s0,16(sp)
+    80006400:	00913423          	sd	s1,8(sp)
+    80006404:	01213023          	sd	s2,0(sp)
+    80006408:	02010413          	addi	s0,sp,32
     uint8 i = 10;
-    80006540:	00a00493          	li	s1,10
-    80006544:	0400006f          	j	80006584 <_ZL11workerBodyDPv+0x5c>
+    8000640c:	00a00493          	li	s1,10
+    80006410:	0400006f          	j	80006450 <_ZL11workerBodyDPv+0x5c>
     for (; i < 13; i++) {
         printString("D: i="); printInt(i); printString("\n");
-    80006548:	00003517          	auipc	a0,0x3
-    8000654c:	b1850513          	addi	a0,a0,-1256 # 80009060 <CONSOLE_STATUS+0x50>
-    80006550:	fffff097          	auipc	ra,0xfffff
-    80006554:	61c080e7          	jalr	1564(ra) # 80005b6c <_Z11printStringPKc>
-    80006558:	00000613          	li	a2,0
-    8000655c:	00a00593          	li	a1,10
-    80006560:	00048513          	mv	a0,s1
-    80006564:	fffff097          	auipc	ra,0xfffff
-    80006568:	7b8080e7          	jalr	1976(ra) # 80005d1c <_Z8printIntiii>
-    8000656c:	00003517          	auipc	a0,0x3
-    80006570:	edc50513          	addi	a0,a0,-292 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80006574:	fffff097          	auipc	ra,0xfffff
-    80006578:	5f8080e7          	jalr	1528(ra) # 80005b6c <_Z11printStringPKc>
+    80006414:	00003517          	auipc	a0,0x3
+    80006418:	e2450513          	addi	a0,a0,-476 # 80009238 <_ZZ13printInteger1mE6digits+0x168>
+    8000641c:	fffff097          	auipc	ra,0xfffff
+    80006420:	61c080e7          	jalr	1564(ra) # 80005a38 <_Z11printStringPKc>
+    80006424:	00000613          	li	a2,0
+    80006428:	00a00593          	li	a1,10
+    8000642c:	00048513          	mv	a0,s1
+    80006430:	fffff097          	auipc	ra,0xfffff
+    80006434:	7b8080e7          	jalr	1976(ra) # 80005be8 <_Z8printIntiii>
+    80006438:	00003517          	auipc	a0,0x3
+    8000643c:	ff050513          	addi	a0,a0,-16 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006440:	fffff097          	auipc	ra,0xfffff
+    80006444:	5f8080e7          	jalr	1528(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 13; i++) {
-    8000657c:	0014849b          	addiw	s1,s1,1
-    80006580:	0ff4f493          	andi	s1,s1,255
-    80006584:	00c00793          	li	a5,12
-    80006588:	fc97f0e3          	bgeu	a5,s1,80006548 <_ZL11workerBodyDPv+0x20>
+    80006448:	0014849b          	addiw	s1,s1,1
+    8000644c:	0ff4f493          	andi	s1,s1,255
+    80006450:	00c00793          	li	a5,12
+    80006454:	fc97f0e3          	bgeu	a5,s1,80006414 <_ZL11workerBodyDPv+0x20>
     }
 
     printString("D: dispatch\n");
-    8000658c:	00003517          	auipc	a0,0x3
-    80006590:	ce450513          	addi	a0,a0,-796 # 80009270 <_ZZ13printInteger1mE6digits+0x138>
-    80006594:	fffff097          	auipc	ra,0xfffff
-    80006598:	5d8080e7          	jalr	1496(ra) # 80005b6c <_Z11printStringPKc>
+    80006458:	00003517          	auipc	a0,0x3
+    8000645c:	de850513          	addi	a0,a0,-536 # 80009240 <_ZZ13printInteger1mE6digits+0x170>
+    80006460:	fffff097          	auipc	ra,0xfffff
+    80006464:	5d8080e7          	jalr	1496(ra) # 80005a38 <_Z11printStringPKc>
     __asm__ ("li t1, 5");
-    8000659c:	00500313          	li	t1,5
+    80006468:	00500313          	li	t1,5
     thread_dispatch();
-    800065a0:	ffffb097          	auipc	ra,0xffffb
-    800065a4:	eb4080e7          	jalr	-332(ra) # 80001454 <thread_dispatch>
+    8000646c:	ffffb097          	auipc	ra,0xffffb
+    80006470:	fe8080e7          	jalr	-24(ra) # 80001454 <thread_dispatch>
 
     uint64 result = fibonacci(16);
-    800065a8:	01000513          	li	a0,16
-    800065ac:	00000097          	auipc	ra,0x0
-    800065b0:	f08080e7          	jalr	-248(ra) # 800064b4 <_ZL9fibonaccim>
-    800065b4:	00050913          	mv	s2,a0
+    80006474:	01000513          	li	a0,16
+    80006478:	00000097          	auipc	ra,0x0
+    8000647c:	f08080e7          	jalr	-248(ra) # 80006380 <_ZL9fibonaccim>
+    80006480:	00050913          	mv	s2,a0
     printString("D: fibonaci="); printInt(result); printString("\n");
-    800065b8:	00003517          	auipc	a0,0x3
-    800065bc:	ac050513          	addi	a0,a0,-1344 # 80009078 <CONSOLE_STATUS+0x68>
-    800065c0:	fffff097          	auipc	ra,0xfffff
-    800065c4:	5ac080e7          	jalr	1452(ra) # 80005b6c <_Z11printStringPKc>
-    800065c8:	00000613          	li	a2,0
-    800065cc:	00a00593          	li	a1,10
-    800065d0:	0009051b          	sext.w	a0,s2
-    800065d4:	fffff097          	auipc	ra,0xfffff
-    800065d8:	748080e7          	jalr	1864(ra) # 80005d1c <_Z8printIntiii>
-    800065dc:	00003517          	auipc	a0,0x3
-    800065e0:	e6c50513          	addi	a0,a0,-404 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    800065e4:	fffff097          	auipc	ra,0xfffff
-    800065e8:	588080e7          	jalr	1416(ra) # 80005b6c <_Z11printStringPKc>
-    800065ec:	0400006f          	j	8000662c <_ZL11workerBodyDPv+0x104>
+    80006484:	00003517          	auipc	a0,0x3
+    80006488:	dcc50513          	addi	a0,a0,-564 # 80009250 <_ZZ13printInteger1mE6digits+0x180>
+    8000648c:	fffff097          	auipc	ra,0xfffff
+    80006490:	5ac080e7          	jalr	1452(ra) # 80005a38 <_Z11printStringPKc>
+    80006494:	00000613          	li	a2,0
+    80006498:	00a00593          	li	a1,10
+    8000649c:	0009051b          	sext.w	a0,s2
+    800064a0:	fffff097          	auipc	ra,0xfffff
+    800064a4:	748080e7          	jalr	1864(ra) # 80005be8 <_Z8printIntiii>
+    800064a8:	00003517          	auipc	a0,0x3
+    800064ac:	f8050513          	addi	a0,a0,-128 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    800064b0:	fffff097          	auipc	ra,0xfffff
+    800064b4:	588080e7          	jalr	1416(ra) # 80005a38 <_Z11printStringPKc>
+    800064b8:	0400006f          	j	800064f8 <_ZL11workerBodyDPv+0x104>
 
     for (; i < 16; i++) {
         printString("D: i="); printInt(i); printString("\n");
-    800065f0:	00003517          	auipc	a0,0x3
-    800065f4:	a7050513          	addi	a0,a0,-1424 # 80009060 <CONSOLE_STATUS+0x50>
-    800065f8:	fffff097          	auipc	ra,0xfffff
-    800065fc:	574080e7          	jalr	1396(ra) # 80005b6c <_Z11printStringPKc>
-    80006600:	00000613          	li	a2,0
-    80006604:	00a00593          	li	a1,10
-    80006608:	00048513          	mv	a0,s1
-    8000660c:	fffff097          	auipc	ra,0xfffff
-    80006610:	710080e7          	jalr	1808(ra) # 80005d1c <_Z8printIntiii>
-    80006614:	00003517          	auipc	a0,0x3
-    80006618:	e3450513          	addi	a0,a0,-460 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    8000661c:	fffff097          	auipc	ra,0xfffff
-    80006620:	550080e7          	jalr	1360(ra) # 80005b6c <_Z11printStringPKc>
+    800064bc:	00003517          	auipc	a0,0x3
+    800064c0:	d7c50513          	addi	a0,a0,-644 # 80009238 <_ZZ13printInteger1mE6digits+0x168>
+    800064c4:	fffff097          	auipc	ra,0xfffff
+    800064c8:	574080e7          	jalr	1396(ra) # 80005a38 <_Z11printStringPKc>
+    800064cc:	00000613          	li	a2,0
+    800064d0:	00a00593          	li	a1,10
+    800064d4:	00048513          	mv	a0,s1
+    800064d8:	fffff097          	auipc	ra,0xfffff
+    800064dc:	710080e7          	jalr	1808(ra) # 80005be8 <_Z8printIntiii>
+    800064e0:	00003517          	auipc	a0,0x3
+    800064e4:	f4850513          	addi	a0,a0,-184 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    800064e8:	fffff097          	auipc	ra,0xfffff
+    800064ec:	550080e7          	jalr	1360(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 16; i++) {
-    80006624:	0014849b          	addiw	s1,s1,1
-    80006628:	0ff4f493          	andi	s1,s1,255
-    8000662c:	00f00793          	li	a5,15
-    80006630:	fc97f0e3          	bgeu	a5,s1,800065f0 <_ZL11workerBodyDPv+0xc8>
+    800064f0:	0014849b          	addiw	s1,s1,1
+    800064f4:	0ff4f493          	andi	s1,s1,255
+    800064f8:	00f00793          	li	a5,15
+    800064fc:	fc97f0e3          	bgeu	a5,s1,800064bc <_ZL11workerBodyDPv+0xc8>
     }
 
     printString("D finished!\n");
-    80006634:	00003517          	auipc	a0,0x3
-    80006638:	c4c50513          	addi	a0,a0,-948 # 80009280 <_ZZ13printInteger1mE6digits+0x148>
-    8000663c:	fffff097          	auipc	ra,0xfffff
-    80006640:	530080e7          	jalr	1328(ra) # 80005b6c <_Z11printStringPKc>
+    80006500:	00003517          	auipc	a0,0x3
+    80006504:	d6050513          	addi	a0,a0,-672 # 80009260 <_ZZ13printInteger1mE6digits+0x190>
+    80006508:	fffff097          	auipc	ra,0xfffff
+    8000650c:	530080e7          	jalr	1328(ra) # 80005a38 <_Z11printStringPKc>
     finishedD = true;
-    80006644:	00100793          	li	a5,1
-    80006648:	00005717          	auipc	a4,0x5
-    8000664c:	54f70523          	sb	a5,1354(a4) # 8000bb92 <_ZL9finishedD>
+    80006510:	00100793          	li	a5,1
+    80006514:	00005717          	auipc	a4,0x5
+    80006518:	70f70f23          	sb	a5,1822(a4) # 8000bc32 <_ZL9finishedD>
     thread_dispatch();
-    80006650:	ffffb097          	auipc	ra,0xffffb
-    80006654:	e04080e7          	jalr	-508(ra) # 80001454 <thread_dispatch>
+    8000651c:	ffffb097          	auipc	ra,0xffffb
+    80006520:	f38080e7          	jalr	-200(ra) # 80001454 <thread_dispatch>
 }
-    80006658:	01813083          	ld	ra,24(sp)
-    8000665c:	01013403          	ld	s0,16(sp)
-    80006660:	00813483          	ld	s1,8(sp)
-    80006664:	00013903          	ld	s2,0(sp)
-    80006668:	02010113          	addi	sp,sp,32
-    8000666c:	00008067          	ret
+    80006524:	01813083          	ld	ra,24(sp)
+    80006528:	01013403          	ld	s0,16(sp)
+    8000652c:	00813483          	ld	s1,8(sp)
+    80006530:	00013903          	ld	s2,0(sp)
+    80006534:	02010113          	addi	sp,sp,32
+    80006538:	00008067          	ret
 
-0000000080006670 <_ZL11workerBodyCPv>:
+000000008000653c <_ZL11workerBodyCPv>:
 static void workerBodyC(void* arg) {
-    80006670:	fe010113          	addi	sp,sp,-32
-    80006674:	00113c23          	sd	ra,24(sp)
-    80006678:	00813823          	sd	s0,16(sp)
-    8000667c:	00913423          	sd	s1,8(sp)
-    80006680:	01213023          	sd	s2,0(sp)
-    80006684:	02010413          	addi	s0,sp,32
+    8000653c:	fe010113          	addi	sp,sp,-32
+    80006540:	00113c23          	sd	ra,24(sp)
+    80006544:	00813823          	sd	s0,16(sp)
+    80006548:	00913423          	sd	s1,8(sp)
+    8000654c:	01213023          	sd	s2,0(sp)
+    80006550:	02010413          	addi	s0,sp,32
     uint8 i = 0;
-    80006688:	00000493          	li	s1,0
-    8000668c:	0400006f          	j	800066cc <_ZL11workerBodyCPv+0x5c>
+    80006554:	00000493          	li	s1,0
+    80006558:	0400006f          	j	80006598 <_ZL11workerBodyCPv+0x5c>
         printString("C: i="); printInt(i); printString("\n");
-    80006690:	00003517          	auipc	a0,0x3
-    80006694:	9a050513          	addi	a0,a0,-1632 # 80009030 <CONSOLE_STATUS+0x20>
-    80006698:	fffff097          	auipc	ra,0xfffff
-    8000669c:	4d4080e7          	jalr	1236(ra) # 80005b6c <_Z11printStringPKc>
-    800066a0:	00000613          	li	a2,0
-    800066a4:	00a00593          	li	a1,10
-    800066a8:	00048513          	mv	a0,s1
-    800066ac:	fffff097          	auipc	ra,0xfffff
-    800066b0:	670080e7          	jalr	1648(ra) # 80005d1c <_Z8printIntiii>
-    800066b4:	00003517          	auipc	a0,0x3
-    800066b8:	d9450513          	addi	a0,a0,-620 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    800066bc:	fffff097          	auipc	ra,0xfffff
-    800066c0:	4b0080e7          	jalr	1200(ra) # 80005b6c <_Z11printStringPKc>
+    8000655c:	00003517          	auipc	a0,0x3
+    80006560:	c9c50513          	addi	a0,a0,-868 # 800091f8 <_ZZ13printInteger1mE6digits+0x128>
+    80006564:	fffff097          	auipc	ra,0xfffff
+    80006568:	4d4080e7          	jalr	1236(ra) # 80005a38 <_Z11printStringPKc>
+    8000656c:	00000613          	li	a2,0
+    80006570:	00a00593          	li	a1,10
+    80006574:	00048513          	mv	a0,s1
+    80006578:	fffff097          	auipc	ra,0xfffff
+    8000657c:	670080e7          	jalr	1648(ra) # 80005be8 <_Z8printIntiii>
+    80006580:	00003517          	auipc	a0,0x3
+    80006584:	ea850513          	addi	a0,a0,-344 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006588:	fffff097          	auipc	ra,0xfffff
+    8000658c:	4b0080e7          	jalr	1200(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 3; i++) {
-    800066c4:	0014849b          	addiw	s1,s1,1
-    800066c8:	0ff4f493          	andi	s1,s1,255
-    800066cc:	00200793          	li	a5,2
-    800066d0:	fc97f0e3          	bgeu	a5,s1,80006690 <_ZL11workerBodyCPv+0x20>
+    80006590:	0014849b          	addiw	s1,s1,1
+    80006594:	0ff4f493          	andi	s1,s1,255
+    80006598:	00200793          	li	a5,2
+    8000659c:	fc97f0e3          	bgeu	a5,s1,8000655c <_ZL11workerBodyCPv+0x20>
     printString("C: dispatch\n");
-    800066d4:	00003517          	auipc	a0,0x3
-    800066d8:	b7c50513          	addi	a0,a0,-1156 # 80009250 <_ZZ13printInteger1mE6digits+0x118>
-    800066dc:	fffff097          	auipc	ra,0xfffff
-    800066e0:	490080e7          	jalr	1168(ra) # 80005b6c <_Z11printStringPKc>
+    800065a0:	00003517          	auipc	a0,0x3
+    800065a4:	c6050513          	addi	a0,a0,-928 # 80009200 <_ZZ13printInteger1mE6digits+0x130>
+    800065a8:	fffff097          	auipc	ra,0xfffff
+    800065ac:	490080e7          	jalr	1168(ra) # 80005a38 <_Z11printStringPKc>
     __asm__ ("li t1, 7");
-    800066e4:	00700313          	li	t1,7
+    800065b0:	00700313          	li	t1,7
     thread_dispatch();
-    800066e8:	ffffb097          	auipc	ra,0xffffb
-    800066ec:	d6c080e7          	jalr	-660(ra) # 80001454 <thread_dispatch>
+    800065b4:	ffffb097          	auipc	ra,0xffffb
+    800065b8:	ea0080e7          	jalr	-352(ra) # 80001454 <thread_dispatch>
     __asm__ ("mv %[t1], t1" : [t1] "=r"(t1));
-    800066f0:	00030913          	mv	s2,t1
+    800065bc:	00030913          	mv	s2,t1
     printString("C: t1="); printInt(t1); printString("\n");
-    800066f4:	00003517          	auipc	a0,0x3
-    800066f8:	95450513          	addi	a0,a0,-1708 # 80009048 <CONSOLE_STATUS+0x38>
-    800066fc:	fffff097          	auipc	ra,0xfffff
-    80006700:	470080e7          	jalr	1136(ra) # 80005b6c <_Z11printStringPKc>
-    80006704:	00000613          	li	a2,0
-    80006708:	00a00593          	li	a1,10
-    8000670c:	0009051b          	sext.w	a0,s2
-    80006710:	fffff097          	auipc	ra,0xfffff
-    80006714:	60c080e7          	jalr	1548(ra) # 80005d1c <_Z8printIntiii>
-    80006718:	00003517          	auipc	a0,0x3
-    8000671c:	d3050513          	addi	a0,a0,-720 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80006720:	fffff097          	auipc	ra,0xfffff
-    80006724:	44c080e7          	jalr	1100(ra) # 80005b6c <_Z11printStringPKc>
+    800065c0:	00003517          	auipc	a0,0x3
+    800065c4:	c5050513          	addi	a0,a0,-944 # 80009210 <_ZZ13printInteger1mE6digits+0x140>
+    800065c8:	fffff097          	auipc	ra,0xfffff
+    800065cc:	470080e7          	jalr	1136(ra) # 80005a38 <_Z11printStringPKc>
+    800065d0:	00000613          	li	a2,0
+    800065d4:	00a00593          	li	a1,10
+    800065d8:	0009051b          	sext.w	a0,s2
+    800065dc:	fffff097          	auipc	ra,0xfffff
+    800065e0:	60c080e7          	jalr	1548(ra) # 80005be8 <_Z8printIntiii>
+    800065e4:	00003517          	auipc	a0,0x3
+    800065e8:	e4450513          	addi	a0,a0,-444 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    800065ec:	fffff097          	auipc	ra,0xfffff
+    800065f0:	44c080e7          	jalr	1100(ra) # 80005a38 <_Z11printStringPKc>
     uint64 result = fibonacci(12);
-    80006728:	00c00513          	li	a0,12
-    8000672c:	00000097          	auipc	ra,0x0
-    80006730:	d88080e7          	jalr	-632(ra) # 800064b4 <_ZL9fibonaccim>
-    80006734:	00050913          	mv	s2,a0
+    800065f4:	00c00513          	li	a0,12
+    800065f8:	00000097          	auipc	ra,0x0
+    800065fc:	d88080e7          	jalr	-632(ra) # 80006380 <_ZL9fibonaccim>
+    80006600:	00050913          	mv	s2,a0
     printString("C: fibonaci="); printInt(result); printString("\n");
-    80006738:	00003517          	auipc	a0,0x3
-    8000673c:	91850513          	addi	a0,a0,-1768 # 80009050 <CONSOLE_STATUS+0x40>
-    80006740:	fffff097          	auipc	ra,0xfffff
-    80006744:	42c080e7          	jalr	1068(ra) # 80005b6c <_Z11printStringPKc>
-    80006748:	00000613          	li	a2,0
-    8000674c:	00a00593          	li	a1,10
-    80006750:	0009051b          	sext.w	a0,s2
-    80006754:	fffff097          	auipc	ra,0xfffff
-    80006758:	5c8080e7          	jalr	1480(ra) # 80005d1c <_Z8printIntiii>
-    8000675c:	00003517          	auipc	a0,0x3
-    80006760:	cec50513          	addi	a0,a0,-788 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80006764:	fffff097          	auipc	ra,0xfffff
-    80006768:	408080e7          	jalr	1032(ra) # 80005b6c <_Z11printStringPKc>
-    8000676c:	0400006f          	j	800067ac <_ZL11workerBodyCPv+0x13c>
+    80006604:	00003517          	auipc	a0,0x3
+    80006608:	c1450513          	addi	a0,a0,-1004 # 80009218 <_ZZ13printInteger1mE6digits+0x148>
+    8000660c:	fffff097          	auipc	ra,0xfffff
+    80006610:	42c080e7          	jalr	1068(ra) # 80005a38 <_Z11printStringPKc>
+    80006614:	00000613          	li	a2,0
+    80006618:	00a00593          	li	a1,10
+    8000661c:	0009051b          	sext.w	a0,s2
+    80006620:	fffff097          	auipc	ra,0xfffff
+    80006624:	5c8080e7          	jalr	1480(ra) # 80005be8 <_Z8printIntiii>
+    80006628:	00003517          	auipc	a0,0x3
+    8000662c:	e0050513          	addi	a0,a0,-512 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006630:	fffff097          	auipc	ra,0xfffff
+    80006634:	408080e7          	jalr	1032(ra) # 80005a38 <_Z11printStringPKc>
+    80006638:	0400006f          	j	80006678 <_ZL11workerBodyCPv+0x13c>
         printString("C: i="); printInt(i); printString("\n");
-    80006770:	00003517          	auipc	a0,0x3
-    80006774:	8c050513          	addi	a0,a0,-1856 # 80009030 <CONSOLE_STATUS+0x20>
-    80006778:	fffff097          	auipc	ra,0xfffff
-    8000677c:	3f4080e7          	jalr	1012(ra) # 80005b6c <_Z11printStringPKc>
-    80006780:	00000613          	li	a2,0
-    80006784:	00a00593          	li	a1,10
-    80006788:	00048513          	mv	a0,s1
-    8000678c:	fffff097          	auipc	ra,0xfffff
-    80006790:	590080e7          	jalr	1424(ra) # 80005d1c <_Z8printIntiii>
-    80006794:	00003517          	auipc	a0,0x3
-    80006798:	cb450513          	addi	a0,a0,-844 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    8000679c:	fffff097          	auipc	ra,0xfffff
-    800067a0:	3d0080e7          	jalr	976(ra) # 80005b6c <_Z11printStringPKc>
+    8000663c:	00003517          	auipc	a0,0x3
+    80006640:	bbc50513          	addi	a0,a0,-1092 # 800091f8 <_ZZ13printInteger1mE6digits+0x128>
+    80006644:	fffff097          	auipc	ra,0xfffff
+    80006648:	3f4080e7          	jalr	1012(ra) # 80005a38 <_Z11printStringPKc>
+    8000664c:	00000613          	li	a2,0
+    80006650:	00a00593          	li	a1,10
+    80006654:	00048513          	mv	a0,s1
+    80006658:	fffff097          	auipc	ra,0xfffff
+    8000665c:	590080e7          	jalr	1424(ra) # 80005be8 <_Z8printIntiii>
+    80006660:	00003517          	auipc	a0,0x3
+    80006664:	dc850513          	addi	a0,a0,-568 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006668:	fffff097          	auipc	ra,0xfffff
+    8000666c:	3d0080e7          	jalr	976(ra) # 80005a38 <_Z11printStringPKc>
     for (; i < 6; i++) {
-    800067a4:	0014849b          	addiw	s1,s1,1
-    800067a8:	0ff4f493          	andi	s1,s1,255
-    800067ac:	00500793          	li	a5,5
-    800067b0:	fc97f0e3          	bgeu	a5,s1,80006770 <_ZL11workerBodyCPv+0x100>
+    80006670:	0014849b          	addiw	s1,s1,1
+    80006674:	0ff4f493          	andi	s1,s1,255
+    80006678:	00500793          	li	a5,5
+    8000667c:	fc97f0e3          	bgeu	a5,s1,8000663c <_ZL11workerBodyCPv+0x100>
     printString("C finished!\n");
-    800067b4:	00003517          	auipc	a0,0x3
-    800067b8:	aac50513          	addi	a0,a0,-1364 # 80009260 <_ZZ13printInteger1mE6digits+0x128>
-    800067bc:	fffff097          	auipc	ra,0xfffff
-    800067c0:	3b0080e7          	jalr	944(ra) # 80005b6c <_Z11printStringPKc>
+    80006680:	00003517          	auipc	a0,0x3
+    80006684:	ba850513          	addi	a0,a0,-1112 # 80009228 <_ZZ13printInteger1mE6digits+0x158>
+    80006688:	fffff097          	auipc	ra,0xfffff
+    8000668c:	3b0080e7          	jalr	944(ra) # 80005a38 <_Z11printStringPKc>
     finishedC = true;
-    800067c4:	00100793          	li	a5,1
-    800067c8:	00005717          	auipc	a4,0x5
-    800067cc:	3cf705a3          	sb	a5,971(a4) # 8000bb93 <_ZL9finishedC>
+    80006690:	00100793          	li	a5,1
+    80006694:	00005717          	auipc	a4,0x5
+    80006698:	58f70fa3          	sb	a5,1439(a4) # 8000bc33 <_ZL9finishedC>
     thread_dispatch();
-    800067d0:	ffffb097          	auipc	ra,0xffffb
-    800067d4:	c84080e7          	jalr	-892(ra) # 80001454 <thread_dispatch>
+    8000669c:	ffffb097          	auipc	ra,0xffffb
+    800066a0:	db8080e7          	jalr	-584(ra) # 80001454 <thread_dispatch>
 }
-    800067d8:	01813083          	ld	ra,24(sp)
-    800067dc:	01013403          	ld	s0,16(sp)
-    800067e0:	00813483          	ld	s1,8(sp)
-    800067e4:	00013903          	ld	s2,0(sp)
-    800067e8:	02010113          	addi	sp,sp,32
-    800067ec:	00008067          	ret
+    800066a4:	01813083          	ld	ra,24(sp)
+    800066a8:	01013403          	ld	s0,16(sp)
+    800066ac:	00813483          	ld	s1,8(sp)
+    800066b0:	00013903          	ld	s2,0(sp)
+    800066b4:	02010113          	addi	sp,sp,32
+    800066b8:	00008067          	ret
 
-00000000800067f0 <_ZL11workerBodyBPv>:
+00000000800066bc <_ZL11workerBodyBPv>:
 static void workerBodyB(void* arg) {
-    800067f0:	fe010113          	addi	sp,sp,-32
-    800067f4:	00113c23          	sd	ra,24(sp)
-    800067f8:	00813823          	sd	s0,16(sp)
-    800067fc:	00913423          	sd	s1,8(sp)
-    80006800:	01213023          	sd	s2,0(sp)
-    80006804:	02010413          	addi	s0,sp,32
+    800066bc:	fe010113          	addi	sp,sp,-32
+    800066c0:	00113c23          	sd	ra,24(sp)
+    800066c4:	00813823          	sd	s0,16(sp)
+    800066c8:	00913423          	sd	s1,8(sp)
+    800066cc:	01213023          	sd	s2,0(sp)
+    800066d0:	02010413          	addi	s0,sp,32
     for (uint64 i = 0; i < 16; i++) {
-    80006808:	00000913          	li	s2,0
-    8000680c:	0400006f          	j	8000684c <_ZL11workerBodyBPv+0x5c>
+    800066d4:	00000913          	li	s2,0
+    800066d8:	0400006f          	j	80006718 <_ZL11workerBodyBPv+0x5c>
             thread_dispatch();
-    80006810:	ffffb097          	auipc	ra,0xffffb
-    80006814:	c44080e7          	jalr	-956(ra) # 80001454 <thread_dispatch>
+    800066dc:	ffffb097          	auipc	ra,0xffffb
+    800066e0:	d78080e7          	jalr	-648(ra) # 80001454 <thread_dispatch>
         for (uint64 j = 0; j < 10000; j++) {
-    80006818:	00148493          	addi	s1,s1,1
-    8000681c:	000027b7          	lui	a5,0x2
-    80006820:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80006824:	0097ee63          	bltu	a5,s1,80006840 <_ZL11workerBodyBPv+0x50>
+    800066e4:	00148493          	addi	s1,s1,1
+    800066e8:	000027b7          	lui	a5,0x2
+    800066ec:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
+    800066f0:	0097ee63          	bltu	a5,s1,8000670c <_ZL11workerBodyBPv+0x50>
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
-    80006828:	00000713          	li	a4,0
-    8000682c:	000077b7          	lui	a5,0x7
-    80006830:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80006834:	fce7eee3          	bltu	a5,a4,80006810 <_ZL11workerBodyBPv+0x20>
-    80006838:	00170713          	addi	a4,a4,1
-    8000683c:	ff1ff06f          	j	8000682c <_ZL11workerBodyBPv+0x3c>
+    800066f4:	00000713          	li	a4,0
+    800066f8:	000077b7          	lui	a5,0x7
+    800066fc:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
+    80006700:	fce7eee3          	bltu	a5,a4,800066dc <_ZL11workerBodyBPv+0x20>
+    80006704:	00170713          	addi	a4,a4,1
+    80006708:	ff1ff06f          	j	800066f8 <_ZL11workerBodyBPv+0x3c>
         if (i == 10) {
-    80006840:	00a00793          	li	a5,10
-    80006844:	04f90663          	beq	s2,a5,80006890 <_ZL11workerBodyBPv+0xa0>
+    8000670c:	00a00793          	li	a5,10
+    80006710:	04f90663          	beq	s2,a5,8000675c <_ZL11workerBodyBPv+0xa0>
     for (uint64 i = 0; i < 16; i++) {
-    80006848:	00190913          	addi	s2,s2,1
-    8000684c:	00f00793          	li	a5,15
-    80006850:	0527e463          	bltu	a5,s2,80006898 <_ZL11workerBodyBPv+0xa8>
+    80006714:	00190913          	addi	s2,s2,1
+    80006718:	00f00793          	li	a5,15
+    8000671c:	0527e463          	bltu	a5,s2,80006764 <_ZL11workerBodyBPv+0xa8>
         printString("B: i="); printInt(i); printString("\n");
-    80006854:	00002517          	auipc	a0,0x2
-    80006858:	7d450513          	addi	a0,a0,2004 # 80009028 <CONSOLE_STATUS+0x18>
-    8000685c:	fffff097          	auipc	ra,0xfffff
-    80006860:	310080e7          	jalr	784(ra) # 80005b6c <_Z11printStringPKc>
-    80006864:	00000613          	li	a2,0
-    80006868:	00a00593          	li	a1,10
-    8000686c:	0009051b          	sext.w	a0,s2
-    80006870:	fffff097          	auipc	ra,0xfffff
-    80006874:	4ac080e7          	jalr	1196(ra) # 80005d1c <_Z8printIntiii>
-    80006878:	00003517          	auipc	a0,0x3
-    8000687c:	bd050513          	addi	a0,a0,-1072 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80006880:	fffff097          	auipc	ra,0xfffff
-    80006884:	2ec080e7          	jalr	748(ra) # 80005b6c <_Z11printStringPKc>
+    80006720:	00003517          	auipc	a0,0x3
+    80006724:	ac050513          	addi	a0,a0,-1344 # 800091e0 <_ZZ13printInteger1mE6digits+0x110>
+    80006728:	fffff097          	auipc	ra,0xfffff
+    8000672c:	310080e7          	jalr	784(ra) # 80005a38 <_Z11printStringPKc>
+    80006730:	00000613          	li	a2,0
+    80006734:	00a00593          	li	a1,10
+    80006738:	0009051b          	sext.w	a0,s2
+    8000673c:	fffff097          	auipc	ra,0xfffff
+    80006740:	4ac080e7          	jalr	1196(ra) # 80005be8 <_Z8printIntiii>
+    80006744:	00003517          	auipc	a0,0x3
+    80006748:	ce450513          	addi	a0,a0,-796 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    8000674c:	fffff097          	auipc	ra,0xfffff
+    80006750:	2ec080e7          	jalr	748(ra) # 80005a38 <_Z11printStringPKc>
         for (uint64 j = 0; j < 10000; j++) {
-    80006888:	00000493          	li	s1,0
-    8000688c:	f91ff06f          	j	8000681c <_ZL11workerBodyBPv+0x2c>
+    80006754:	00000493          	li	s1,0
+    80006758:	f91ff06f          	j	800066e8 <_ZL11workerBodyBPv+0x2c>
             asm volatile("csrr t6, sepc");
-    80006890:	14102ff3          	csrr	t6,sepc
-    80006894:	fb5ff06f          	j	80006848 <_ZL11workerBodyBPv+0x58>
+    8000675c:	14102ff3          	csrr	t6,sepc
+    80006760:	fb5ff06f          	j	80006714 <_ZL11workerBodyBPv+0x58>
     printString("B finished!\n");
-    80006898:	00003517          	auipc	a0,0x3
-    8000689c:	9a850513          	addi	a0,a0,-1624 # 80009240 <_ZZ13printInteger1mE6digits+0x108>
-    800068a0:	fffff097          	auipc	ra,0xfffff
-    800068a4:	2cc080e7          	jalr	716(ra) # 80005b6c <_Z11printStringPKc>
+    80006764:	00003517          	auipc	a0,0x3
+    80006768:	a8450513          	addi	a0,a0,-1404 # 800091e8 <_ZZ13printInteger1mE6digits+0x118>
+    8000676c:	fffff097          	auipc	ra,0xfffff
+    80006770:	2cc080e7          	jalr	716(ra) # 80005a38 <_Z11printStringPKc>
     finishedB = true;
-    800068a8:	00100793          	li	a5,1
-    800068ac:	00005717          	auipc	a4,0x5
-    800068b0:	2ef70423          	sb	a5,744(a4) # 8000bb94 <_ZL9finishedB>
+    80006774:	00100793          	li	a5,1
+    80006778:	00005717          	auipc	a4,0x5
+    8000677c:	4af70e23          	sb	a5,1212(a4) # 8000bc34 <_ZL9finishedB>
     thread_dispatch();
-    800068b4:	ffffb097          	auipc	ra,0xffffb
-    800068b8:	ba0080e7          	jalr	-1120(ra) # 80001454 <thread_dispatch>
+    80006780:	ffffb097          	auipc	ra,0xffffb
+    80006784:	cd4080e7          	jalr	-812(ra) # 80001454 <thread_dispatch>
 }
-    800068bc:	01813083          	ld	ra,24(sp)
-    800068c0:	01013403          	ld	s0,16(sp)
-    800068c4:	00813483          	ld	s1,8(sp)
-    800068c8:	00013903          	ld	s2,0(sp)
-    800068cc:	02010113          	addi	sp,sp,32
-    800068d0:	00008067          	ret
+    80006788:	01813083          	ld	ra,24(sp)
+    8000678c:	01013403          	ld	s0,16(sp)
+    80006790:	00813483          	ld	s1,8(sp)
+    80006794:	00013903          	ld	s2,0(sp)
+    80006798:	02010113          	addi	sp,sp,32
+    8000679c:	00008067          	ret
 
-00000000800068d4 <_ZL11workerBodyAPv>:
+00000000800067a0 <_ZL11workerBodyAPv>:
 static void workerBodyA(void* arg) {
-    800068d4:	fe010113          	addi	sp,sp,-32
-    800068d8:	00113c23          	sd	ra,24(sp)
-    800068dc:	00813823          	sd	s0,16(sp)
-    800068e0:	00913423          	sd	s1,8(sp)
-    800068e4:	01213023          	sd	s2,0(sp)
-    800068e8:	02010413          	addi	s0,sp,32
+    800067a0:	fe010113          	addi	sp,sp,-32
+    800067a4:	00113c23          	sd	ra,24(sp)
+    800067a8:	00813823          	sd	s0,16(sp)
+    800067ac:	00913423          	sd	s1,8(sp)
+    800067b0:	01213023          	sd	s2,0(sp)
+    800067b4:	02010413          	addi	s0,sp,32
     for (uint64 i = 0; i < 10; i++) {
-    800068ec:	00000913          	li	s2,0
-    800068f0:	0380006f          	j	80006928 <_ZL11workerBodyAPv+0x54>
+    800067b8:	00000913          	li	s2,0
+    800067bc:	0380006f          	j	800067f4 <_ZL11workerBodyAPv+0x54>
             thread_dispatch();
-    800068f4:	ffffb097          	auipc	ra,0xffffb
-    800068f8:	b60080e7          	jalr	-1184(ra) # 80001454 <thread_dispatch>
+    800067c0:	ffffb097          	auipc	ra,0xffffb
+    800067c4:	c94080e7          	jalr	-876(ra) # 80001454 <thread_dispatch>
         for (uint64 j = 0; j < 10000; j++) {
-    800068fc:	00148493          	addi	s1,s1,1
-    80006900:	000027b7          	lui	a5,0x2
-    80006904:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
-    80006908:	0097ee63          	bltu	a5,s1,80006924 <_ZL11workerBodyAPv+0x50>
+    800067c8:	00148493          	addi	s1,s1,1
+    800067cc:	000027b7          	lui	a5,0x2
+    800067d0:	70f78793          	addi	a5,a5,1807 # 270f <_entry-0x7fffd8f1>
+    800067d4:	0097ee63          	bltu	a5,s1,800067f0 <_ZL11workerBodyAPv+0x50>
             for (uint64 k = 0; k < 30000; k++) { /* busy wait */ }
-    8000690c:	00000713          	li	a4,0
-    80006910:	000077b7          	lui	a5,0x7
-    80006914:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
-    80006918:	fce7eee3          	bltu	a5,a4,800068f4 <_ZL11workerBodyAPv+0x20>
-    8000691c:	00170713          	addi	a4,a4,1
-    80006920:	ff1ff06f          	j	80006910 <_ZL11workerBodyAPv+0x3c>
+    800067d8:	00000713          	li	a4,0
+    800067dc:	000077b7          	lui	a5,0x7
+    800067e0:	52f78793          	addi	a5,a5,1327 # 752f <_entry-0x7fff8ad1>
+    800067e4:	fce7eee3          	bltu	a5,a4,800067c0 <_ZL11workerBodyAPv+0x20>
+    800067e8:	00170713          	addi	a4,a4,1
+    800067ec:	ff1ff06f          	j	800067dc <_ZL11workerBodyAPv+0x3c>
     for (uint64 i = 0; i < 10; i++) {
-    80006924:	00190913          	addi	s2,s2,1
-    80006928:	00900793          	li	a5,9
-    8000692c:	0527e063          	bltu	a5,s2,8000696c <_ZL11workerBodyAPv+0x98>
+    800067f0:	00190913          	addi	s2,s2,1
+    800067f4:	00900793          	li	a5,9
+    800067f8:	0527e063          	bltu	a5,s2,80006838 <_ZL11workerBodyAPv+0x98>
         printString("A: i="); printInt(i); printString("\n");
-    80006930:	00002517          	auipc	a0,0x2
-    80006934:	6f050513          	addi	a0,a0,1776 # 80009020 <CONSOLE_STATUS+0x10>
-    80006938:	fffff097          	auipc	ra,0xfffff
-    8000693c:	234080e7          	jalr	564(ra) # 80005b6c <_Z11printStringPKc>
-    80006940:	00000613          	li	a2,0
-    80006944:	00a00593          	li	a1,10
-    80006948:	0009051b          	sext.w	a0,s2
-    8000694c:	fffff097          	auipc	ra,0xfffff
-    80006950:	3d0080e7          	jalr	976(ra) # 80005d1c <_Z8printIntiii>
-    80006954:	00003517          	auipc	a0,0x3
-    80006958:	af450513          	addi	a0,a0,-1292 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    8000695c:	fffff097          	auipc	ra,0xfffff
-    80006960:	210080e7          	jalr	528(ra) # 80005b6c <_Z11printStringPKc>
+    800067fc:	00003517          	auipc	a0,0x3
+    80006800:	9cc50513          	addi	a0,a0,-1588 # 800091c8 <_ZZ13printInteger1mE6digits+0xf8>
+    80006804:	fffff097          	auipc	ra,0xfffff
+    80006808:	234080e7          	jalr	564(ra) # 80005a38 <_Z11printStringPKc>
+    8000680c:	00000613          	li	a2,0
+    80006810:	00a00593          	li	a1,10
+    80006814:	0009051b          	sext.w	a0,s2
+    80006818:	fffff097          	auipc	ra,0xfffff
+    8000681c:	3d0080e7          	jalr	976(ra) # 80005be8 <_Z8printIntiii>
+    80006820:	00003517          	auipc	a0,0x3
+    80006824:	c0850513          	addi	a0,a0,-1016 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006828:	fffff097          	auipc	ra,0xfffff
+    8000682c:	210080e7          	jalr	528(ra) # 80005a38 <_Z11printStringPKc>
         for (uint64 j = 0; j < 10000; j++) {
-    80006964:	00000493          	li	s1,0
-    80006968:	f99ff06f          	j	80006900 <_ZL11workerBodyAPv+0x2c>
+    80006830:	00000493          	li	s1,0
+    80006834:	f99ff06f          	j	800067cc <_ZL11workerBodyAPv+0x2c>
     printString("A finished!\n");
-    8000696c:	00003517          	auipc	a0,0x3
-    80006970:	8c450513          	addi	a0,a0,-1852 # 80009230 <_ZZ13printInteger1mE6digits+0xf8>
-    80006974:	fffff097          	auipc	ra,0xfffff
-    80006978:	1f8080e7          	jalr	504(ra) # 80005b6c <_Z11printStringPKc>
+    80006838:	00003517          	auipc	a0,0x3
+    8000683c:	99850513          	addi	a0,a0,-1640 # 800091d0 <_ZZ13printInteger1mE6digits+0x100>
+    80006840:	fffff097          	auipc	ra,0xfffff
+    80006844:	1f8080e7          	jalr	504(ra) # 80005a38 <_Z11printStringPKc>
     finishedA = true;
-    8000697c:	00100793          	li	a5,1
-    80006980:	00005717          	auipc	a4,0x5
-    80006984:	20f70aa3          	sb	a5,533(a4) # 8000bb95 <_ZL9finishedA>
+    80006848:	00100793          	li	a5,1
+    8000684c:	00005717          	auipc	a4,0x5
+    80006850:	3ef704a3          	sb	a5,1001(a4) # 8000bc35 <_ZL9finishedA>
 }
-    80006988:	01813083          	ld	ra,24(sp)
-    8000698c:	01013403          	ld	s0,16(sp)
-    80006990:	00813483          	ld	s1,8(sp)
-    80006994:	00013903          	ld	s2,0(sp)
-    80006998:	02010113          	addi	sp,sp,32
-    8000699c:	00008067          	ret
+    80006854:	01813083          	ld	ra,24(sp)
+    80006858:	01013403          	ld	s0,16(sp)
+    8000685c:	00813483          	ld	s1,8(sp)
+    80006860:	00013903          	ld	s2,0(sp)
+    80006864:	02010113          	addi	sp,sp,32
+    80006868:	00008067          	ret
 
-00000000800069a0 <_Z16System_Mode_testv>:
+000000008000686c <_Z16System_Mode_testv>:
 
 
 void System_Mode_test() {
-    800069a0:	fd010113          	addi	sp,sp,-48
-    800069a4:	02113423          	sd	ra,40(sp)
-    800069a8:	02813023          	sd	s0,32(sp)
-    800069ac:	03010413          	addi	s0,sp,48
+    8000686c:	fd010113          	addi	sp,sp,-48
+    80006870:	02113423          	sd	ra,40(sp)
+    80006874:	02813023          	sd	s0,32(sp)
+    80006878:	03010413          	addi	s0,sp,48
     thread_t threads[4];
     thread_create(&threads[0], workerBodyA, nullptr);
-    800069b0:	00000613          	li	a2,0
-    800069b4:	00000597          	auipc	a1,0x0
-    800069b8:	f2058593          	addi	a1,a1,-224 # 800068d4 <_ZL11workerBodyAPv>
-    800069bc:	fd040513          	addi	a0,s0,-48
-    800069c0:	ffffb097          	auipc	ra,0xffffb
-    800069c4:	9cc080e7          	jalr	-1588(ra) # 8000138c <thread_create>
+    8000687c:	00000613          	li	a2,0
+    80006880:	00000597          	auipc	a1,0x0
+    80006884:	f2058593          	addi	a1,a1,-224 # 800067a0 <_ZL11workerBodyAPv>
+    80006888:	fd040513          	addi	a0,s0,-48
+    8000688c:	ffffb097          	auipc	ra,0xffffb
+    80006890:	b00080e7          	jalr	-1280(ra) # 8000138c <thread_create>
     printString("ThreadA created\n");
-    800069c8:	00003517          	auipc	a0,0x3
-    800069cc:	8c850513          	addi	a0,a0,-1848 # 80009290 <_ZZ13printInteger1mE6digits+0x158>
-    800069d0:	fffff097          	auipc	ra,0xfffff
-    800069d4:	19c080e7          	jalr	412(ra) # 80005b6c <_Z11printStringPKc>
+    80006894:	00003517          	auipc	a0,0x3
+    80006898:	9dc50513          	addi	a0,a0,-1572 # 80009270 <_ZZ13printInteger1mE6digits+0x1a0>
+    8000689c:	fffff097          	auipc	ra,0xfffff
+    800068a0:	19c080e7          	jalr	412(ra) # 80005a38 <_Z11printStringPKc>
 
     thread_create(&threads[1], workerBodyB, nullptr);
-    800069d8:	00000613          	li	a2,0
-    800069dc:	00000597          	auipc	a1,0x0
-    800069e0:	e1458593          	addi	a1,a1,-492 # 800067f0 <_ZL11workerBodyBPv>
-    800069e4:	fd840513          	addi	a0,s0,-40
-    800069e8:	ffffb097          	auipc	ra,0xffffb
-    800069ec:	9a4080e7          	jalr	-1628(ra) # 8000138c <thread_create>
+    800068a4:	00000613          	li	a2,0
+    800068a8:	00000597          	auipc	a1,0x0
+    800068ac:	e1458593          	addi	a1,a1,-492 # 800066bc <_ZL11workerBodyBPv>
+    800068b0:	fd840513          	addi	a0,s0,-40
+    800068b4:	ffffb097          	auipc	ra,0xffffb
+    800068b8:	ad8080e7          	jalr	-1320(ra) # 8000138c <thread_create>
     printString("ThreadB created\n");
-    800069f0:	00003517          	auipc	a0,0x3
-    800069f4:	8b850513          	addi	a0,a0,-1864 # 800092a8 <_ZZ13printInteger1mE6digits+0x170>
-    800069f8:	fffff097          	auipc	ra,0xfffff
-    800069fc:	174080e7          	jalr	372(ra) # 80005b6c <_Z11printStringPKc>
+    800068bc:	00003517          	auipc	a0,0x3
+    800068c0:	9cc50513          	addi	a0,a0,-1588 # 80009288 <_ZZ13printInteger1mE6digits+0x1b8>
+    800068c4:	fffff097          	auipc	ra,0xfffff
+    800068c8:	174080e7          	jalr	372(ra) # 80005a38 <_Z11printStringPKc>
 
     thread_create(&threads[2], workerBodyC, nullptr);
-    80006a00:	00000613          	li	a2,0
-    80006a04:	00000597          	auipc	a1,0x0
-    80006a08:	c6c58593          	addi	a1,a1,-916 # 80006670 <_ZL11workerBodyCPv>
-    80006a0c:	fe040513          	addi	a0,s0,-32
-    80006a10:	ffffb097          	auipc	ra,0xffffb
-    80006a14:	97c080e7          	jalr	-1668(ra) # 8000138c <thread_create>
+    800068cc:	00000613          	li	a2,0
+    800068d0:	00000597          	auipc	a1,0x0
+    800068d4:	c6c58593          	addi	a1,a1,-916 # 8000653c <_ZL11workerBodyCPv>
+    800068d8:	fe040513          	addi	a0,s0,-32
+    800068dc:	ffffb097          	auipc	ra,0xffffb
+    800068e0:	ab0080e7          	jalr	-1360(ra) # 8000138c <thread_create>
     printString("ThreadC created\n");
-    80006a18:	00003517          	auipc	a0,0x3
-    80006a1c:	8a850513          	addi	a0,a0,-1880 # 800092c0 <_ZZ13printInteger1mE6digits+0x188>
-    80006a20:	fffff097          	auipc	ra,0xfffff
-    80006a24:	14c080e7          	jalr	332(ra) # 80005b6c <_Z11printStringPKc>
+    800068e4:	00003517          	auipc	a0,0x3
+    800068e8:	9bc50513          	addi	a0,a0,-1604 # 800092a0 <_ZZ13printInteger1mE6digits+0x1d0>
+    800068ec:	fffff097          	auipc	ra,0xfffff
+    800068f0:	14c080e7          	jalr	332(ra) # 80005a38 <_Z11printStringPKc>
 
     thread_create(&threads[3], workerBodyD, nullptr);
-    80006a28:	00000613          	li	a2,0
-    80006a2c:	00000597          	auipc	a1,0x0
-    80006a30:	afc58593          	addi	a1,a1,-1284 # 80006528 <_ZL11workerBodyDPv>
-    80006a34:	fe840513          	addi	a0,s0,-24
-    80006a38:	ffffb097          	auipc	ra,0xffffb
-    80006a3c:	954080e7          	jalr	-1708(ra) # 8000138c <thread_create>
+    800068f4:	00000613          	li	a2,0
+    800068f8:	00000597          	auipc	a1,0x0
+    800068fc:	afc58593          	addi	a1,a1,-1284 # 800063f4 <_ZL11workerBodyDPv>
+    80006900:	fe840513          	addi	a0,s0,-24
+    80006904:	ffffb097          	auipc	ra,0xffffb
+    80006908:	a88080e7          	jalr	-1400(ra) # 8000138c <thread_create>
     printString("ThreadD created\n");
-    80006a40:	00003517          	auipc	a0,0x3
-    80006a44:	89850513          	addi	a0,a0,-1896 # 800092d8 <_ZZ13printInteger1mE6digits+0x1a0>
-    80006a48:	fffff097          	auipc	ra,0xfffff
-    80006a4c:	124080e7          	jalr	292(ra) # 80005b6c <_Z11printStringPKc>
-    80006a50:	00c0006f          	j	80006a5c <_Z16System_Mode_testv+0xbc>
+    8000690c:	00003517          	auipc	a0,0x3
+    80006910:	9ac50513          	addi	a0,a0,-1620 # 800092b8 <_ZZ13printInteger1mE6digits+0x1e8>
+    80006914:	fffff097          	auipc	ra,0xfffff
+    80006918:	124080e7          	jalr	292(ra) # 80005a38 <_Z11printStringPKc>
+    8000691c:	00c0006f          	j	80006928 <_Z16System_Mode_testv+0xbc>
 
     while (!(finishedA && finishedB && finishedC && finishedD)) {
         thread_dispatch();
-    80006a54:	ffffb097          	auipc	ra,0xffffb
-    80006a58:	a00080e7          	jalr	-1536(ra) # 80001454 <thread_dispatch>
+    80006920:	ffffb097          	auipc	ra,0xffffb
+    80006924:	b34080e7          	jalr	-1228(ra) # 80001454 <thread_dispatch>
     while (!(finishedA && finishedB && finishedC && finishedD)) {
-    80006a5c:	00005797          	auipc	a5,0x5
-    80006a60:	1397c783          	lbu	a5,313(a5) # 8000bb95 <_ZL9finishedA>
-    80006a64:	fe0788e3          	beqz	a5,80006a54 <_Z16System_Mode_testv+0xb4>
-    80006a68:	00005797          	auipc	a5,0x5
-    80006a6c:	12c7c783          	lbu	a5,300(a5) # 8000bb94 <_ZL9finishedB>
-    80006a70:	fe0782e3          	beqz	a5,80006a54 <_Z16System_Mode_testv+0xb4>
-    80006a74:	00005797          	auipc	a5,0x5
-    80006a78:	11f7c783          	lbu	a5,287(a5) # 8000bb93 <_ZL9finishedC>
-    80006a7c:	fc078ce3          	beqz	a5,80006a54 <_Z16System_Mode_testv+0xb4>
-    80006a80:	00005797          	auipc	a5,0x5
-    80006a84:	1127c783          	lbu	a5,274(a5) # 8000bb92 <_ZL9finishedD>
-    80006a88:	fc0786e3          	beqz	a5,80006a54 <_Z16System_Mode_testv+0xb4>
+    80006928:	00005797          	auipc	a5,0x5
+    8000692c:	30d7c783          	lbu	a5,781(a5) # 8000bc35 <_ZL9finishedA>
+    80006930:	fe0788e3          	beqz	a5,80006920 <_Z16System_Mode_testv+0xb4>
+    80006934:	00005797          	auipc	a5,0x5
+    80006938:	3007c783          	lbu	a5,768(a5) # 8000bc34 <_ZL9finishedB>
+    8000693c:	fe0782e3          	beqz	a5,80006920 <_Z16System_Mode_testv+0xb4>
+    80006940:	00005797          	auipc	a5,0x5
+    80006944:	2f37c783          	lbu	a5,755(a5) # 8000bc33 <_ZL9finishedC>
+    80006948:	fc078ce3          	beqz	a5,80006920 <_Z16System_Mode_testv+0xb4>
+    8000694c:	00005797          	auipc	a5,0x5
+    80006950:	2e67c783          	lbu	a5,742(a5) # 8000bc32 <_ZL9finishedD>
+    80006954:	fc0786e3          	beqz	a5,80006920 <_Z16System_Mode_testv+0xb4>
     }
 
 }
-    80006a8c:	02813083          	ld	ra,40(sp)
-    80006a90:	02013403          	ld	s0,32(sp)
-    80006a94:	03010113          	addi	sp,sp,48
-    80006a98:	00008067          	ret
+    80006958:	02813083          	ld	ra,40(sp)
+    8000695c:	02013403          	ld	s0,32(sp)
+    80006960:	03010113          	addi	sp,sp,48
+    80006964:	00008067          	ret
 
-0000000080006a9c <_ZN6BufferC1Ei>:
+0000000080006968 <_ZN6BufferC1Ei>:
 #include "buffer.hpp"
 
 Buffer::Buffer(int _cap) : cap(_cap + 1), head(0), tail(0) {
-    80006a9c:	fe010113          	addi	sp,sp,-32
-    80006aa0:	00113c23          	sd	ra,24(sp)
-    80006aa4:	00813823          	sd	s0,16(sp)
-    80006aa8:	00913423          	sd	s1,8(sp)
-    80006aac:	01213023          	sd	s2,0(sp)
-    80006ab0:	02010413          	addi	s0,sp,32
-    80006ab4:	00050493          	mv	s1,a0
-    80006ab8:	00058913          	mv	s2,a1
-    80006abc:	0015879b          	addiw	a5,a1,1
-    80006ac0:	0007851b          	sext.w	a0,a5
-    80006ac4:	00f4a023          	sw	a5,0(s1)
-    80006ac8:	0004a823          	sw	zero,16(s1)
-    80006acc:	0004aa23          	sw	zero,20(s1)
+    80006968:	fe010113          	addi	sp,sp,-32
+    8000696c:	00113c23          	sd	ra,24(sp)
+    80006970:	00813823          	sd	s0,16(sp)
+    80006974:	00913423          	sd	s1,8(sp)
+    80006978:	01213023          	sd	s2,0(sp)
+    8000697c:	02010413          	addi	s0,sp,32
+    80006980:	00050493          	mv	s1,a0
+    80006984:	00058913          	mv	s2,a1
+    80006988:	0015879b          	addiw	a5,a1,1
+    8000698c:	0007851b          	sext.w	a0,a5
+    80006990:	00f4a023          	sw	a5,0(s1)
+    80006994:	0004a823          	sw	zero,16(s1)
+    80006998:	0004aa23          	sw	zero,20(s1)
     buffer = (int *)mem_alloc(sizeof(int) * cap);
-    80006ad0:	00251513          	slli	a0,a0,0x2
-    80006ad4:	ffffb097          	auipc	ra,0xffffb
-    80006ad8:	83c080e7          	jalr	-1988(ra) # 80001310 <mem_alloc>
-    80006adc:	00a4b423          	sd	a0,8(s1)
+    8000699c:	00251513          	slli	a0,a0,0x2
+    800069a0:	ffffb097          	auipc	ra,0xffffb
+    800069a4:	970080e7          	jalr	-1680(ra) # 80001310 <mem_alloc>
+    800069a8:	00a4b423          	sd	a0,8(s1)
     sem_open(&itemAvailable, 0);
-    80006ae0:	00000593          	li	a1,0
-    80006ae4:	02048513          	addi	a0,s1,32
-    80006ae8:	ffffb097          	auipc	ra,0xffffb
-    80006aec:	9a8080e7          	jalr	-1624(ra) # 80001490 <sem_open>
+    800069ac:	00000593          	li	a1,0
+    800069b0:	02048513          	addi	a0,s1,32
+    800069b4:	ffffb097          	auipc	ra,0xffffb
+    800069b8:	adc080e7          	jalr	-1316(ra) # 80001490 <sem_open>
     sem_open(&spaceAvailable, _cap);
-    80006af0:	00090593          	mv	a1,s2
-    80006af4:	01848513          	addi	a0,s1,24
-    80006af8:	ffffb097          	auipc	ra,0xffffb
-    80006afc:	998080e7          	jalr	-1640(ra) # 80001490 <sem_open>
+    800069bc:	00090593          	mv	a1,s2
+    800069c0:	01848513          	addi	a0,s1,24
+    800069c4:	ffffb097          	auipc	ra,0xffffb
+    800069c8:	acc080e7          	jalr	-1332(ra) # 80001490 <sem_open>
     sem_open(&mutexHead, 1);
-    80006b00:	00100593          	li	a1,1
-    80006b04:	02848513          	addi	a0,s1,40
-    80006b08:	ffffb097          	auipc	ra,0xffffb
-    80006b0c:	988080e7          	jalr	-1656(ra) # 80001490 <sem_open>
+    800069cc:	00100593          	li	a1,1
+    800069d0:	02848513          	addi	a0,s1,40
+    800069d4:	ffffb097          	auipc	ra,0xffffb
+    800069d8:	abc080e7          	jalr	-1348(ra) # 80001490 <sem_open>
     sem_open(&mutexTail, 1);
-    80006b10:	00100593          	li	a1,1
-    80006b14:	03048513          	addi	a0,s1,48
-    80006b18:	ffffb097          	auipc	ra,0xffffb
-    80006b1c:	978080e7          	jalr	-1672(ra) # 80001490 <sem_open>
+    800069dc:	00100593          	li	a1,1
+    800069e0:	03048513          	addi	a0,s1,48
+    800069e4:	ffffb097          	auipc	ra,0xffffb
+    800069e8:	aac080e7          	jalr	-1364(ra) # 80001490 <sem_open>
 }
-    80006b20:	01813083          	ld	ra,24(sp)
-    80006b24:	01013403          	ld	s0,16(sp)
-    80006b28:	00813483          	ld	s1,8(sp)
-    80006b2c:	00013903          	ld	s2,0(sp)
-    80006b30:	02010113          	addi	sp,sp,32
-    80006b34:	00008067          	ret
+    800069ec:	01813083          	ld	ra,24(sp)
+    800069f0:	01013403          	ld	s0,16(sp)
+    800069f4:	00813483          	ld	s1,8(sp)
+    800069f8:	00013903          	ld	s2,0(sp)
+    800069fc:	02010113          	addi	sp,sp,32
+    80006a00:	00008067          	ret
 
-0000000080006b38 <_ZN6Buffer3putEi>:
+0000000080006a04 <_ZN6Buffer3putEi>:
     sem_close(spaceAvailable);
     sem_close(mutexTail);
     sem_close(mutexHead);
 }
 
 void Buffer::put(int val) {
-    80006b38:	fe010113          	addi	sp,sp,-32
-    80006b3c:	00113c23          	sd	ra,24(sp)
-    80006b40:	00813823          	sd	s0,16(sp)
-    80006b44:	00913423          	sd	s1,8(sp)
-    80006b48:	01213023          	sd	s2,0(sp)
-    80006b4c:	02010413          	addi	s0,sp,32
-    80006b50:	00050493          	mv	s1,a0
-    80006b54:	00058913          	mv	s2,a1
+    80006a04:	fe010113          	addi	sp,sp,-32
+    80006a08:	00113c23          	sd	ra,24(sp)
+    80006a0c:	00813823          	sd	s0,16(sp)
+    80006a10:	00913423          	sd	s1,8(sp)
+    80006a14:	01213023          	sd	s2,0(sp)
+    80006a18:	02010413          	addi	s0,sp,32
+    80006a1c:	00050493          	mv	s1,a0
+    80006a20:	00058913          	mv	s2,a1
     sem_wait(spaceAvailable);
-    80006b58:	01853503          	ld	a0,24(a0)
-    80006b5c:	ffffb097          	auipc	ra,0xffffb
-    80006b60:	9b8080e7          	jalr	-1608(ra) # 80001514 <sem_wait>
+    80006a24:	01853503          	ld	a0,24(a0)
+    80006a28:	ffffb097          	auipc	ra,0xffffb
+    80006a2c:	aec080e7          	jalr	-1300(ra) # 80001514 <sem_wait>
 
     sem_wait(mutexTail);
-    80006b64:	0304b503          	ld	a0,48(s1)
-    80006b68:	ffffb097          	auipc	ra,0xffffb
-    80006b6c:	9ac080e7          	jalr	-1620(ra) # 80001514 <sem_wait>
+    80006a30:	0304b503          	ld	a0,48(s1)
+    80006a34:	ffffb097          	auipc	ra,0xffffb
+    80006a38:	ae0080e7          	jalr	-1312(ra) # 80001514 <sem_wait>
     buffer[tail] = val;
-    80006b70:	0084b783          	ld	a5,8(s1)
-    80006b74:	0144a703          	lw	a4,20(s1)
-    80006b78:	00271713          	slli	a4,a4,0x2
-    80006b7c:	00e787b3          	add	a5,a5,a4
-    80006b80:	0127a023          	sw	s2,0(a5)
+    80006a3c:	0084b783          	ld	a5,8(s1)
+    80006a40:	0144a703          	lw	a4,20(s1)
+    80006a44:	00271713          	slli	a4,a4,0x2
+    80006a48:	00e787b3          	add	a5,a5,a4
+    80006a4c:	0127a023          	sw	s2,0(a5)
     tail = (tail + 1) % cap;
-    80006b84:	0144a783          	lw	a5,20(s1)
-    80006b88:	0017879b          	addiw	a5,a5,1
-    80006b8c:	0004a703          	lw	a4,0(s1)
-    80006b90:	02e7e7bb          	remw	a5,a5,a4
-    80006b94:	00f4aa23          	sw	a5,20(s1)
+    80006a50:	0144a783          	lw	a5,20(s1)
+    80006a54:	0017879b          	addiw	a5,a5,1
+    80006a58:	0004a703          	lw	a4,0(s1)
+    80006a5c:	02e7e7bb          	remw	a5,a5,a4
+    80006a60:	00f4aa23          	sw	a5,20(s1)
     sem_signal(mutexTail);
-    80006b98:	0304b503          	ld	a0,48(s1)
-    80006b9c:	ffffb097          	auipc	ra,0xffffb
-    80006ba0:	9b8080e7          	jalr	-1608(ra) # 80001554 <sem_signal>
+    80006a64:	0304b503          	ld	a0,48(s1)
+    80006a68:	ffffb097          	auipc	ra,0xffffb
+    80006a6c:	aec080e7          	jalr	-1300(ra) # 80001554 <sem_signal>
 
     sem_signal(itemAvailable);
-    80006ba4:	0204b503          	ld	a0,32(s1)
-    80006ba8:	ffffb097          	auipc	ra,0xffffb
-    80006bac:	9ac080e7          	jalr	-1620(ra) # 80001554 <sem_signal>
+    80006a70:	0204b503          	ld	a0,32(s1)
+    80006a74:	ffffb097          	auipc	ra,0xffffb
+    80006a78:	ae0080e7          	jalr	-1312(ra) # 80001554 <sem_signal>
 
 }
-    80006bb0:	01813083          	ld	ra,24(sp)
-    80006bb4:	01013403          	ld	s0,16(sp)
-    80006bb8:	00813483          	ld	s1,8(sp)
-    80006bbc:	00013903          	ld	s2,0(sp)
-    80006bc0:	02010113          	addi	sp,sp,32
-    80006bc4:	00008067          	ret
+    80006a7c:	01813083          	ld	ra,24(sp)
+    80006a80:	01013403          	ld	s0,16(sp)
+    80006a84:	00813483          	ld	s1,8(sp)
+    80006a88:	00013903          	ld	s2,0(sp)
+    80006a8c:	02010113          	addi	sp,sp,32
+    80006a90:	00008067          	ret
 
-0000000080006bc8 <_ZN6Buffer3getEv>:
+0000000080006a94 <_ZN6Buffer3getEv>:
 
 int Buffer::get() {
-    80006bc8:	fe010113          	addi	sp,sp,-32
-    80006bcc:	00113c23          	sd	ra,24(sp)
-    80006bd0:	00813823          	sd	s0,16(sp)
-    80006bd4:	00913423          	sd	s1,8(sp)
-    80006bd8:	01213023          	sd	s2,0(sp)
-    80006bdc:	02010413          	addi	s0,sp,32
-    80006be0:	00050493          	mv	s1,a0
+    80006a94:	fe010113          	addi	sp,sp,-32
+    80006a98:	00113c23          	sd	ra,24(sp)
+    80006a9c:	00813823          	sd	s0,16(sp)
+    80006aa0:	00913423          	sd	s1,8(sp)
+    80006aa4:	01213023          	sd	s2,0(sp)
+    80006aa8:	02010413          	addi	s0,sp,32
+    80006aac:	00050493          	mv	s1,a0
     sem_wait(itemAvailable);
-    80006be4:	02053503          	ld	a0,32(a0)
-    80006be8:	ffffb097          	auipc	ra,0xffffb
-    80006bec:	92c080e7          	jalr	-1748(ra) # 80001514 <sem_wait>
+    80006ab0:	02053503          	ld	a0,32(a0)
+    80006ab4:	ffffb097          	auipc	ra,0xffffb
+    80006ab8:	a60080e7          	jalr	-1440(ra) # 80001514 <sem_wait>
 
     sem_wait(mutexHead);
-    80006bf0:	0284b503          	ld	a0,40(s1)
-    80006bf4:	ffffb097          	auipc	ra,0xffffb
-    80006bf8:	920080e7          	jalr	-1760(ra) # 80001514 <sem_wait>
+    80006abc:	0284b503          	ld	a0,40(s1)
+    80006ac0:	ffffb097          	auipc	ra,0xffffb
+    80006ac4:	a54080e7          	jalr	-1452(ra) # 80001514 <sem_wait>
 
     int ret = buffer[head];
-    80006bfc:	0084b703          	ld	a4,8(s1)
-    80006c00:	0104a783          	lw	a5,16(s1)
-    80006c04:	00279693          	slli	a3,a5,0x2
-    80006c08:	00d70733          	add	a4,a4,a3
-    80006c0c:	00072903          	lw	s2,0(a4)
+    80006ac8:	0084b703          	ld	a4,8(s1)
+    80006acc:	0104a783          	lw	a5,16(s1)
+    80006ad0:	00279693          	slli	a3,a5,0x2
+    80006ad4:	00d70733          	add	a4,a4,a3
+    80006ad8:	00072903          	lw	s2,0(a4)
     head = (head + 1) % cap;
-    80006c10:	0017879b          	addiw	a5,a5,1
-    80006c14:	0004a703          	lw	a4,0(s1)
-    80006c18:	02e7e7bb          	remw	a5,a5,a4
-    80006c1c:	00f4a823          	sw	a5,16(s1)
+    80006adc:	0017879b          	addiw	a5,a5,1
+    80006ae0:	0004a703          	lw	a4,0(s1)
+    80006ae4:	02e7e7bb          	remw	a5,a5,a4
+    80006ae8:	00f4a823          	sw	a5,16(s1)
     sem_signal(mutexHead);
-    80006c20:	0284b503          	ld	a0,40(s1)
-    80006c24:	ffffb097          	auipc	ra,0xffffb
-    80006c28:	930080e7          	jalr	-1744(ra) # 80001554 <sem_signal>
+    80006aec:	0284b503          	ld	a0,40(s1)
+    80006af0:	ffffb097          	auipc	ra,0xffffb
+    80006af4:	a64080e7          	jalr	-1436(ra) # 80001554 <sem_signal>
 
     sem_signal(spaceAvailable);
-    80006c2c:	0184b503          	ld	a0,24(s1)
-    80006c30:	ffffb097          	auipc	ra,0xffffb
-    80006c34:	924080e7          	jalr	-1756(ra) # 80001554 <sem_signal>
+    80006af8:	0184b503          	ld	a0,24(s1)
+    80006afc:	ffffb097          	auipc	ra,0xffffb
+    80006b00:	a58080e7          	jalr	-1448(ra) # 80001554 <sem_signal>
 
     return ret;
 }
-    80006c38:	00090513          	mv	a0,s2
-    80006c3c:	01813083          	ld	ra,24(sp)
-    80006c40:	01013403          	ld	s0,16(sp)
-    80006c44:	00813483          	ld	s1,8(sp)
-    80006c48:	00013903          	ld	s2,0(sp)
-    80006c4c:	02010113          	addi	sp,sp,32
-    80006c50:	00008067          	ret
+    80006b04:	00090513          	mv	a0,s2
+    80006b08:	01813083          	ld	ra,24(sp)
+    80006b0c:	01013403          	ld	s0,16(sp)
+    80006b10:	00813483          	ld	s1,8(sp)
+    80006b14:	00013903          	ld	s2,0(sp)
+    80006b18:	02010113          	addi	sp,sp,32
+    80006b1c:	00008067          	ret
 
-0000000080006c54 <_ZN6Buffer6getCntEv>:
+0000000080006b20 <_ZN6Buffer6getCntEv>:
 
 int Buffer::getCnt() {
-    80006c54:	fe010113          	addi	sp,sp,-32
-    80006c58:	00113c23          	sd	ra,24(sp)
-    80006c5c:	00813823          	sd	s0,16(sp)
-    80006c60:	00913423          	sd	s1,8(sp)
-    80006c64:	01213023          	sd	s2,0(sp)
-    80006c68:	02010413          	addi	s0,sp,32
-    80006c6c:	00050493          	mv	s1,a0
+    80006b20:	fe010113          	addi	sp,sp,-32
+    80006b24:	00113c23          	sd	ra,24(sp)
+    80006b28:	00813823          	sd	s0,16(sp)
+    80006b2c:	00913423          	sd	s1,8(sp)
+    80006b30:	01213023          	sd	s2,0(sp)
+    80006b34:	02010413          	addi	s0,sp,32
+    80006b38:	00050493          	mv	s1,a0
     int ret;
 
     sem_wait(mutexHead);
-    80006c70:	02853503          	ld	a0,40(a0)
-    80006c74:	ffffb097          	auipc	ra,0xffffb
-    80006c78:	8a0080e7          	jalr	-1888(ra) # 80001514 <sem_wait>
+    80006b3c:	02853503          	ld	a0,40(a0)
+    80006b40:	ffffb097          	auipc	ra,0xffffb
+    80006b44:	9d4080e7          	jalr	-1580(ra) # 80001514 <sem_wait>
     sem_wait(mutexTail);
-    80006c7c:	0304b503          	ld	a0,48(s1)
-    80006c80:	ffffb097          	auipc	ra,0xffffb
-    80006c84:	894080e7          	jalr	-1900(ra) # 80001514 <sem_wait>
+    80006b48:	0304b503          	ld	a0,48(s1)
+    80006b4c:	ffffb097          	auipc	ra,0xffffb
+    80006b50:	9c8080e7          	jalr	-1592(ra) # 80001514 <sem_wait>
 
     if (tail >= head) {
-    80006c88:	0144a783          	lw	a5,20(s1)
-    80006c8c:	0104a903          	lw	s2,16(s1)
-    80006c90:	0327ce63          	blt	a5,s2,80006ccc <_ZN6Buffer6getCntEv+0x78>
+    80006b54:	0144a783          	lw	a5,20(s1)
+    80006b58:	0104a903          	lw	s2,16(s1)
+    80006b5c:	0327ce63          	blt	a5,s2,80006b98 <_ZN6Buffer6getCntEv+0x78>
         ret = tail - head;
-    80006c94:	4127893b          	subw	s2,a5,s2
+    80006b60:	4127893b          	subw	s2,a5,s2
     } else {
         ret = cap - head + tail;
     }
 
     sem_signal(mutexTail);
-    80006c98:	0304b503          	ld	a0,48(s1)
-    80006c9c:	ffffb097          	auipc	ra,0xffffb
-    80006ca0:	8b8080e7          	jalr	-1864(ra) # 80001554 <sem_signal>
+    80006b64:	0304b503          	ld	a0,48(s1)
+    80006b68:	ffffb097          	auipc	ra,0xffffb
+    80006b6c:	9ec080e7          	jalr	-1556(ra) # 80001554 <sem_signal>
     sem_signal(mutexHead);
-    80006ca4:	0284b503          	ld	a0,40(s1)
-    80006ca8:	ffffb097          	auipc	ra,0xffffb
-    80006cac:	8ac080e7          	jalr	-1876(ra) # 80001554 <sem_signal>
+    80006b70:	0284b503          	ld	a0,40(s1)
+    80006b74:	ffffb097          	auipc	ra,0xffffb
+    80006b78:	9e0080e7          	jalr	-1568(ra) # 80001554 <sem_signal>
 
     return ret;
 }
-    80006cb0:	00090513          	mv	a0,s2
-    80006cb4:	01813083          	ld	ra,24(sp)
-    80006cb8:	01013403          	ld	s0,16(sp)
-    80006cbc:	00813483          	ld	s1,8(sp)
-    80006cc0:	00013903          	ld	s2,0(sp)
-    80006cc4:	02010113          	addi	sp,sp,32
-    80006cc8:	00008067          	ret
+    80006b7c:	00090513          	mv	a0,s2
+    80006b80:	01813083          	ld	ra,24(sp)
+    80006b84:	01013403          	ld	s0,16(sp)
+    80006b88:	00813483          	ld	s1,8(sp)
+    80006b8c:	00013903          	ld	s2,0(sp)
+    80006b90:	02010113          	addi	sp,sp,32
+    80006b94:	00008067          	ret
         ret = cap - head + tail;
-    80006ccc:	0004a703          	lw	a4,0(s1)
-    80006cd0:	4127093b          	subw	s2,a4,s2
-    80006cd4:	00f9093b          	addw	s2,s2,a5
-    80006cd8:	fc1ff06f          	j	80006c98 <_ZN6Buffer6getCntEv+0x44>
+    80006b98:	0004a703          	lw	a4,0(s1)
+    80006b9c:	4127093b          	subw	s2,a4,s2
+    80006ba0:	00f9093b          	addw	s2,s2,a5
+    80006ba4:	fc1ff06f          	j	80006b64 <_ZN6Buffer6getCntEv+0x44>
 
-0000000080006cdc <_ZN6BufferD1Ev>:
+0000000080006ba8 <_ZN6BufferD1Ev>:
 Buffer::~Buffer() {
-    80006cdc:	fe010113          	addi	sp,sp,-32
-    80006ce0:	00113c23          	sd	ra,24(sp)
-    80006ce4:	00813823          	sd	s0,16(sp)
-    80006ce8:	00913423          	sd	s1,8(sp)
-    80006cec:	02010413          	addi	s0,sp,32
-    80006cf0:	00050493          	mv	s1,a0
+    80006ba8:	fe010113          	addi	sp,sp,-32
+    80006bac:	00113c23          	sd	ra,24(sp)
+    80006bb0:	00813823          	sd	s0,16(sp)
+    80006bb4:	00913423          	sd	s1,8(sp)
+    80006bb8:	02010413          	addi	s0,sp,32
+    80006bbc:	00050493          	mv	s1,a0
     putc('\n');
-    80006cf4:	00a00513          	li	a0,10
-    80006cf8:	ffffb097          	auipc	ra,0xffffb
-    80006cfc:	99c080e7          	jalr	-1636(ra) # 80001694 <putc>
+    80006bc0:	00a00513          	li	a0,10
+    80006bc4:	ffffb097          	auipc	ra,0xffffb
+    80006bc8:	ad0080e7          	jalr	-1328(ra) # 80001694 <putc>
     printString("Buffer deleted!\n");
-    80006d00:	00002517          	auipc	a0,0x2
-    80006d04:	5f050513          	addi	a0,a0,1520 # 800092f0 <_ZZ13printInteger1mE6digits+0x1b8>
-    80006d08:	fffff097          	auipc	ra,0xfffff
-    80006d0c:	e64080e7          	jalr	-412(ra) # 80005b6c <_Z11printStringPKc>
+    80006bcc:	00002517          	auipc	a0,0x2
+    80006bd0:	70450513          	addi	a0,a0,1796 # 800092d0 <_ZZ13printInteger1mE6digits+0x200>
+    80006bd4:	fffff097          	auipc	ra,0xfffff
+    80006bd8:	e64080e7          	jalr	-412(ra) # 80005a38 <_Z11printStringPKc>
     while (getCnt() > 0) {
-    80006d10:	00048513          	mv	a0,s1
-    80006d14:	00000097          	auipc	ra,0x0
-    80006d18:	f40080e7          	jalr	-192(ra) # 80006c54 <_ZN6Buffer6getCntEv>
-    80006d1c:	02a05c63          	blez	a0,80006d54 <_ZN6BufferD1Ev+0x78>
+    80006bdc:	00048513          	mv	a0,s1
+    80006be0:	00000097          	auipc	ra,0x0
+    80006be4:	f40080e7          	jalr	-192(ra) # 80006b20 <_ZN6Buffer6getCntEv>
+    80006be8:	02a05c63          	blez	a0,80006c20 <_ZN6BufferD1Ev+0x78>
         char ch = buffer[head];
-    80006d20:	0084b783          	ld	a5,8(s1)
-    80006d24:	0104a703          	lw	a4,16(s1)
-    80006d28:	00271713          	slli	a4,a4,0x2
-    80006d2c:	00e787b3          	add	a5,a5,a4
+    80006bec:	0084b783          	ld	a5,8(s1)
+    80006bf0:	0104a703          	lw	a4,16(s1)
+    80006bf4:	00271713          	slli	a4,a4,0x2
+    80006bf8:	00e787b3          	add	a5,a5,a4
         putc(ch);
-    80006d30:	0007c503          	lbu	a0,0(a5)
-    80006d34:	ffffb097          	auipc	ra,0xffffb
-    80006d38:	960080e7          	jalr	-1696(ra) # 80001694 <putc>
+    80006bfc:	0007c503          	lbu	a0,0(a5)
+    80006c00:	ffffb097          	auipc	ra,0xffffb
+    80006c04:	a94080e7          	jalr	-1388(ra) # 80001694 <putc>
         head = (head + 1) % cap;
-    80006d3c:	0104a783          	lw	a5,16(s1)
-    80006d40:	0017879b          	addiw	a5,a5,1
-    80006d44:	0004a703          	lw	a4,0(s1)
-    80006d48:	02e7e7bb          	remw	a5,a5,a4
-    80006d4c:	00f4a823          	sw	a5,16(s1)
+    80006c08:	0104a783          	lw	a5,16(s1)
+    80006c0c:	0017879b          	addiw	a5,a5,1
+    80006c10:	0004a703          	lw	a4,0(s1)
+    80006c14:	02e7e7bb          	remw	a5,a5,a4
+    80006c18:	00f4a823          	sw	a5,16(s1)
     while (getCnt() > 0) {
-    80006d50:	fc1ff06f          	j	80006d10 <_ZN6BufferD1Ev+0x34>
+    80006c1c:	fc1ff06f          	j	80006bdc <_ZN6BufferD1Ev+0x34>
     putc('!');
-    80006d54:	02100513          	li	a0,33
-    80006d58:	ffffb097          	auipc	ra,0xffffb
-    80006d5c:	93c080e7          	jalr	-1732(ra) # 80001694 <putc>
+    80006c20:	02100513          	li	a0,33
+    80006c24:	ffffb097          	auipc	ra,0xffffb
+    80006c28:	a70080e7          	jalr	-1424(ra) # 80001694 <putc>
     putc('\n');
-    80006d60:	00a00513          	li	a0,10
-    80006d64:	ffffb097          	auipc	ra,0xffffb
-    80006d68:	930080e7          	jalr	-1744(ra) # 80001694 <putc>
+    80006c2c:	00a00513          	li	a0,10
+    80006c30:	ffffb097          	auipc	ra,0xffffb
+    80006c34:	a64080e7          	jalr	-1436(ra) # 80001694 <putc>
     mem_free(buffer);
-    80006d6c:	0084b503          	ld	a0,8(s1)
-    80006d70:	ffffa097          	auipc	ra,0xffffa
-    80006d74:	5dc080e7          	jalr	1500(ra) # 8000134c <mem_free>
+    80006c38:	0084b503          	ld	a0,8(s1)
+    80006c3c:	ffffa097          	auipc	ra,0xffffa
+    80006c40:	710080e7          	jalr	1808(ra) # 8000134c <mem_free>
     sem_close(itemAvailable);
-    80006d78:	0204b503          	ld	a0,32(s1)
-    80006d7c:	ffffa097          	auipc	ra,0xffffa
-    80006d80:	758080e7          	jalr	1880(ra) # 800014d4 <sem_close>
+    80006c44:	0204b503          	ld	a0,32(s1)
+    80006c48:	ffffb097          	auipc	ra,0xffffb
+    80006c4c:	88c080e7          	jalr	-1908(ra) # 800014d4 <sem_close>
     sem_close(spaceAvailable);
-    80006d84:	0184b503          	ld	a0,24(s1)
-    80006d88:	ffffa097          	auipc	ra,0xffffa
-    80006d8c:	74c080e7          	jalr	1868(ra) # 800014d4 <sem_close>
+    80006c50:	0184b503          	ld	a0,24(s1)
+    80006c54:	ffffb097          	auipc	ra,0xffffb
+    80006c58:	880080e7          	jalr	-1920(ra) # 800014d4 <sem_close>
     sem_close(mutexTail);
-    80006d90:	0304b503          	ld	a0,48(s1)
-    80006d94:	ffffa097          	auipc	ra,0xffffa
-    80006d98:	740080e7          	jalr	1856(ra) # 800014d4 <sem_close>
+    80006c5c:	0304b503          	ld	a0,48(s1)
+    80006c60:	ffffb097          	auipc	ra,0xffffb
+    80006c64:	874080e7          	jalr	-1932(ra) # 800014d4 <sem_close>
     sem_close(mutexHead);
-    80006d9c:	0284b503          	ld	a0,40(s1)
-    80006da0:	ffffa097          	auipc	ra,0xffffa
-    80006da4:	734080e7          	jalr	1844(ra) # 800014d4 <sem_close>
+    80006c68:	0284b503          	ld	a0,40(s1)
+    80006c6c:	ffffb097          	auipc	ra,0xffffb
+    80006c70:	868080e7          	jalr	-1944(ra) # 800014d4 <sem_close>
 }
-    80006da8:	01813083          	ld	ra,24(sp)
-    80006dac:	01013403          	ld	s0,16(sp)
-    80006db0:	00813483          	ld	s1,8(sp)
-    80006db4:	02010113          	addi	sp,sp,32
-    80006db8:	00008067          	ret
+    80006c74:	01813083          	ld	ra,24(sp)
+    80006c78:	01013403          	ld	s0,16(sp)
+    80006c7c:	00813483          	ld	s1,8(sp)
+    80006c80:	02010113          	addi	sp,sp,32
+    80006c84:	00008067          	ret
 
-0000000080006dbc <start>:
-    80006dbc:	ff010113          	addi	sp,sp,-16
-    80006dc0:	00813423          	sd	s0,8(sp)
-    80006dc4:	01010413          	addi	s0,sp,16
-    80006dc8:	300027f3          	csrr	a5,mstatus
-    80006dcc:	ffffe737          	lui	a4,0xffffe
-    80006dd0:	7ff70713          	addi	a4,a4,2047 # ffffffffffffe7ff <end+0xffffffff7fff19ff>
-    80006dd4:	00e7f7b3          	and	a5,a5,a4
-    80006dd8:	00001737          	lui	a4,0x1
-    80006ddc:	80070713          	addi	a4,a4,-2048 # 800 <_entry-0x7ffff800>
-    80006de0:	00e7e7b3          	or	a5,a5,a4
-    80006de4:	30079073          	csrw	mstatus,a5
-    80006de8:	00000797          	auipc	a5,0x0
-    80006dec:	16078793          	addi	a5,a5,352 # 80006f48 <system_main>
-    80006df0:	34179073          	csrw	mepc,a5
-    80006df4:	00000793          	li	a5,0
-    80006df8:	18079073          	csrw	satp,a5
-    80006dfc:	000107b7          	lui	a5,0x10
-    80006e00:	fff78793          	addi	a5,a5,-1 # ffff <_entry-0x7fff0001>
-    80006e04:	30279073          	csrw	medeleg,a5
-    80006e08:	30379073          	csrw	mideleg,a5
-    80006e0c:	104027f3          	csrr	a5,sie
-    80006e10:	2227e793          	ori	a5,a5,546
-    80006e14:	10479073          	csrw	sie,a5
-    80006e18:	fff00793          	li	a5,-1
-    80006e1c:	00a7d793          	srli	a5,a5,0xa
-    80006e20:	3b079073          	csrw	pmpaddr0,a5
-    80006e24:	00f00793          	li	a5,15
-    80006e28:	3a079073          	csrw	pmpcfg0,a5
-    80006e2c:	f14027f3          	csrr	a5,mhartid
-    80006e30:	0200c737          	lui	a4,0x200c
-    80006e34:	ff873583          	ld	a1,-8(a4) # 200bff8 <_entry-0x7dff4008>
-    80006e38:	0007869b          	sext.w	a3,a5
-    80006e3c:	00269713          	slli	a4,a3,0x2
-    80006e40:	000f4637          	lui	a2,0xf4
-    80006e44:	24060613          	addi	a2,a2,576 # f4240 <_entry-0x7ff0bdc0>
-    80006e48:	00d70733          	add	a4,a4,a3
-    80006e4c:	0037979b          	slliw	a5,a5,0x3
-    80006e50:	020046b7          	lui	a3,0x2004
-    80006e54:	00d787b3          	add	a5,a5,a3
-    80006e58:	00c585b3          	add	a1,a1,a2
-    80006e5c:	00371693          	slli	a3,a4,0x3
-    80006e60:	00005717          	auipc	a4,0x5
-    80006e64:	d4070713          	addi	a4,a4,-704 # 8000bba0 <timer_scratch>
-    80006e68:	00b7b023          	sd	a1,0(a5)
-    80006e6c:	00d70733          	add	a4,a4,a3
-    80006e70:	00f73c23          	sd	a5,24(a4)
-    80006e74:	02c73023          	sd	a2,32(a4)
-    80006e78:	34071073          	csrw	mscratch,a4
-    80006e7c:	00000797          	auipc	a5,0x0
-    80006e80:	6e478793          	addi	a5,a5,1764 # 80007560 <timervec>
-    80006e84:	30579073          	csrw	mtvec,a5
-    80006e88:	300027f3          	csrr	a5,mstatus
-    80006e8c:	0087e793          	ori	a5,a5,8
-    80006e90:	30079073          	csrw	mstatus,a5
-    80006e94:	304027f3          	csrr	a5,mie
-    80006e98:	0807e793          	ori	a5,a5,128
-    80006e9c:	30479073          	csrw	mie,a5
-    80006ea0:	f14027f3          	csrr	a5,mhartid
-    80006ea4:	0007879b          	sext.w	a5,a5
-    80006ea8:	00078213          	mv	tp,a5
-    80006eac:	30200073          	mret
-    80006eb0:	00813403          	ld	s0,8(sp)
-    80006eb4:	01010113          	addi	sp,sp,16
-    80006eb8:	00008067          	ret
+0000000080006c88 <start>:
+    80006c88:	ff010113          	addi	sp,sp,-16
+    80006c8c:	00813423          	sd	s0,8(sp)
+    80006c90:	01010413          	addi	s0,sp,16
+    80006c94:	300027f3          	csrr	a5,mstatus
+    80006c98:	ffffe737          	lui	a4,0xffffe
+    80006c9c:	7ff70713          	addi	a4,a4,2047 # ffffffffffffe7ff <end+0xffffffff7fff195f>
+    80006ca0:	00e7f7b3          	and	a5,a5,a4
+    80006ca4:	00001737          	lui	a4,0x1
+    80006ca8:	80070713          	addi	a4,a4,-2048 # 800 <_entry-0x7ffff800>
+    80006cac:	00e7e7b3          	or	a5,a5,a4
+    80006cb0:	30079073          	csrw	mstatus,a5
+    80006cb4:	00000797          	auipc	a5,0x0
+    80006cb8:	16078793          	addi	a5,a5,352 # 80006e14 <system_main>
+    80006cbc:	34179073          	csrw	mepc,a5
+    80006cc0:	00000793          	li	a5,0
+    80006cc4:	18079073          	csrw	satp,a5
+    80006cc8:	000107b7          	lui	a5,0x10
+    80006ccc:	fff78793          	addi	a5,a5,-1 # ffff <_entry-0x7fff0001>
+    80006cd0:	30279073          	csrw	medeleg,a5
+    80006cd4:	30379073          	csrw	mideleg,a5
+    80006cd8:	104027f3          	csrr	a5,sie
+    80006cdc:	2227e793          	ori	a5,a5,546
+    80006ce0:	10479073          	csrw	sie,a5
+    80006ce4:	fff00793          	li	a5,-1
+    80006ce8:	00a7d793          	srli	a5,a5,0xa
+    80006cec:	3b079073          	csrw	pmpaddr0,a5
+    80006cf0:	00f00793          	li	a5,15
+    80006cf4:	3a079073          	csrw	pmpcfg0,a5
+    80006cf8:	f14027f3          	csrr	a5,mhartid
+    80006cfc:	0200c737          	lui	a4,0x200c
+    80006d00:	ff873583          	ld	a1,-8(a4) # 200bff8 <_entry-0x7dff4008>
+    80006d04:	0007869b          	sext.w	a3,a5
+    80006d08:	00269713          	slli	a4,a3,0x2
+    80006d0c:	000f4637          	lui	a2,0xf4
+    80006d10:	24060613          	addi	a2,a2,576 # f4240 <_entry-0x7ff0bdc0>
+    80006d14:	00d70733          	add	a4,a4,a3
+    80006d18:	0037979b          	slliw	a5,a5,0x3
+    80006d1c:	020046b7          	lui	a3,0x2004
+    80006d20:	00d787b3          	add	a5,a5,a3
+    80006d24:	00c585b3          	add	a1,a1,a2
+    80006d28:	00371693          	slli	a3,a4,0x3
+    80006d2c:	00005717          	auipc	a4,0x5
+    80006d30:	f1470713          	addi	a4,a4,-236 # 8000bc40 <timer_scratch>
+    80006d34:	00b7b023          	sd	a1,0(a5)
+    80006d38:	00d70733          	add	a4,a4,a3
+    80006d3c:	00f73c23          	sd	a5,24(a4)
+    80006d40:	02c73023          	sd	a2,32(a4)
+    80006d44:	34071073          	csrw	mscratch,a4
+    80006d48:	00000797          	auipc	a5,0x0
+    80006d4c:	6e878793          	addi	a5,a5,1768 # 80007430 <timervec>
+    80006d50:	30579073          	csrw	mtvec,a5
+    80006d54:	300027f3          	csrr	a5,mstatus
+    80006d58:	0087e793          	ori	a5,a5,8
+    80006d5c:	30079073          	csrw	mstatus,a5
+    80006d60:	304027f3          	csrr	a5,mie
+    80006d64:	0807e793          	ori	a5,a5,128
+    80006d68:	30479073          	csrw	mie,a5
+    80006d6c:	f14027f3          	csrr	a5,mhartid
+    80006d70:	0007879b          	sext.w	a5,a5
+    80006d74:	00078213          	mv	tp,a5
+    80006d78:	30200073          	mret
+    80006d7c:	00813403          	ld	s0,8(sp)
+    80006d80:	01010113          	addi	sp,sp,16
+    80006d84:	00008067          	ret
 
-0000000080006ebc <timerinit>:
-    80006ebc:	ff010113          	addi	sp,sp,-16
-    80006ec0:	00813423          	sd	s0,8(sp)
-    80006ec4:	01010413          	addi	s0,sp,16
-    80006ec8:	f14027f3          	csrr	a5,mhartid
-    80006ecc:	0200c737          	lui	a4,0x200c
-    80006ed0:	ff873583          	ld	a1,-8(a4) # 200bff8 <_entry-0x7dff4008>
-    80006ed4:	0007869b          	sext.w	a3,a5
-    80006ed8:	00269713          	slli	a4,a3,0x2
-    80006edc:	000f4637          	lui	a2,0xf4
-    80006ee0:	24060613          	addi	a2,a2,576 # f4240 <_entry-0x7ff0bdc0>
-    80006ee4:	00d70733          	add	a4,a4,a3
-    80006ee8:	0037979b          	slliw	a5,a5,0x3
-    80006eec:	020046b7          	lui	a3,0x2004
-    80006ef0:	00d787b3          	add	a5,a5,a3
-    80006ef4:	00c585b3          	add	a1,a1,a2
-    80006ef8:	00371693          	slli	a3,a4,0x3
-    80006efc:	00005717          	auipc	a4,0x5
-    80006f00:	ca470713          	addi	a4,a4,-860 # 8000bba0 <timer_scratch>
-    80006f04:	00b7b023          	sd	a1,0(a5)
-    80006f08:	00d70733          	add	a4,a4,a3
-    80006f0c:	00f73c23          	sd	a5,24(a4)
-    80006f10:	02c73023          	sd	a2,32(a4)
-    80006f14:	34071073          	csrw	mscratch,a4
-    80006f18:	00000797          	auipc	a5,0x0
-    80006f1c:	64878793          	addi	a5,a5,1608 # 80007560 <timervec>
-    80006f20:	30579073          	csrw	mtvec,a5
-    80006f24:	300027f3          	csrr	a5,mstatus
-    80006f28:	0087e793          	ori	a5,a5,8
-    80006f2c:	30079073          	csrw	mstatus,a5
-    80006f30:	304027f3          	csrr	a5,mie
-    80006f34:	0807e793          	ori	a5,a5,128
-    80006f38:	30479073          	csrw	mie,a5
-    80006f3c:	00813403          	ld	s0,8(sp)
-    80006f40:	01010113          	addi	sp,sp,16
-    80006f44:	00008067          	ret
+0000000080006d88 <timerinit>:
+    80006d88:	ff010113          	addi	sp,sp,-16
+    80006d8c:	00813423          	sd	s0,8(sp)
+    80006d90:	01010413          	addi	s0,sp,16
+    80006d94:	f14027f3          	csrr	a5,mhartid
+    80006d98:	0200c737          	lui	a4,0x200c
+    80006d9c:	ff873583          	ld	a1,-8(a4) # 200bff8 <_entry-0x7dff4008>
+    80006da0:	0007869b          	sext.w	a3,a5
+    80006da4:	00269713          	slli	a4,a3,0x2
+    80006da8:	000f4637          	lui	a2,0xf4
+    80006dac:	24060613          	addi	a2,a2,576 # f4240 <_entry-0x7ff0bdc0>
+    80006db0:	00d70733          	add	a4,a4,a3
+    80006db4:	0037979b          	slliw	a5,a5,0x3
+    80006db8:	020046b7          	lui	a3,0x2004
+    80006dbc:	00d787b3          	add	a5,a5,a3
+    80006dc0:	00c585b3          	add	a1,a1,a2
+    80006dc4:	00371693          	slli	a3,a4,0x3
+    80006dc8:	00005717          	auipc	a4,0x5
+    80006dcc:	e7870713          	addi	a4,a4,-392 # 8000bc40 <timer_scratch>
+    80006dd0:	00b7b023          	sd	a1,0(a5)
+    80006dd4:	00d70733          	add	a4,a4,a3
+    80006dd8:	00f73c23          	sd	a5,24(a4)
+    80006ddc:	02c73023          	sd	a2,32(a4)
+    80006de0:	34071073          	csrw	mscratch,a4
+    80006de4:	00000797          	auipc	a5,0x0
+    80006de8:	64c78793          	addi	a5,a5,1612 # 80007430 <timervec>
+    80006dec:	30579073          	csrw	mtvec,a5
+    80006df0:	300027f3          	csrr	a5,mstatus
+    80006df4:	0087e793          	ori	a5,a5,8
+    80006df8:	30079073          	csrw	mstatus,a5
+    80006dfc:	304027f3          	csrr	a5,mie
+    80006e00:	0807e793          	ori	a5,a5,128
+    80006e04:	30479073          	csrw	mie,a5
+    80006e08:	00813403          	ld	s0,8(sp)
+    80006e0c:	01010113          	addi	sp,sp,16
+    80006e10:	00008067          	ret
 
-0000000080006f48 <system_main>:
-    80006f48:	fe010113          	addi	sp,sp,-32
-    80006f4c:	00813823          	sd	s0,16(sp)
-    80006f50:	00913423          	sd	s1,8(sp)
-    80006f54:	00113c23          	sd	ra,24(sp)
-    80006f58:	02010413          	addi	s0,sp,32
-    80006f5c:	00000097          	auipc	ra,0x0
-    80006f60:	0c4080e7          	jalr	196(ra) # 80007020 <cpuid>
-    80006f64:	00005497          	auipc	s1,0x5
-    80006f68:	aec48493          	addi	s1,s1,-1300 # 8000ba50 <started>
-    80006f6c:	02050263          	beqz	a0,80006f90 <system_main+0x48>
-    80006f70:	0004a783          	lw	a5,0(s1)
-    80006f74:	0007879b          	sext.w	a5,a5
-    80006f78:	fe078ce3          	beqz	a5,80006f70 <system_main+0x28>
-    80006f7c:	0ff0000f          	fence
-    80006f80:	00002517          	auipc	a0,0x2
-    80006f84:	64050513          	addi	a0,a0,1600 # 800095c0 <_ZZ13printInteger1mE6digits+0x488>
-    80006f88:	00001097          	auipc	ra,0x1
-    80006f8c:	a74080e7          	jalr	-1420(ra) # 800079fc <panic>
-    80006f90:	00001097          	auipc	ra,0x1
-    80006f94:	9c8080e7          	jalr	-1592(ra) # 80007958 <consoleinit>
-    80006f98:	00001097          	auipc	ra,0x1
-    80006f9c:	154080e7          	jalr	340(ra) # 800080ec <printfinit>
-    80006fa0:	00002517          	auipc	a0,0x2
-    80006fa4:	4a850513          	addi	a0,a0,1192 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80006fa8:	00001097          	auipc	ra,0x1
-    80006fac:	ab0080e7          	jalr	-1360(ra) # 80007a58 <__printf>
-    80006fb0:	00002517          	auipc	a0,0x2
-    80006fb4:	5e050513          	addi	a0,a0,1504 # 80009590 <_ZZ13printInteger1mE6digits+0x458>
-    80006fb8:	00001097          	auipc	ra,0x1
-    80006fbc:	aa0080e7          	jalr	-1376(ra) # 80007a58 <__printf>
-    80006fc0:	00002517          	auipc	a0,0x2
-    80006fc4:	48850513          	addi	a0,a0,1160 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80006fc8:	00001097          	auipc	ra,0x1
-    80006fcc:	a90080e7          	jalr	-1392(ra) # 80007a58 <__printf>
-    80006fd0:	00001097          	auipc	ra,0x1
-    80006fd4:	4a8080e7          	jalr	1192(ra) # 80008478 <kinit>
-    80006fd8:	00000097          	auipc	ra,0x0
-    80006fdc:	148080e7          	jalr	328(ra) # 80007120 <trapinit>
-    80006fe0:	00000097          	auipc	ra,0x0
-    80006fe4:	16c080e7          	jalr	364(ra) # 8000714c <trapinithart>
-    80006fe8:	00000097          	auipc	ra,0x0
-    80006fec:	5b8080e7          	jalr	1464(ra) # 800075a0 <plicinit>
-    80006ff0:	00000097          	auipc	ra,0x0
-    80006ff4:	5d8080e7          	jalr	1496(ra) # 800075c8 <plicinithart>
-    80006ff8:	00000097          	auipc	ra,0x0
-    80006ffc:	078080e7          	jalr	120(ra) # 80007070 <userinit>
-    80007000:	0ff0000f          	fence
-    80007004:	00100793          	li	a5,1
-    80007008:	00002517          	auipc	a0,0x2
-    8000700c:	5a050513          	addi	a0,a0,1440 # 800095a8 <_ZZ13printInteger1mE6digits+0x470>
-    80007010:	00f4a023          	sw	a5,0(s1)
-    80007014:	00001097          	auipc	ra,0x1
-    80007018:	a44080e7          	jalr	-1468(ra) # 80007a58 <__printf>
-    8000701c:	0000006f          	j	8000701c <system_main+0xd4>
+0000000080006e14 <system_main>:
+    80006e14:	fe010113          	addi	sp,sp,-32
+    80006e18:	00813823          	sd	s0,16(sp)
+    80006e1c:	00913423          	sd	s1,8(sp)
+    80006e20:	00113c23          	sd	ra,24(sp)
+    80006e24:	02010413          	addi	s0,sp,32
+    80006e28:	00000097          	auipc	ra,0x0
+    80006e2c:	0c4080e7          	jalr	196(ra) # 80006eec <cpuid>
+    80006e30:	00005497          	auipc	s1,0x5
+    80006e34:	cc048493          	addi	s1,s1,-832 # 8000baf0 <started>
+    80006e38:	02050263          	beqz	a0,80006e5c <system_main+0x48>
+    80006e3c:	0004a783          	lw	a5,0(s1)
+    80006e40:	0007879b          	sext.w	a5,a5
+    80006e44:	fe078ce3          	beqz	a5,80006e3c <system_main+0x28>
+    80006e48:	0ff0000f          	fence
+    80006e4c:	00002517          	auipc	a0,0x2
+    80006e50:	75450513          	addi	a0,a0,1876 # 800095a0 <_ZZ13printInteger1mE6digits+0x4d0>
+    80006e54:	00001097          	auipc	ra,0x1
+    80006e58:	a78080e7          	jalr	-1416(ra) # 800078cc <panic>
+    80006e5c:	00001097          	auipc	ra,0x1
+    80006e60:	9cc080e7          	jalr	-1588(ra) # 80007828 <consoleinit>
+    80006e64:	00001097          	auipc	ra,0x1
+    80006e68:	158080e7          	jalr	344(ra) # 80007fbc <printfinit>
+    80006e6c:	00002517          	auipc	a0,0x2
+    80006e70:	5bc50513          	addi	a0,a0,1468 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006e74:	00001097          	auipc	ra,0x1
+    80006e78:	ab4080e7          	jalr	-1356(ra) # 80007928 <__printf>
+    80006e7c:	00002517          	auipc	a0,0x2
+    80006e80:	6f450513          	addi	a0,a0,1780 # 80009570 <_ZZ13printInteger1mE6digits+0x4a0>
+    80006e84:	00001097          	auipc	ra,0x1
+    80006e88:	aa4080e7          	jalr	-1372(ra) # 80007928 <__printf>
+    80006e8c:	00002517          	auipc	a0,0x2
+    80006e90:	59c50513          	addi	a0,a0,1436 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80006e94:	00001097          	auipc	ra,0x1
+    80006e98:	a94080e7          	jalr	-1388(ra) # 80007928 <__printf>
+    80006e9c:	00001097          	auipc	ra,0x1
+    80006ea0:	4ac080e7          	jalr	1196(ra) # 80008348 <kinit>
+    80006ea4:	00000097          	auipc	ra,0x0
+    80006ea8:	148080e7          	jalr	328(ra) # 80006fec <trapinit>
+    80006eac:	00000097          	auipc	ra,0x0
+    80006eb0:	16c080e7          	jalr	364(ra) # 80007018 <trapinithart>
+    80006eb4:	00000097          	auipc	ra,0x0
+    80006eb8:	5bc080e7          	jalr	1468(ra) # 80007470 <plicinit>
+    80006ebc:	00000097          	auipc	ra,0x0
+    80006ec0:	5dc080e7          	jalr	1500(ra) # 80007498 <plicinithart>
+    80006ec4:	00000097          	auipc	ra,0x0
+    80006ec8:	078080e7          	jalr	120(ra) # 80006f3c <userinit>
+    80006ecc:	0ff0000f          	fence
+    80006ed0:	00100793          	li	a5,1
+    80006ed4:	00002517          	auipc	a0,0x2
+    80006ed8:	6b450513          	addi	a0,a0,1716 # 80009588 <_ZZ13printInteger1mE6digits+0x4b8>
+    80006edc:	00f4a023          	sw	a5,0(s1)
+    80006ee0:	00001097          	auipc	ra,0x1
+    80006ee4:	a48080e7          	jalr	-1464(ra) # 80007928 <__printf>
+    80006ee8:	0000006f          	j	80006ee8 <system_main+0xd4>
 
-0000000080007020 <cpuid>:
-    80007020:	ff010113          	addi	sp,sp,-16
-    80007024:	00813423          	sd	s0,8(sp)
-    80007028:	01010413          	addi	s0,sp,16
-    8000702c:	00020513          	mv	a0,tp
+0000000080006eec <cpuid>:
+    80006eec:	ff010113          	addi	sp,sp,-16
+    80006ef0:	00813423          	sd	s0,8(sp)
+    80006ef4:	01010413          	addi	s0,sp,16
+    80006ef8:	00020513          	mv	a0,tp
+    80006efc:	00813403          	ld	s0,8(sp)
+    80006f00:	0005051b          	sext.w	a0,a0
+    80006f04:	01010113          	addi	sp,sp,16
+    80006f08:	00008067          	ret
+
+0000000080006f0c <mycpu>:
+    80006f0c:	ff010113          	addi	sp,sp,-16
+    80006f10:	00813423          	sd	s0,8(sp)
+    80006f14:	01010413          	addi	s0,sp,16
+    80006f18:	00020793          	mv	a5,tp
+    80006f1c:	00813403          	ld	s0,8(sp)
+    80006f20:	0007879b          	sext.w	a5,a5
+    80006f24:	00779793          	slli	a5,a5,0x7
+    80006f28:	00006517          	auipc	a0,0x6
+    80006f2c:	d4850513          	addi	a0,a0,-696 # 8000cc70 <cpus>
+    80006f30:	00f50533          	add	a0,a0,a5
+    80006f34:	01010113          	addi	sp,sp,16
+    80006f38:	00008067          	ret
+
+0000000080006f3c <userinit>:
+    80006f3c:	ff010113          	addi	sp,sp,-16
+    80006f40:	00813423          	sd	s0,8(sp)
+    80006f44:	01010413          	addi	s0,sp,16
+    80006f48:	00813403          	ld	s0,8(sp)
+    80006f4c:	01010113          	addi	sp,sp,16
+    80006f50:	ffffb317          	auipc	t1,0xffffb
+    80006f54:	a9830067          	jr	-1384(t1) # 800019e8 <main>
+
+0000000080006f58 <either_copyout>:
+    80006f58:	ff010113          	addi	sp,sp,-16
+    80006f5c:	00813023          	sd	s0,0(sp)
+    80006f60:	00113423          	sd	ra,8(sp)
+    80006f64:	01010413          	addi	s0,sp,16
+    80006f68:	02051663          	bnez	a0,80006f94 <either_copyout+0x3c>
+    80006f6c:	00058513          	mv	a0,a1
+    80006f70:	00060593          	mv	a1,a2
+    80006f74:	0006861b          	sext.w	a2,a3
+    80006f78:	00002097          	auipc	ra,0x2
+    80006f7c:	c5c080e7          	jalr	-932(ra) # 80008bd4 <__memmove>
+    80006f80:	00813083          	ld	ra,8(sp)
+    80006f84:	00013403          	ld	s0,0(sp)
+    80006f88:	00000513          	li	a0,0
+    80006f8c:	01010113          	addi	sp,sp,16
+    80006f90:	00008067          	ret
+    80006f94:	00002517          	auipc	a0,0x2
+    80006f98:	63450513          	addi	a0,a0,1588 # 800095c8 <_ZZ13printInteger1mE6digits+0x4f8>
+    80006f9c:	00001097          	auipc	ra,0x1
+    80006fa0:	930080e7          	jalr	-1744(ra) # 800078cc <panic>
+
+0000000080006fa4 <either_copyin>:
+    80006fa4:	ff010113          	addi	sp,sp,-16
+    80006fa8:	00813023          	sd	s0,0(sp)
+    80006fac:	00113423          	sd	ra,8(sp)
+    80006fb0:	01010413          	addi	s0,sp,16
+    80006fb4:	02059463          	bnez	a1,80006fdc <either_copyin+0x38>
+    80006fb8:	00060593          	mv	a1,a2
+    80006fbc:	0006861b          	sext.w	a2,a3
+    80006fc0:	00002097          	auipc	ra,0x2
+    80006fc4:	c14080e7          	jalr	-1004(ra) # 80008bd4 <__memmove>
+    80006fc8:	00813083          	ld	ra,8(sp)
+    80006fcc:	00013403          	ld	s0,0(sp)
+    80006fd0:	00000513          	li	a0,0
+    80006fd4:	01010113          	addi	sp,sp,16
+    80006fd8:	00008067          	ret
+    80006fdc:	00002517          	auipc	a0,0x2
+    80006fe0:	61450513          	addi	a0,a0,1556 # 800095f0 <_ZZ13printInteger1mE6digits+0x520>
+    80006fe4:	00001097          	auipc	ra,0x1
+    80006fe8:	8e8080e7          	jalr	-1816(ra) # 800078cc <panic>
+
+0000000080006fec <trapinit>:
+    80006fec:	ff010113          	addi	sp,sp,-16
+    80006ff0:	00813423          	sd	s0,8(sp)
+    80006ff4:	01010413          	addi	s0,sp,16
+    80006ff8:	00813403          	ld	s0,8(sp)
+    80006ffc:	00002597          	auipc	a1,0x2
+    80007000:	61c58593          	addi	a1,a1,1564 # 80009618 <_ZZ13printInteger1mE6digits+0x548>
+    80007004:	00006517          	auipc	a0,0x6
+    80007008:	cec50513          	addi	a0,a0,-788 # 8000ccf0 <tickslock>
+    8000700c:	01010113          	addi	sp,sp,16
+    80007010:	00001317          	auipc	t1,0x1
+    80007014:	5c830067          	jr	1480(t1) # 800085d8 <initlock>
+
+0000000080007018 <trapinithart>:
+    80007018:	ff010113          	addi	sp,sp,-16
+    8000701c:	00813423          	sd	s0,8(sp)
+    80007020:	01010413          	addi	s0,sp,16
+    80007024:	00000797          	auipc	a5,0x0
+    80007028:	2fc78793          	addi	a5,a5,764 # 80007320 <kernelvec>
+    8000702c:	10579073          	csrw	stvec,a5
     80007030:	00813403          	ld	s0,8(sp)
-    80007034:	0005051b          	sext.w	a0,a0
-    80007038:	01010113          	addi	sp,sp,16
-    8000703c:	00008067          	ret
+    80007034:	01010113          	addi	sp,sp,16
+    80007038:	00008067          	ret
 
-0000000080007040 <mycpu>:
-    80007040:	ff010113          	addi	sp,sp,-16
-    80007044:	00813423          	sd	s0,8(sp)
-    80007048:	01010413          	addi	s0,sp,16
-    8000704c:	00020793          	mv	a5,tp
-    80007050:	00813403          	ld	s0,8(sp)
-    80007054:	0007879b          	sext.w	a5,a5
-    80007058:	00779793          	slli	a5,a5,0x7
-    8000705c:	00006517          	auipc	a0,0x6
-    80007060:	b7450513          	addi	a0,a0,-1164 # 8000cbd0 <cpus>
-    80007064:	00f50533          	add	a0,a0,a5
-    80007068:	01010113          	addi	sp,sp,16
-    8000706c:	00008067          	ret
+000000008000703c <usertrap>:
+    8000703c:	ff010113          	addi	sp,sp,-16
+    80007040:	00813423          	sd	s0,8(sp)
+    80007044:	01010413          	addi	s0,sp,16
+    80007048:	00813403          	ld	s0,8(sp)
+    8000704c:	01010113          	addi	sp,sp,16
+    80007050:	00008067          	ret
 
-0000000080007070 <userinit>:
-    80007070:	ff010113          	addi	sp,sp,-16
-    80007074:	00813423          	sd	s0,8(sp)
-    80007078:	01010413          	addi	s0,sp,16
-    8000707c:	00813403          	ld	s0,8(sp)
-    80007080:	01010113          	addi	sp,sp,16
-    80007084:	ffffb317          	auipc	t1,0xffffb
-    80007088:	d6830067          	jr	-664(t1) # 80001dec <main>
+0000000080007054 <usertrapret>:
+    80007054:	ff010113          	addi	sp,sp,-16
+    80007058:	00813423          	sd	s0,8(sp)
+    8000705c:	01010413          	addi	s0,sp,16
+    80007060:	00813403          	ld	s0,8(sp)
+    80007064:	01010113          	addi	sp,sp,16
+    80007068:	00008067          	ret
 
-000000008000708c <either_copyout>:
-    8000708c:	ff010113          	addi	sp,sp,-16
-    80007090:	00813023          	sd	s0,0(sp)
-    80007094:	00113423          	sd	ra,8(sp)
-    80007098:	01010413          	addi	s0,sp,16
-    8000709c:	02051663          	bnez	a0,800070c8 <either_copyout+0x3c>
-    800070a0:	00058513          	mv	a0,a1
-    800070a4:	00060593          	mv	a1,a2
-    800070a8:	0006861b          	sext.w	a2,a3
-    800070ac:	00002097          	auipc	ra,0x2
-    800070b0:	c58080e7          	jalr	-936(ra) # 80008d04 <__memmove>
-    800070b4:	00813083          	ld	ra,8(sp)
-    800070b8:	00013403          	ld	s0,0(sp)
-    800070bc:	00000513          	li	a0,0
-    800070c0:	01010113          	addi	sp,sp,16
-    800070c4:	00008067          	ret
-    800070c8:	00002517          	auipc	a0,0x2
-    800070cc:	52050513          	addi	a0,a0,1312 # 800095e8 <_ZZ13printInteger1mE6digits+0x4b0>
-    800070d0:	00001097          	auipc	ra,0x1
-    800070d4:	92c080e7          	jalr	-1748(ra) # 800079fc <panic>
+000000008000706c <kerneltrap>:
+    8000706c:	fe010113          	addi	sp,sp,-32
+    80007070:	00813823          	sd	s0,16(sp)
+    80007074:	00113c23          	sd	ra,24(sp)
+    80007078:	00913423          	sd	s1,8(sp)
+    8000707c:	02010413          	addi	s0,sp,32
+    80007080:	142025f3          	csrr	a1,scause
+    80007084:	100027f3          	csrr	a5,sstatus
+    80007088:	0027f793          	andi	a5,a5,2
+    8000708c:	10079c63          	bnez	a5,800071a4 <kerneltrap+0x138>
+    80007090:	142027f3          	csrr	a5,scause
+    80007094:	0207ce63          	bltz	a5,800070d0 <kerneltrap+0x64>
+    80007098:	00002517          	auipc	a0,0x2
+    8000709c:	5c850513          	addi	a0,a0,1480 # 80009660 <_ZZ13printInteger1mE6digits+0x590>
+    800070a0:	00001097          	auipc	ra,0x1
+    800070a4:	888080e7          	jalr	-1912(ra) # 80007928 <__printf>
+    800070a8:	141025f3          	csrr	a1,sepc
+    800070ac:	14302673          	csrr	a2,stval
+    800070b0:	00002517          	auipc	a0,0x2
+    800070b4:	5c050513          	addi	a0,a0,1472 # 80009670 <_ZZ13printInteger1mE6digits+0x5a0>
+    800070b8:	00001097          	auipc	ra,0x1
+    800070bc:	870080e7          	jalr	-1936(ra) # 80007928 <__printf>
+    800070c0:	00002517          	auipc	a0,0x2
+    800070c4:	5c850513          	addi	a0,a0,1480 # 80009688 <_ZZ13printInteger1mE6digits+0x5b8>
+    800070c8:	00001097          	auipc	ra,0x1
+    800070cc:	804080e7          	jalr	-2044(ra) # 800078cc <panic>
+    800070d0:	0ff7f713          	andi	a4,a5,255
+    800070d4:	00900693          	li	a3,9
+    800070d8:	04d70063          	beq	a4,a3,80007118 <kerneltrap+0xac>
+    800070dc:	fff00713          	li	a4,-1
+    800070e0:	03f71713          	slli	a4,a4,0x3f
+    800070e4:	00170713          	addi	a4,a4,1
+    800070e8:	fae798e3          	bne	a5,a4,80007098 <kerneltrap+0x2c>
+    800070ec:	00000097          	auipc	ra,0x0
+    800070f0:	e00080e7          	jalr	-512(ra) # 80006eec <cpuid>
+    800070f4:	06050663          	beqz	a0,80007160 <kerneltrap+0xf4>
+    800070f8:	144027f3          	csrr	a5,sip
+    800070fc:	ffd7f793          	andi	a5,a5,-3
+    80007100:	14479073          	csrw	sip,a5
+    80007104:	01813083          	ld	ra,24(sp)
+    80007108:	01013403          	ld	s0,16(sp)
+    8000710c:	00813483          	ld	s1,8(sp)
+    80007110:	02010113          	addi	sp,sp,32
+    80007114:	00008067          	ret
+    80007118:	00000097          	auipc	ra,0x0
+    8000711c:	3cc080e7          	jalr	972(ra) # 800074e4 <plic_claim>
+    80007120:	00a00793          	li	a5,10
+    80007124:	00050493          	mv	s1,a0
+    80007128:	06f50863          	beq	a0,a5,80007198 <kerneltrap+0x12c>
+    8000712c:	fc050ce3          	beqz	a0,80007104 <kerneltrap+0x98>
+    80007130:	00050593          	mv	a1,a0
+    80007134:	00002517          	auipc	a0,0x2
+    80007138:	50c50513          	addi	a0,a0,1292 # 80009640 <_ZZ13printInteger1mE6digits+0x570>
+    8000713c:	00000097          	auipc	ra,0x0
+    80007140:	7ec080e7          	jalr	2028(ra) # 80007928 <__printf>
+    80007144:	01013403          	ld	s0,16(sp)
+    80007148:	01813083          	ld	ra,24(sp)
+    8000714c:	00048513          	mv	a0,s1
+    80007150:	00813483          	ld	s1,8(sp)
+    80007154:	02010113          	addi	sp,sp,32
+    80007158:	00000317          	auipc	t1,0x0
+    8000715c:	3c430067          	jr	964(t1) # 8000751c <plic_complete>
+    80007160:	00006517          	auipc	a0,0x6
+    80007164:	b9050513          	addi	a0,a0,-1136 # 8000ccf0 <tickslock>
+    80007168:	00001097          	auipc	ra,0x1
+    8000716c:	494080e7          	jalr	1172(ra) # 800085fc <acquire>
+    80007170:	00005717          	auipc	a4,0x5
+    80007174:	98470713          	addi	a4,a4,-1660 # 8000baf4 <ticks>
+    80007178:	00072783          	lw	a5,0(a4)
+    8000717c:	00006517          	auipc	a0,0x6
+    80007180:	b7450513          	addi	a0,a0,-1164 # 8000ccf0 <tickslock>
+    80007184:	0017879b          	addiw	a5,a5,1
+    80007188:	00f72023          	sw	a5,0(a4)
+    8000718c:	00001097          	auipc	ra,0x1
+    80007190:	53c080e7          	jalr	1340(ra) # 800086c8 <release>
+    80007194:	f65ff06f          	j	800070f8 <kerneltrap+0x8c>
+    80007198:	00001097          	auipc	ra,0x1
+    8000719c:	098080e7          	jalr	152(ra) # 80008230 <uartintr>
+    800071a0:	fa5ff06f          	j	80007144 <kerneltrap+0xd8>
+    800071a4:	00002517          	auipc	a0,0x2
+    800071a8:	47c50513          	addi	a0,a0,1148 # 80009620 <_ZZ13printInteger1mE6digits+0x550>
+    800071ac:	00000097          	auipc	ra,0x0
+    800071b0:	720080e7          	jalr	1824(ra) # 800078cc <panic>
 
-00000000800070d8 <either_copyin>:
-    800070d8:	ff010113          	addi	sp,sp,-16
-    800070dc:	00813023          	sd	s0,0(sp)
-    800070e0:	00113423          	sd	ra,8(sp)
-    800070e4:	01010413          	addi	s0,sp,16
-    800070e8:	02059463          	bnez	a1,80007110 <either_copyin+0x38>
-    800070ec:	00060593          	mv	a1,a2
-    800070f0:	0006861b          	sext.w	a2,a3
-    800070f4:	00002097          	auipc	ra,0x2
-    800070f8:	c10080e7          	jalr	-1008(ra) # 80008d04 <__memmove>
-    800070fc:	00813083          	ld	ra,8(sp)
-    80007100:	00013403          	ld	s0,0(sp)
-    80007104:	00000513          	li	a0,0
-    80007108:	01010113          	addi	sp,sp,16
-    8000710c:	00008067          	ret
-    80007110:	00002517          	auipc	a0,0x2
-    80007114:	50050513          	addi	a0,a0,1280 # 80009610 <_ZZ13printInteger1mE6digits+0x4d8>
-    80007118:	00001097          	auipc	ra,0x1
-    8000711c:	8e4080e7          	jalr	-1820(ra) # 800079fc <panic>
-
-0000000080007120 <trapinit>:
-    80007120:	ff010113          	addi	sp,sp,-16
-    80007124:	00813423          	sd	s0,8(sp)
-    80007128:	01010413          	addi	s0,sp,16
-    8000712c:	00813403          	ld	s0,8(sp)
-    80007130:	00002597          	auipc	a1,0x2
-    80007134:	50858593          	addi	a1,a1,1288 # 80009638 <_ZZ13printInteger1mE6digits+0x500>
-    80007138:	00006517          	auipc	a0,0x6
-    8000713c:	b1850513          	addi	a0,a0,-1256 # 8000cc50 <tickslock>
-    80007140:	01010113          	addi	sp,sp,16
-    80007144:	00001317          	auipc	t1,0x1
-    80007148:	5c430067          	jr	1476(t1) # 80008708 <initlock>
-
-000000008000714c <trapinithart>:
-    8000714c:	ff010113          	addi	sp,sp,-16
-    80007150:	00813423          	sd	s0,8(sp)
-    80007154:	01010413          	addi	s0,sp,16
-    80007158:	00000797          	auipc	a5,0x0
-    8000715c:	2f878793          	addi	a5,a5,760 # 80007450 <kernelvec>
-    80007160:	10579073          	csrw	stvec,a5
-    80007164:	00813403          	ld	s0,8(sp)
-    80007168:	01010113          	addi	sp,sp,16
-    8000716c:	00008067          	ret
-
-0000000080007170 <usertrap>:
-    80007170:	ff010113          	addi	sp,sp,-16
-    80007174:	00813423          	sd	s0,8(sp)
-    80007178:	01010413          	addi	s0,sp,16
-    8000717c:	00813403          	ld	s0,8(sp)
-    80007180:	01010113          	addi	sp,sp,16
-    80007184:	00008067          	ret
-
-0000000080007188 <usertrapret>:
-    80007188:	ff010113          	addi	sp,sp,-16
-    8000718c:	00813423          	sd	s0,8(sp)
-    80007190:	01010413          	addi	s0,sp,16
-    80007194:	00813403          	ld	s0,8(sp)
-    80007198:	01010113          	addi	sp,sp,16
-    8000719c:	00008067          	ret
-
-00000000800071a0 <kerneltrap>:
-    800071a0:	fe010113          	addi	sp,sp,-32
-    800071a4:	00813823          	sd	s0,16(sp)
-    800071a8:	00113c23          	sd	ra,24(sp)
-    800071ac:	00913423          	sd	s1,8(sp)
-    800071b0:	02010413          	addi	s0,sp,32
-    800071b4:	142025f3          	csrr	a1,scause
-    800071b8:	100027f3          	csrr	a5,sstatus
-    800071bc:	0027f793          	andi	a5,a5,2
-    800071c0:	10079c63          	bnez	a5,800072d8 <kerneltrap+0x138>
-    800071c4:	142027f3          	csrr	a5,scause
-    800071c8:	0207ce63          	bltz	a5,80007204 <kerneltrap+0x64>
-    800071cc:	00002517          	auipc	a0,0x2
-    800071d0:	4b450513          	addi	a0,a0,1204 # 80009680 <_ZZ13printInteger1mE6digits+0x548>
+00000000800071b4 <clockintr>:
+    800071b4:	fe010113          	addi	sp,sp,-32
+    800071b8:	00813823          	sd	s0,16(sp)
+    800071bc:	00913423          	sd	s1,8(sp)
+    800071c0:	00113c23          	sd	ra,24(sp)
+    800071c4:	02010413          	addi	s0,sp,32
+    800071c8:	00006497          	auipc	s1,0x6
+    800071cc:	b2848493          	addi	s1,s1,-1240 # 8000ccf0 <tickslock>
+    800071d0:	00048513          	mv	a0,s1
     800071d4:	00001097          	auipc	ra,0x1
-    800071d8:	884080e7          	jalr	-1916(ra) # 80007a58 <__printf>
-    800071dc:	141025f3          	csrr	a1,sepc
-    800071e0:	14302673          	csrr	a2,stval
-    800071e4:	00002517          	auipc	a0,0x2
-    800071e8:	4ac50513          	addi	a0,a0,1196 # 80009690 <_ZZ13printInteger1mE6digits+0x558>
-    800071ec:	00001097          	auipc	ra,0x1
-    800071f0:	86c080e7          	jalr	-1940(ra) # 80007a58 <__printf>
-    800071f4:	00002517          	auipc	a0,0x2
-    800071f8:	4b450513          	addi	a0,a0,1204 # 800096a8 <_ZZ13printInteger1mE6digits+0x570>
-    800071fc:	00001097          	auipc	ra,0x1
-    80007200:	800080e7          	jalr	-2048(ra) # 800079fc <panic>
-    80007204:	0ff7f713          	andi	a4,a5,255
-    80007208:	00900693          	li	a3,9
-    8000720c:	04d70063          	beq	a4,a3,8000724c <kerneltrap+0xac>
-    80007210:	fff00713          	li	a4,-1
-    80007214:	03f71713          	slli	a4,a4,0x3f
-    80007218:	00170713          	addi	a4,a4,1
-    8000721c:	fae798e3          	bne	a5,a4,800071cc <kerneltrap+0x2c>
-    80007220:	00000097          	auipc	ra,0x0
-    80007224:	e00080e7          	jalr	-512(ra) # 80007020 <cpuid>
-    80007228:	06050663          	beqz	a0,80007294 <kerneltrap+0xf4>
-    8000722c:	144027f3          	csrr	a5,sip
-    80007230:	ffd7f793          	andi	a5,a5,-3
-    80007234:	14479073          	csrw	sip,a5
-    80007238:	01813083          	ld	ra,24(sp)
-    8000723c:	01013403          	ld	s0,16(sp)
-    80007240:	00813483          	ld	s1,8(sp)
-    80007244:	02010113          	addi	sp,sp,32
-    80007248:	00008067          	ret
-    8000724c:	00000097          	auipc	ra,0x0
-    80007250:	3c8080e7          	jalr	968(ra) # 80007614 <plic_claim>
-    80007254:	00a00793          	li	a5,10
-    80007258:	00050493          	mv	s1,a0
-    8000725c:	06f50863          	beq	a0,a5,800072cc <kerneltrap+0x12c>
-    80007260:	fc050ce3          	beqz	a0,80007238 <kerneltrap+0x98>
-    80007264:	00050593          	mv	a1,a0
-    80007268:	00002517          	auipc	a0,0x2
-    8000726c:	3f850513          	addi	a0,a0,1016 # 80009660 <_ZZ13printInteger1mE6digits+0x528>
-    80007270:	00000097          	auipc	ra,0x0
-    80007274:	7e8080e7          	jalr	2024(ra) # 80007a58 <__printf>
-    80007278:	01013403          	ld	s0,16(sp)
-    8000727c:	01813083          	ld	ra,24(sp)
-    80007280:	00048513          	mv	a0,s1
-    80007284:	00813483          	ld	s1,8(sp)
+    800071d8:	428080e7          	jalr	1064(ra) # 800085fc <acquire>
+    800071dc:	00005717          	auipc	a4,0x5
+    800071e0:	91870713          	addi	a4,a4,-1768 # 8000baf4 <ticks>
+    800071e4:	00072783          	lw	a5,0(a4)
+    800071e8:	01013403          	ld	s0,16(sp)
+    800071ec:	01813083          	ld	ra,24(sp)
+    800071f0:	00048513          	mv	a0,s1
+    800071f4:	0017879b          	addiw	a5,a5,1
+    800071f8:	00813483          	ld	s1,8(sp)
+    800071fc:	00f72023          	sw	a5,0(a4)
+    80007200:	02010113          	addi	sp,sp,32
+    80007204:	00001317          	auipc	t1,0x1
+    80007208:	4c430067          	jr	1220(t1) # 800086c8 <release>
+
+000000008000720c <devintr>:
+    8000720c:	142027f3          	csrr	a5,scause
+    80007210:	00000513          	li	a0,0
+    80007214:	0007c463          	bltz	a5,8000721c <devintr+0x10>
+    80007218:	00008067          	ret
+    8000721c:	fe010113          	addi	sp,sp,-32
+    80007220:	00813823          	sd	s0,16(sp)
+    80007224:	00113c23          	sd	ra,24(sp)
+    80007228:	00913423          	sd	s1,8(sp)
+    8000722c:	02010413          	addi	s0,sp,32
+    80007230:	0ff7f713          	andi	a4,a5,255
+    80007234:	00900693          	li	a3,9
+    80007238:	04d70c63          	beq	a4,a3,80007290 <devintr+0x84>
+    8000723c:	fff00713          	li	a4,-1
+    80007240:	03f71713          	slli	a4,a4,0x3f
+    80007244:	00170713          	addi	a4,a4,1
+    80007248:	00e78c63          	beq	a5,a4,80007260 <devintr+0x54>
+    8000724c:	01813083          	ld	ra,24(sp)
+    80007250:	01013403          	ld	s0,16(sp)
+    80007254:	00813483          	ld	s1,8(sp)
+    80007258:	02010113          	addi	sp,sp,32
+    8000725c:	00008067          	ret
+    80007260:	00000097          	auipc	ra,0x0
+    80007264:	c8c080e7          	jalr	-884(ra) # 80006eec <cpuid>
+    80007268:	06050663          	beqz	a0,800072d4 <devintr+0xc8>
+    8000726c:	144027f3          	csrr	a5,sip
+    80007270:	ffd7f793          	andi	a5,a5,-3
+    80007274:	14479073          	csrw	sip,a5
+    80007278:	01813083          	ld	ra,24(sp)
+    8000727c:	01013403          	ld	s0,16(sp)
+    80007280:	00813483          	ld	s1,8(sp)
+    80007284:	00200513          	li	a0,2
     80007288:	02010113          	addi	sp,sp,32
-    8000728c:	00000317          	auipc	t1,0x0
-    80007290:	3c030067          	jr	960(t1) # 8000764c <plic_complete>
-    80007294:	00006517          	auipc	a0,0x6
-    80007298:	9bc50513          	addi	a0,a0,-1604 # 8000cc50 <tickslock>
-    8000729c:	00001097          	auipc	ra,0x1
-    800072a0:	490080e7          	jalr	1168(ra) # 8000872c <acquire>
-    800072a4:	00004717          	auipc	a4,0x4
-    800072a8:	7b070713          	addi	a4,a4,1968 # 8000ba54 <ticks>
-    800072ac:	00072783          	lw	a5,0(a4)
-    800072b0:	00006517          	auipc	a0,0x6
-    800072b4:	9a050513          	addi	a0,a0,-1632 # 8000cc50 <tickslock>
-    800072b8:	0017879b          	addiw	a5,a5,1
-    800072bc:	00f72023          	sw	a5,0(a4)
-    800072c0:	00001097          	auipc	ra,0x1
-    800072c4:	538080e7          	jalr	1336(ra) # 800087f8 <release>
-    800072c8:	f65ff06f          	j	8000722c <kerneltrap+0x8c>
-    800072cc:	00001097          	auipc	ra,0x1
-    800072d0:	094080e7          	jalr	148(ra) # 80008360 <uartintr>
-    800072d4:	fa5ff06f          	j	80007278 <kerneltrap+0xd8>
-    800072d8:	00002517          	auipc	a0,0x2
-    800072dc:	36850513          	addi	a0,a0,872 # 80009640 <_ZZ13printInteger1mE6digits+0x508>
-    800072e0:	00000097          	auipc	ra,0x0
-    800072e4:	71c080e7          	jalr	1820(ra) # 800079fc <panic>
-
-00000000800072e8 <clockintr>:
-    800072e8:	fe010113          	addi	sp,sp,-32
-    800072ec:	00813823          	sd	s0,16(sp)
-    800072f0:	00913423          	sd	s1,8(sp)
-    800072f4:	00113c23          	sd	ra,24(sp)
-    800072f8:	02010413          	addi	s0,sp,32
-    800072fc:	00006497          	auipc	s1,0x6
-    80007300:	95448493          	addi	s1,s1,-1708 # 8000cc50 <tickslock>
-    80007304:	00048513          	mv	a0,s1
-    80007308:	00001097          	auipc	ra,0x1
-    8000730c:	424080e7          	jalr	1060(ra) # 8000872c <acquire>
-    80007310:	00004717          	auipc	a4,0x4
-    80007314:	74470713          	addi	a4,a4,1860 # 8000ba54 <ticks>
-    80007318:	00072783          	lw	a5,0(a4)
-    8000731c:	01013403          	ld	s0,16(sp)
-    80007320:	01813083          	ld	ra,24(sp)
-    80007324:	00048513          	mv	a0,s1
-    80007328:	0017879b          	addiw	a5,a5,1
-    8000732c:	00813483          	ld	s1,8(sp)
-    80007330:	00f72023          	sw	a5,0(a4)
-    80007334:	02010113          	addi	sp,sp,32
-    80007338:	00001317          	auipc	t1,0x1
-    8000733c:	4c030067          	jr	1216(t1) # 800087f8 <release>
-
-0000000080007340 <devintr>:
-    80007340:	142027f3          	csrr	a5,scause
-    80007344:	00000513          	li	a0,0
-    80007348:	0007c463          	bltz	a5,80007350 <devintr+0x10>
-    8000734c:	00008067          	ret
-    80007350:	fe010113          	addi	sp,sp,-32
-    80007354:	00813823          	sd	s0,16(sp)
-    80007358:	00113c23          	sd	ra,24(sp)
-    8000735c:	00913423          	sd	s1,8(sp)
-    80007360:	02010413          	addi	s0,sp,32
-    80007364:	0ff7f713          	andi	a4,a5,255
-    80007368:	00900693          	li	a3,9
-    8000736c:	04d70c63          	beq	a4,a3,800073c4 <devintr+0x84>
-    80007370:	fff00713          	li	a4,-1
-    80007374:	03f71713          	slli	a4,a4,0x3f
-    80007378:	00170713          	addi	a4,a4,1
-    8000737c:	00e78c63          	beq	a5,a4,80007394 <devintr+0x54>
-    80007380:	01813083          	ld	ra,24(sp)
-    80007384:	01013403          	ld	s0,16(sp)
-    80007388:	00813483          	ld	s1,8(sp)
-    8000738c:	02010113          	addi	sp,sp,32
-    80007390:	00008067          	ret
-    80007394:	00000097          	auipc	ra,0x0
-    80007398:	c8c080e7          	jalr	-884(ra) # 80007020 <cpuid>
-    8000739c:	06050663          	beqz	a0,80007408 <devintr+0xc8>
-    800073a0:	144027f3          	csrr	a5,sip
-    800073a4:	ffd7f793          	andi	a5,a5,-3
-    800073a8:	14479073          	csrw	sip,a5
-    800073ac:	01813083          	ld	ra,24(sp)
-    800073b0:	01013403          	ld	s0,16(sp)
-    800073b4:	00813483          	ld	s1,8(sp)
-    800073b8:	00200513          	li	a0,2
-    800073bc:	02010113          	addi	sp,sp,32
-    800073c0:	00008067          	ret
-    800073c4:	00000097          	auipc	ra,0x0
-    800073c8:	250080e7          	jalr	592(ra) # 80007614 <plic_claim>
-    800073cc:	00a00793          	li	a5,10
-    800073d0:	00050493          	mv	s1,a0
-    800073d4:	06f50663          	beq	a0,a5,80007440 <devintr+0x100>
-    800073d8:	00100513          	li	a0,1
-    800073dc:	fa0482e3          	beqz	s1,80007380 <devintr+0x40>
-    800073e0:	00048593          	mv	a1,s1
-    800073e4:	00002517          	auipc	a0,0x2
-    800073e8:	27c50513          	addi	a0,a0,636 # 80009660 <_ZZ13printInteger1mE6digits+0x528>
-    800073ec:	00000097          	auipc	ra,0x0
-    800073f0:	66c080e7          	jalr	1644(ra) # 80007a58 <__printf>
-    800073f4:	00048513          	mv	a0,s1
-    800073f8:	00000097          	auipc	ra,0x0
-    800073fc:	254080e7          	jalr	596(ra) # 8000764c <plic_complete>
-    80007400:	00100513          	li	a0,1
-    80007404:	f7dff06f          	j	80007380 <devintr+0x40>
-    80007408:	00006517          	auipc	a0,0x6
-    8000740c:	84850513          	addi	a0,a0,-1976 # 8000cc50 <tickslock>
-    80007410:	00001097          	auipc	ra,0x1
-    80007414:	31c080e7          	jalr	796(ra) # 8000872c <acquire>
-    80007418:	00004717          	auipc	a4,0x4
-    8000741c:	63c70713          	addi	a4,a4,1596 # 8000ba54 <ticks>
-    80007420:	00072783          	lw	a5,0(a4)
-    80007424:	00006517          	auipc	a0,0x6
-    80007428:	82c50513          	addi	a0,a0,-2004 # 8000cc50 <tickslock>
-    8000742c:	0017879b          	addiw	a5,a5,1
-    80007430:	00f72023          	sw	a5,0(a4)
-    80007434:	00001097          	auipc	ra,0x1
-    80007438:	3c4080e7          	jalr	964(ra) # 800087f8 <release>
-    8000743c:	f65ff06f          	j	800073a0 <devintr+0x60>
-    80007440:	00001097          	auipc	ra,0x1
-    80007444:	f20080e7          	jalr	-224(ra) # 80008360 <uartintr>
-    80007448:	fadff06f          	j	800073f4 <devintr+0xb4>
-    8000744c:	0000                	unimp
+    8000728c:	00008067          	ret
+    80007290:	00000097          	auipc	ra,0x0
+    80007294:	254080e7          	jalr	596(ra) # 800074e4 <plic_claim>
+    80007298:	00a00793          	li	a5,10
+    8000729c:	00050493          	mv	s1,a0
+    800072a0:	06f50663          	beq	a0,a5,8000730c <devintr+0x100>
+    800072a4:	00100513          	li	a0,1
+    800072a8:	fa0482e3          	beqz	s1,8000724c <devintr+0x40>
+    800072ac:	00048593          	mv	a1,s1
+    800072b0:	00002517          	auipc	a0,0x2
+    800072b4:	39050513          	addi	a0,a0,912 # 80009640 <_ZZ13printInteger1mE6digits+0x570>
+    800072b8:	00000097          	auipc	ra,0x0
+    800072bc:	670080e7          	jalr	1648(ra) # 80007928 <__printf>
+    800072c0:	00048513          	mv	a0,s1
+    800072c4:	00000097          	auipc	ra,0x0
+    800072c8:	258080e7          	jalr	600(ra) # 8000751c <plic_complete>
+    800072cc:	00100513          	li	a0,1
+    800072d0:	f7dff06f          	j	8000724c <devintr+0x40>
+    800072d4:	00006517          	auipc	a0,0x6
+    800072d8:	a1c50513          	addi	a0,a0,-1508 # 8000ccf0 <tickslock>
+    800072dc:	00001097          	auipc	ra,0x1
+    800072e0:	320080e7          	jalr	800(ra) # 800085fc <acquire>
+    800072e4:	00005717          	auipc	a4,0x5
+    800072e8:	81070713          	addi	a4,a4,-2032 # 8000baf4 <ticks>
+    800072ec:	00072783          	lw	a5,0(a4)
+    800072f0:	00006517          	auipc	a0,0x6
+    800072f4:	a0050513          	addi	a0,a0,-1536 # 8000ccf0 <tickslock>
+    800072f8:	0017879b          	addiw	a5,a5,1
+    800072fc:	00f72023          	sw	a5,0(a4)
+    80007300:	00001097          	auipc	ra,0x1
+    80007304:	3c8080e7          	jalr	968(ra) # 800086c8 <release>
+    80007308:	f65ff06f          	j	8000726c <devintr+0x60>
+    8000730c:	00001097          	auipc	ra,0x1
+    80007310:	f24080e7          	jalr	-220(ra) # 80008230 <uartintr>
+    80007314:	fadff06f          	j	800072c0 <devintr+0xb4>
 	...
 
-0000000080007450 <kernelvec>:
-    80007450:	f0010113          	addi	sp,sp,-256
-    80007454:	00113023          	sd	ra,0(sp)
-    80007458:	00213423          	sd	sp,8(sp)
-    8000745c:	00313823          	sd	gp,16(sp)
-    80007460:	00413c23          	sd	tp,24(sp)
-    80007464:	02513023          	sd	t0,32(sp)
-    80007468:	02613423          	sd	t1,40(sp)
-    8000746c:	02713823          	sd	t2,48(sp)
-    80007470:	02813c23          	sd	s0,56(sp)
-    80007474:	04913023          	sd	s1,64(sp)
-    80007478:	04a13423          	sd	a0,72(sp)
-    8000747c:	04b13823          	sd	a1,80(sp)
-    80007480:	04c13c23          	sd	a2,88(sp)
-    80007484:	06d13023          	sd	a3,96(sp)
-    80007488:	06e13423          	sd	a4,104(sp)
-    8000748c:	06f13823          	sd	a5,112(sp)
-    80007490:	07013c23          	sd	a6,120(sp)
-    80007494:	09113023          	sd	a7,128(sp)
-    80007498:	09213423          	sd	s2,136(sp)
-    8000749c:	09313823          	sd	s3,144(sp)
-    800074a0:	09413c23          	sd	s4,152(sp)
-    800074a4:	0b513023          	sd	s5,160(sp)
-    800074a8:	0b613423          	sd	s6,168(sp)
-    800074ac:	0b713823          	sd	s7,176(sp)
-    800074b0:	0b813c23          	sd	s8,184(sp)
-    800074b4:	0d913023          	sd	s9,192(sp)
-    800074b8:	0da13423          	sd	s10,200(sp)
-    800074bc:	0db13823          	sd	s11,208(sp)
-    800074c0:	0dc13c23          	sd	t3,216(sp)
-    800074c4:	0fd13023          	sd	t4,224(sp)
-    800074c8:	0fe13423          	sd	t5,232(sp)
-    800074cc:	0ff13823          	sd	t6,240(sp)
-    800074d0:	cd1ff0ef          	jal	ra,800071a0 <kerneltrap>
-    800074d4:	00013083          	ld	ra,0(sp)
-    800074d8:	00813103          	ld	sp,8(sp)
-    800074dc:	01013183          	ld	gp,16(sp)
-    800074e0:	02013283          	ld	t0,32(sp)
-    800074e4:	02813303          	ld	t1,40(sp)
-    800074e8:	03013383          	ld	t2,48(sp)
-    800074ec:	03813403          	ld	s0,56(sp)
-    800074f0:	04013483          	ld	s1,64(sp)
-    800074f4:	04813503          	ld	a0,72(sp)
-    800074f8:	05013583          	ld	a1,80(sp)
-    800074fc:	05813603          	ld	a2,88(sp)
-    80007500:	06013683          	ld	a3,96(sp)
-    80007504:	06813703          	ld	a4,104(sp)
-    80007508:	07013783          	ld	a5,112(sp)
-    8000750c:	07813803          	ld	a6,120(sp)
-    80007510:	08013883          	ld	a7,128(sp)
-    80007514:	08813903          	ld	s2,136(sp)
-    80007518:	09013983          	ld	s3,144(sp)
-    8000751c:	09813a03          	ld	s4,152(sp)
-    80007520:	0a013a83          	ld	s5,160(sp)
-    80007524:	0a813b03          	ld	s6,168(sp)
-    80007528:	0b013b83          	ld	s7,176(sp)
-    8000752c:	0b813c03          	ld	s8,184(sp)
-    80007530:	0c013c83          	ld	s9,192(sp)
-    80007534:	0c813d03          	ld	s10,200(sp)
-    80007538:	0d013d83          	ld	s11,208(sp)
-    8000753c:	0d813e03          	ld	t3,216(sp)
-    80007540:	0e013e83          	ld	t4,224(sp)
-    80007544:	0e813f03          	ld	t5,232(sp)
-    80007548:	0f013f83          	ld	t6,240(sp)
-    8000754c:	10010113          	addi	sp,sp,256
-    80007550:	10200073          	sret
-    80007554:	00000013          	nop
-    80007558:	00000013          	nop
-    8000755c:	00000013          	nop
+0000000080007320 <kernelvec>:
+    80007320:	f0010113          	addi	sp,sp,-256
+    80007324:	00113023          	sd	ra,0(sp)
+    80007328:	00213423          	sd	sp,8(sp)
+    8000732c:	00313823          	sd	gp,16(sp)
+    80007330:	00413c23          	sd	tp,24(sp)
+    80007334:	02513023          	sd	t0,32(sp)
+    80007338:	02613423          	sd	t1,40(sp)
+    8000733c:	02713823          	sd	t2,48(sp)
+    80007340:	02813c23          	sd	s0,56(sp)
+    80007344:	04913023          	sd	s1,64(sp)
+    80007348:	04a13423          	sd	a0,72(sp)
+    8000734c:	04b13823          	sd	a1,80(sp)
+    80007350:	04c13c23          	sd	a2,88(sp)
+    80007354:	06d13023          	sd	a3,96(sp)
+    80007358:	06e13423          	sd	a4,104(sp)
+    8000735c:	06f13823          	sd	a5,112(sp)
+    80007360:	07013c23          	sd	a6,120(sp)
+    80007364:	09113023          	sd	a7,128(sp)
+    80007368:	09213423          	sd	s2,136(sp)
+    8000736c:	09313823          	sd	s3,144(sp)
+    80007370:	09413c23          	sd	s4,152(sp)
+    80007374:	0b513023          	sd	s5,160(sp)
+    80007378:	0b613423          	sd	s6,168(sp)
+    8000737c:	0b713823          	sd	s7,176(sp)
+    80007380:	0b813c23          	sd	s8,184(sp)
+    80007384:	0d913023          	sd	s9,192(sp)
+    80007388:	0da13423          	sd	s10,200(sp)
+    8000738c:	0db13823          	sd	s11,208(sp)
+    80007390:	0dc13c23          	sd	t3,216(sp)
+    80007394:	0fd13023          	sd	t4,224(sp)
+    80007398:	0fe13423          	sd	t5,232(sp)
+    8000739c:	0ff13823          	sd	t6,240(sp)
+    800073a0:	ccdff0ef          	jal	ra,8000706c <kerneltrap>
+    800073a4:	00013083          	ld	ra,0(sp)
+    800073a8:	00813103          	ld	sp,8(sp)
+    800073ac:	01013183          	ld	gp,16(sp)
+    800073b0:	02013283          	ld	t0,32(sp)
+    800073b4:	02813303          	ld	t1,40(sp)
+    800073b8:	03013383          	ld	t2,48(sp)
+    800073bc:	03813403          	ld	s0,56(sp)
+    800073c0:	04013483          	ld	s1,64(sp)
+    800073c4:	04813503          	ld	a0,72(sp)
+    800073c8:	05013583          	ld	a1,80(sp)
+    800073cc:	05813603          	ld	a2,88(sp)
+    800073d0:	06013683          	ld	a3,96(sp)
+    800073d4:	06813703          	ld	a4,104(sp)
+    800073d8:	07013783          	ld	a5,112(sp)
+    800073dc:	07813803          	ld	a6,120(sp)
+    800073e0:	08013883          	ld	a7,128(sp)
+    800073e4:	08813903          	ld	s2,136(sp)
+    800073e8:	09013983          	ld	s3,144(sp)
+    800073ec:	09813a03          	ld	s4,152(sp)
+    800073f0:	0a013a83          	ld	s5,160(sp)
+    800073f4:	0a813b03          	ld	s6,168(sp)
+    800073f8:	0b013b83          	ld	s7,176(sp)
+    800073fc:	0b813c03          	ld	s8,184(sp)
+    80007400:	0c013c83          	ld	s9,192(sp)
+    80007404:	0c813d03          	ld	s10,200(sp)
+    80007408:	0d013d83          	ld	s11,208(sp)
+    8000740c:	0d813e03          	ld	t3,216(sp)
+    80007410:	0e013e83          	ld	t4,224(sp)
+    80007414:	0e813f03          	ld	t5,232(sp)
+    80007418:	0f013f83          	ld	t6,240(sp)
+    8000741c:	10010113          	addi	sp,sp,256
+    80007420:	10200073          	sret
+    80007424:	00000013          	nop
+    80007428:	00000013          	nop
+    8000742c:	00000013          	nop
 
-0000000080007560 <timervec>:
-    80007560:	34051573          	csrrw	a0,mscratch,a0
-    80007564:	00b53023          	sd	a1,0(a0)
-    80007568:	00c53423          	sd	a2,8(a0)
-    8000756c:	00d53823          	sd	a3,16(a0)
-    80007570:	01853583          	ld	a1,24(a0)
-    80007574:	02053603          	ld	a2,32(a0)
-    80007578:	0005b683          	ld	a3,0(a1)
-    8000757c:	00c686b3          	add	a3,a3,a2
-    80007580:	00d5b023          	sd	a3,0(a1)
-    80007584:	00200593          	li	a1,2
-    80007588:	14459073          	csrw	sip,a1
-    8000758c:	01053683          	ld	a3,16(a0)
-    80007590:	00853603          	ld	a2,8(a0)
-    80007594:	00053583          	ld	a1,0(a0)
-    80007598:	34051573          	csrrw	a0,mscratch,a0
-    8000759c:	30200073          	mret
+0000000080007430 <timervec>:
+    80007430:	34051573          	csrrw	a0,mscratch,a0
+    80007434:	00b53023          	sd	a1,0(a0)
+    80007438:	00c53423          	sd	a2,8(a0)
+    8000743c:	00d53823          	sd	a3,16(a0)
+    80007440:	01853583          	ld	a1,24(a0)
+    80007444:	02053603          	ld	a2,32(a0)
+    80007448:	0005b683          	ld	a3,0(a1)
+    8000744c:	00c686b3          	add	a3,a3,a2
+    80007450:	00d5b023          	sd	a3,0(a1)
+    80007454:	00200593          	li	a1,2
+    80007458:	14459073          	csrw	sip,a1
+    8000745c:	01053683          	ld	a3,16(a0)
+    80007460:	00853603          	ld	a2,8(a0)
+    80007464:	00053583          	ld	a1,0(a0)
+    80007468:	34051573          	csrrw	a0,mscratch,a0
+    8000746c:	30200073          	mret
 
-00000000800075a0 <plicinit>:
-    800075a0:	ff010113          	addi	sp,sp,-16
-    800075a4:	00813423          	sd	s0,8(sp)
-    800075a8:	01010413          	addi	s0,sp,16
-    800075ac:	00813403          	ld	s0,8(sp)
-    800075b0:	0c0007b7          	lui	a5,0xc000
-    800075b4:	00100713          	li	a4,1
-    800075b8:	02e7a423          	sw	a4,40(a5) # c000028 <_entry-0x73ffffd8>
-    800075bc:	00e7a223          	sw	a4,4(a5)
-    800075c0:	01010113          	addi	sp,sp,16
-    800075c4:	00008067          	ret
+0000000080007470 <plicinit>:
+    80007470:	ff010113          	addi	sp,sp,-16
+    80007474:	00813423          	sd	s0,8(sp)
+    80007478:	01010413          	addi	s0,sp,16
+    8000747c:	00813403          	ld	s0,8(sp)
+    80007480:	0c0007b7          	lui	a5,0xc000
+    80007484:	00100713          	li	a4,1
+    80007488:	02e7a423          	sw	a4,40(a5) # c000028 <_entry-0x73ffffd8>
+    8000748c:	00e7a223          	sw	a4,4(a5)
+    80007490:	01010113          	addi	sp,sp,16
+    80007494:	00008067          	ret
 
-00000000800075c8 <plicinithart>:
-    800075c8:	ff010113          	addi	sp,sp,-16
-    800075cc:	00813023          	sd	s0,0(sp)
-    800075d0:	00113423          	sd	ra,8(sp)
-    800075d4:	01010413          	addi	s0,sp,16
-    800075d8:	00000097          	auipc	ra,0x0
-    800075dc:	a48080e7          	jalr	-1464(ra) # 80007020 <cpuid>
-    800075e0:	0085171b          	slliw	a4,a0,0x8
-    800075e4:	0c0027b7          	lui	a5,0xc002
-    800075e8:	00e787b3          	add	a5,a5,a4
-    800075ec:	40200713          	li	a4,1026
-    800075f0:	08e7a023          	sw	a4,128(a5) # c002080 <_entry-0x73ffdf80>
-    800075f4:	00813083          	ld	ra,8(sp)
-    800075f8:	00013403          	ld	s0,0(sp)
-    800075fc:	00d5151b          	slliw	a0,a0,0xd
-    80007600:	0c2017b7          	lui	a5,0xc201
-    80007604:	00a78533          	add	a0,a5,a0
-    80007608:	00052023          	sw	zero,0(a0)
-    8000760c:	01010113          	addi	sp,sp,16
-    80007610:	00008067          	ret
+0000000080007498 <plicinithart>:
+    80007498:	ff010113          	addi	sp,sp,-16
+    8000749c:	00813023          	sd	s0,0(sp)
+    800074a0:	00113423          	sd	ra,8(sp)
+    800074a4:	01010413          	addi	s0,sp,16
+    800074a8:	00000097          	auipc	ra,0x0
+    800074ac:	a44080e7          	jalr	-1468(ra) # 80006eec <cpuid>
+    800074b0:	0085171b          	slliw	a4,a0,0x8
+    800074b4:	0c0027b7          	lui	a5,0xc002
+    800074b8:	00e787b3          	add	a5,a5,a4
+    800074bc:	40200713          	li	a4,1026
+    800074c0:	08e7a023          	sw	a4,128(a5) # c002080 <_entry-0x73ffdf80>
+    800074c4:	00813083          	ld	ra,8(sp)
+    800074c8:	00013403          	ld	s0,0(sp)
+    800074cc:	00d5151b          	slliw	a0,a0,0xd
+    800074d0:	0c2017b7          	lui	a5,0xc201
+    800074d4:	00a78533          	add	a0,a5,a0
+    800074d8:	00052023          	sw	zero,0(a0)
+    800074dc:	01010113          	addi	sp,sp,16
+    800074e0:	00008067          	ret
 
-0000000080007614 <plic_claim>:
-    80007614:	ff010113          	addi	sp,sp,-16
-    80007618:	00813023          	sd	s0,0(sp)
-    8000761c:	00113423          	sd	ra,8(sp)
-    80007620:	01010413          	addi	s0,sp,16
-    80007624:	00000097          	auipc	ra,0x0
-    80007628:	9fc080e7          	jalr	-1540(ra) # 80007020 <cpuid>
-    8000762c:	00813083          	ld	ra,8(sp)
-    80007630:	00013403          	ld	s0,0(sp)
-    80007634:	00d5151b          	slliw	a0,a0,0xd
-    80007638:	0c2017b7          	lui	a5,0xc201
-    8000763c:	00a78533          	add	a0,a5,a0
-    80007640:	00452503          	lw	a0,4(a0)
-    80007644:	01010113          	addi	sp,sp,16
-    80007648:	00008067          	ret
+00000000800074e4 <plic_claim>:
+    800074e4:	ff010113          	addi	sp,sp,-16
+    800074e8:	00813023          	sd	s0,0(sp)
+    800074ec:	00113423          	sd	ra,8(sp)
+    800074f0:	01010413          	addi	s0,sp,16
+    800074f4:	00000097          	auipc	ra,0x0
+    800074f8:	9f8080e7          	jalr	-1544(ra) # 80006eec <cpuid>
+    800074fc:	00813083          	ld	ra,8(sp)
+    80007500:	00013403          	ld	s0,0(sp)
+    80007504:	00d5151b          	slliw	a0,a0,0xd
+    80007508:	0c2017b7          	lui	a5,0xc201
+    8000750c:	00a78533          	add	a0,a5,a0
+    80007510:	00452503          	lw	a0,4(a0)
+    80007514:	01010113          	addi	sp,sp,16
+    80007518:	00008067          	ret
 
-000000008000764c <plic_complete>:
-    8000764c:	fe010113          	addi	sp,sp,-32
-    80007650:	00813823          	sd	s0,16(sp)
-    80007654:	00913423          	sd	s1,8(sp)
-    80007658:	00113c23          	sd	ra,24(sp)
-    8000765c:	02010413          	addi	s0,sp,32
-    80007660:	00050493          	mv	s1,a0
-    80007664:	00000097          	auipc	ra,0x0
-    80007668:	9bc080e7          	jalr	-1604(ra) # 80007020 <cpuid>
-    8000766c:	01813083          	ld	ra,24(sp)
-    80007670:	01013403          	ld	s0,16(sp)
-    80007674:	00d5179b          	slliw	a5,a0,0xd
-    80007678:	0c201737          	lui	a4,0xc201
-    8000767c:	00f707b3          	add	a5,a4,a5
-    80007680:	0097a223          	sw	s1,4(a5) # c201004 <_entry-0x73dfeffc>
-    80007684:	00813483          	ld	s1,8(sp)
-    80007688:	02010113          	addi	sp,sp,32
-    8000768c:	00008067          	ret
+000000008000751c <plic_complete>:
+    8000751c:	fe010113          	addi	sp,sp,-32
+    80007520:	00813823          	sd	s0,16(sp)
+    80007524:	00913423          	sd	s1,8(sp)
+    80007528:	00113c23          	sd	ra,24(sp)
+    8000752c:	02010413          	addi	s0,sp,32
+    80007530:	00050493          	mv	s1,a0
+    80007534:	00000097          	auipc	ra,0x0
+    80007538:	9b8080e7          	jalr	-1608(ra) # 80006eec <cpuid>
+    8000753c:	01813083          	ld	ra,24(sp)
+    80007540:	01013403          	ld	s0,16(sp)
+    80007544:	00d5179b          	slliw	a5,a0,0xd
+    80007548:	0c201737          	lui	a4,0xc201
+    8000754c:	00f707b3          	add	a5,a4,a5
+    80007550:	0097a223          	sw	s1,4(a5) # c201004 <_entry-0x73dfeffc>
+    80007554:	00813483          	ld	s1,8(sp)
+    80007558:	02010113          	addi	sp,sp,32
+    8000755c:	00008067          	ret
 
-0000000080007690 <consolewrite>:
-    80007690:	fb010113          	addi	sp,sp,-80
-    80007694:	04813023          	sd	s0,64(sp)
-    80007698:	04113423          	sd	ra,72(sp)
-    8000769c:	02913c23          	sd	s1,56(sp)
-    800076a0:	03213823          	sd	s2,48(sp)
-    800076a4:	03313423          	sd	s3,40(sp)
-    800076a8:	03413023          	sd	s4,32(sp)
-    800076ac:	01513c23          	sd	s5,24(sp)
-    800076b0:	05010413          	addi	s0,sp,80
-    800076b4:	06c05c63          	blez	a2,8000772c <consolewrite+0x9c>
-    800076b8:	00060993          	mv	s3,a2
-    800076bc:	00050a13          	mv	s4,a0
-    800076c0:	00058493          	mv	s1,a1
-    800076c4:	00000913          	li	s2,0
-    800076c8:	fff00a93          	li	s5,-1
-    800076cc:	01c0006f          	j	800076e8 <consolewrite+0x58>
-    800076d0:	fbf44503          	lbu	a0,-65(s0)
-    800076d4:	0019091b          	addiw	s2,s2,1
-    800076d8:	00148493          	addi	s1,s1,1
-    800076dc:	00001097          	auipc	ra,0x1
-    800076e0:	a9c080e7          	jalr	-1380(ra) # 80008178 <uartputc>
-    800076e4:	03298063          	beq	s3,s2,80007704 <consolewrite+0x74>
-    800076e8:	00048613          	mv	a2,s1
-    800076ec:	00100693          	li	a3,1
-    800076f0:	000a0593          	mv	a1,s4
-    800076f4:	fbf40513          	addi	a0,s0,-65
-    800076f8:	00000097          	auipc	ra,0x0
-    800076fc:	9e0080e7          	jalr	-1568(ra) # 800070d8 <either_copyin>
-    80007700:	fd5518e3          	bne	a0,s5,800076d0 <consolewrite+0x40>
-    80007704:	04813083          	ld	ra,72(sp)
-    80007708:	04013403          	ld	s0,64(sp)
-    8000770c:	03813483          	ld	s1,56(sp)
-    80007710:	02813983          	ld	s3,40(sp)
-    80007714:	02013a03          	ld	s4,32(sp)
-    80007718:	01813a83          	ld	s5,24(sp)
-    8000771c:	00090513          	mv	a0,s2
-    80007720:	03013903          	ld	s2,48(sp)
-    80007724:	05010113          	addi	sp,sp,80
-    80007728:	00008067          	ret
-    8000772c:	00000913          	li	s2,0
-    80007730:	fd5ff06f          	j	80007704 <consolewrite+0x74>
+0000000080007560 <consolewrite>:
+    80007560:	fb010113          	addi	sp,sp,-80
+    80007564:	04813023          	sd	s0,64(sp)
+    80007568:	04113423          	sd	ra,72(sp)
+    8000756c:	02913c23          	sd	s1,56(sp)
+    80007570:	03213823          	sd	s2,48(sp)
+    80007574:	03313423          	sd	s3,40(sp)
+    80007578:	03413023          	sd	s4,32(sp)
+    8000757c:	01513c23          	sd	s5,24(sp)
+    80007580:	05010413          	addi	s0,sp,80
+    80007584:	06c05c63          	blez	a2,800075fc <consolewrite+0x9c>
+    80007588:	00060993          	mv	s3,a2
+    8000758c:	00050a13          	mv	s4,a0
+    80007590:	00058493          	mv	s1,a1
+    80007594:	00000913          	li	s2,0
+    80007598:	fff00a93          	li	s5,-1
+    8000759c:	01c0006f          	j	800075b8 <consolewrite+0x58>
+    800075a0:	fbf44503          	lbu	a0,-65(s0)
+    800075a4:	0019091b          	addiw	s2,s2,1
+    800075a8:	00148493          	addi	s1,s1,1
+    800075ac:	00001097          	auipc	ra,0x1
+    800075b0:	a9c080e7          	jalr	-1380(ra) # 80008048 <uartputc>
+    800075b4:	03298063          	beq	s3,s2,800075d4 <consolewrite+0x74>
+    800075b8:	00048613          	mv	a2,s1
+    800075bc:	00100693          	li	a3,1
+    800075c0:	000a0593          	mv	a1,s4
+    800075c4:	fbf40513          	addi	a0,s0,-65
+    800075c8:	00000097          	auipc	ra,0x0
+    800075cc:	9dc080e7          	jalr	-1572(ra) # 80006fa4 <either_copyin>
+    800075d0:	fd5518e3          	bne	a0,s5,800075a0 <consolewrite+0x40>
+    800075d4:	04813083          	ld	ra,72(sp)
+    800075d8:	04013403          	ld	s0,64(sp)
+    800075dc:	03813483          	ld	s1,56(sp)
+    800075e0:	02813983          	ld	s3,40(sp)
+    800075e4:	02013a03          	ld	s4,32(sp)
+    800075e8:	01813a83          	ld	s5,24(sp)
+    800075ec:	00090513          	mv	a0,s2
+    800075f0:	03013903          	ld	s2,48(sp)
+    800075f4:	05010113          	addi	sp,sp,80
+    800075f8:	00008067          	ret
+    800075fc:	00000913          	li	s2,0
+    80007600:	fd5ff06f          	j	800075d4 <consolewrite+0x74>
 
-0000000080007734 <consoleread>:
-    80007734:	f9010113          	addi	sp,sp,-112
-    80007738:	06813023          	sd	s0,96(sp)
-    8000773c:	04913c23          	sd	s1,88(sp)
-    80007740:	05213823          	sd	s2,80(sp)
-    80007744:	05313423          	sd	s3,72(sp)
-    80007748:	05413023          	sd	s4,64(sp)
-    8000774c:	03513c23          	sd	s5,56(sp)
-    80007750:	03613823          	sd	s6,48(sp)
-    80007754:	03713423          	sd	s7,40(sp)
-    80007758:	03813023          	sd	s8,32(sp)
-    8000775c:	06113423          	sd	ra,104(sp)
-    80007760:	01913c23          	sd	s9,24(sp)
-    80007764:	07010413          	addi	s0,sp,112
-    80007768:	00060b93          	mv	s7,a2
-    8000776c:	00050913          	mv	s2,a0
-    80007770:	00058c13          	mv	s8,a1
-    80007774:	00060b1b          	sext.w	s6,a2
-    80007778:	00005497          	auipc	s1,0x5
-    8000777c:	50048493          	addi	s1,s1,1280 # 8000cc78 <cons>
-    80007780:	00400993          	li	s3,4
-    80007784:	fff00a13          	li	s4,-1
-    80007788:	00a00a93          	li	s5,10
-    8000778c:	05705e63          	blez	s7,800077e8 <consoleread+0xb4>
-    80007790:	09c4a703          	lw	a4,156(s1)
-    80007794:	0984a783          	lw	a5,152(s1)
-    80007798:	0007071b          	sext.w	a4,a4
-    8000779c:	08e78463          	beq	a5,a4,80007824 <consoleread+0xf0>
-    800077a0:	07f7f713          	andi	a4,a5,127
-    800077a4:	00e48733          	add	a4,s1,a4
-    800077a8:	01874703          	lbu	a4,24(a4) # c201018 <_entry-0x73dfefe8>
-    800077ac:	0017869b          	addiw	a3,a5,1
-    800077b0:	08d4ac23          	sw	a3,152(s1)
-    800077b4:	00070c9b          	sext.w	s9,a4
-    800077b8:	0b370663          	beq	a4,s3,80007864 <consoleread+0x130>
-    800077bc:	00100693          	li	a3,1
-    800077c0:	f9f40613          	addi	a2,s0,-97
-    800077c4:	000c0593          	mv	a1,s8
-    800077c8:	00090513          	mv	a0,s2
-    800077cc:	f8e40fa3          	sb	a4,-97(s0)
-    800077d0:	00000097          	auipc	ra,0x0
-    800077d4:	8bc080e7          	jalr	-1860(ra) # 8000708c <either_copyout>
-    800077d8:	01450863          	beq	a0,s4,800077e8 <consoleread+0xb4>
-    800077dc:	001c0c13          	addi	s8,s8,1
-    800077e0:	fffb8b9b          	addiw	s7,s7,-1
-    800077e4:	fb5c94e3          	bne	s9,s5,8000778c <consoleread+0x58>
-    800077e8:	000b851b          	sext.w	a0,s7
-    800077ec:	06813083          	ld	ra,104(sp)
-    800077f0:	06013403          	ld	s0,96(sp)
-    800077f4:	05813483          	ld	s1,88(sp)
-    800077f8:	05013903          	ld	s2,80(sp)
-    800077fc:	04813983          	ld	s3,72(sp)
-    80007800:	04013a03          	ld	s4,64(sp)
-    80007804:	03813a83          	ld	s5,56(sp)
-    80007808:	02813b83          	ld	s7,40(sp)
-    8000780c:	02013c03          	ld	s8,32(sp)
-    80007810:	01813c83          	ld	s9,24(sp)
-    80007814:	40ab053b          	subw	a0,s6,a0
-    80007818:	03013b03          	ld	s6,48(sp)
-    8000781c:	07010113          	addi	sp,sp,112
-    80007820:	00008067          	ret
-    80007824:	00001097          	auipc	ra,0x1
-    80007828:	1d8080e7          	jalr	472(ra) # 800089fc <push_on>
-    8000782c:	0984a703          	lw	a4,152(s1)
-    80007830:	09c4a783          	lw	a5,156(s1)
-    80007834:	0007879b          	sext.w	a5,a5
-    80007838:	fef70ce3          	beq	a4,a5,80007830 <consoleread+0xfc>
-    8000783c:	00001097          	auipc	ra,0x1
-    80007840:	234080e7          	jalr	564(ra) # 80008a70 <pop_on>
-    80007844:	0984a783          	lw	a5,152(s1)
-    80007848:	07f7f713          	andi	a4,a5,127
-    8000784c:	00e48733          	add	a4,s1,a4
-    80007850:	01874703          	lbu	a4,24(a4)
-    80007854:	0017869b          	addiw	a3,a5,1
-    80007858:	08d4ac23          	sw	a3,152(s1)
-    8000785c:	00070c9b          	sext.w	s9,a4
-    80007860:	f5371ee3          	bne	a4,s3,800077bc <consoleread+0x88>
-    80007864:	000b851b          	sext.w	a0,s7
-    80007868:	f96bf2e3          	bgeu	s7,s6,800077ec <consoleread+0xb8>
-    8000786c:	08f4ac23          	sw	a5,152(s1)
-    80007870:	f7dff06f          	j	800077ec <consoleread+0xb8>
+0000000080007604 <consoleread>:
+    80007604:	f9010113          	addi	sp,sp,-112
+    80007608:	06813023          	sd	s0,96(sp)
+    8000760c:	04913c23          	sd	s1,88(sp)
+    80007610:	05213823          	sd	s2,80(sp)
+    80007614:	05313423          	sd	s3,72(sp)
+    80007618:	05413023          	sd	s4,64(sp)
+    8000761c:	03513c23          	sd	s5,56(sp)
+    80007620:	03613823          	sd	s6,48(sp)
+    80007624:	03713423          	sd	s7,40(sp)
+    80007628:	03813023          	sd	s8,32(sp)
+    8000762c:	06113423          	sd	ra,104(sp)
+    80007630:	01913c23          	sd	s9,24(sp)
+    80007634:	07010413          	addi	s0,sp,112
+    80007638:	00060b93          	mv	s7,a2
+    8000763c:	00050913          	mv	s2,a0
+    80007640:	00058c13          	mv	s8,a1
+    80007644:	00060b1b          	sext.w	s6,a2
+    80007648:	00005497          	auipc	s1,0x5
+    8000764c:	6d048493          	addi	s1,s1,1744 # 8000cd18 <cons>
+    80007650:	00400993          	li	s3,4
+    80007654:	fff00a13          	li	s4,-1
+    80007658:	00a00a93          	li	s5,10
+    8000765c:	05705e63          	blez	s7,800076b8 <consoleread+0xb4>
+    80007660:	09c4a703          	lw	a4,156(s1)
+    80007664:	0984a783          	lw	a5,152(s1)
+    80007668:	0007071b          	sext.w	a4,a4
+    8000766c:	08e78463          	beq	a5,a4,800076f4 <consoleread+0xf0>
+    80007670:	07f7f713          	andi	a4,a5,127
+    80007674:	00e48733          	add	a4,s1,a4
+    80007678:	01874703          	lbu	a4,24(a4) # c201018 <_entry-0x73dfefe8>
+    8000767c:	0017869b          	addiw	a3,a5,1
+    80007680:	08d4ac23          	sw	a3,152(s1)
+    80007684:	00070c9b          	sext.w	s9,a4
+    80007688:	0b370663          	beq	a4,s3,80007734 <consoleread+0x130>
+    8000768c:	00100693          	li	a3,1
+    80007690:	f9f40613          	addi	a2,s0,-97
+    80007694:	000c0593          	mv	a1,s8
+    80007698:	00090513          	mv	a0,s2
+    8000769c:	f8e40fa3          	sb	a4,-97(s0)
+    800076a0:	00000097          	auipc	ra,0x0
+    800076a4:	8b8080e7          	jalr	-1864(ra) # 80006f58 <either_copyout>
+    800076a8:	01450863          	beq	a0,s4,800076b8 <consoleread+0xb4>
+    800076ac:	001c0c13          	addi	s8,s8,1
+    800076b0:	fffb8b9b          	addiw	s7,s7,-1
+    800076b4:	fb5c94e3          	bne	s9,s5,8000765c <consoleread+0x58>
+    800076b8:	000b851b          	sext.w	a0,s7
+    800076bc:	06813083          	ld	ra,104(sp)
+    800076c0:	06013403          	ld	s0,96(sp)
+    800076c4:	05813483          	ld	s1,88(sp)
+    800076c8:	05013903          	ld	s2,80(sp)
+    800076cc:	04813983          	ld	s3,72(sp)
+    800076d0:	04013a03          	ld	s4,64(sp)
+    800076d4:	03813a83          	ld	s5,56(sp)
+    800076d8:	02813b83          	ld	s7,40(sp)
+    800076dc:	02013c03          	ld	s8,32(sp)
+    800076e0:	01813c83          	ld	s9,24(sp)
+    800076e4:	40ab053b          	subw	a0,s6,a0
+    800076e8:	03013b03          	ld	s6,48(sp)
+    800076ec:	07010113          	addi	sp,sp,112
+    800076f0:	00008067          	ret
+    800076f4:	00001097          	auipc	ra,0x1
+    800076f8:	1d8080e7          	jalr	472(ra) # 800088cc <push_on>
+    800076fc:	0984a703          	lw	a4,152(s1)
+    80007700:	09c4a783          	lw	a5,156(s1)
+    80007704:	0007879b          	sext.w	a5,a5
+    80007708:	fef70ce3          	beq	a4,a5,80007700 <consoleread+0xfc>
+    8000770c:	00001097          	auipc	ra,0x1
+    80007710:	234080e7          	jalr	564(ra) # 80008940 <pop_on>
+    80007714:	0984a783          	lw	a5,152(s1)
+    80007718:	07f7f713          	andi	a4,a5,127
+    8000771c:	00e48733          	add	a4,s1,a4
+    80007720:	01874703          	lbu	a4,24(a4)
+    80007724:	0017869b          	addiw	a3,a5,1
+    80007728:	08d4ac23          	sw	a3,152(s1)
+    8000772c:	00070c9b          	sext.w	s9,a4
+    80007730:	f5371ee3          	bne	a4,s3,8000768c <consoleread+0x88>
+    80007734:	000b851b          	sext.w	a0,s7
+    80007738:	f96bf2e3          	bgeu	s7,s6,800076bc <consoleread+0xb8>
+    8000773c:	08f4ac23          	sw	a5,152(s1)
+    80007740:	f7dff06f          	j	800076bc <consoleread+0xb8>
 
-0000000080007874 <consputc>:
-    80007874:	10000793          	li	a5,256
-    80007878:	00f50663          	beq	a0,a5,80007884 <consputc+0x10>
-    8000787c:	00001317          	auipc	t1,0x1
-    80007880:	9f430067          	jr	-1548(t1) # 80008270 <uartputc_sync>
-    80007884:	ff010113          	addi	sp,sp,-16
-    80007888:	00113423          	sd	ra,8(sp)
-    8000788c:	00813023          	sd	s0,0(sp)
-    80007890:	01010413          	addi	s0,sp,16
-    80007894:	00800513          	li	a0,8
-    80007898:	00001097          	auipc	ra,0x1
-    8000789c:	9d8080e7          	jalr	-1576(ra) # 80008270 <uartputc_sync>
-    800078a0:	02000513          	li	a0,32
-    800078a4:	00001097          	auipc	ra,0x1
-    800078a8:	9cc080e7          	jalr	-1588(ra) # 80008270 <uartputc_sync>
-    800078ac:	00013403          	ld	s0,0(sp)
-    800078b0:	00813083          	ld	ra,8(sp)
-    800078b4:	00800513          	li	a0,8
-    800078b8:	01010113          	addi	sp,sp,16
-    800078bc:	00001317          	auipc	t1,0x1
-    800078c0:	9b430067          	jr	-1612(t1) # 80008270 <uartputc_sync>
+0000000080007744 <consputc>:
+    80007744:	10000793          	li	a5,256
+    80007748:	00f50663          	beq	a0,a5,80007754 <consputc+0x10>
+    8000774c:	00001317          	auipc	t1,0x1
+    80007750:	9f430067          	jr	-1548(t1) # 80008140 <uartputc_sync>
+    80007754:	ff010113          	addi	sp,sp,-16
+    80007758:	00113423          	sd	ra,8(sp)
+    8000775c:	00813023          	sd	s0,0(sp)
+    80007760:	01010413          	addi	s0,sp,16
+    80007764:	00800513          	li	a0,8
+    80007768:	00001097          	auipc	ra,0x1
+    8000776c:	9d8080e7          	jalr	-1576(ra) # 80008140 <uartputc_sync>
+    80007770:	02000513          	li	a0,32
+    80007774:	00001097          	auipc	ra,0x1
+    80007778:	9cc080e7          	jalr	-1588(ra) # 80008140 <uartputc_sync>
+    8000777c:	00013403          	ld	s0,0(sp)
+    80007780:	00813083          	ld	ra,8(sp)
+    80007784:	00800513          	li	a0,8
+    80007788:	01010113          	addi	sp,sp,16
+    8000778c:	00001317          	auipc	t1,0x1
+    80007790:	9b430067          	jr	-1612(t1) # 80008140 <uartputc_sync>
 
-00000000800078c4 <consoleintr>:
-    800078c4:	fe010113          	addi	sp,sp,-32
-    800078c8:	00813823          	sd	s0,16(sp)
-    800078cc:	00913423          	sd	s1,8(sp)
-    800078d0:	01213023          	sd	s2,0(sp)
-    800078d4:	00113c23          	sd	ra,24(sp)
-    800078d8:	02010413          	addi	s0,sp,32
-    800078dc:	00005917          	auipc	s2,0x5
-    800078e0:	39c90913          	addi	s2,s2,924 # 8000cc78 <cons>
-    800078e4:	00050493          	mv	s1,a0
-    800078e8:	00090513          	mv	a0,s2
-    800078ec:	00001097          	auipc	ra,0x1
-    800078f0:	e40080e7          	jalr	-448(ra) # 8000872c <acquire>
-    800078f4:	02048c63          	beqz	s1,8000792c <consoleintr+0x68>
-    800078f8:	0a092783          	lw	a5,160(s2)
-    800078fc:	09892703          	lw	a4,152(s2)
-    80007900:	07f00693          	li	a3,127
-    80007904:	40e7873b          	subw	a4,a5,a4
-    80007908:	02e6e263          	bltu	a3,a4,8000792c <consoleintr+0x68>
-    8000790c:	00d00713          	li	a4,13
-    80007910:	04e48063          	beq	s1,a4,80007950 <consoleintr+0x8c>
-    80007914:	07f7f713          	andi	a4,a5,127
-    80007918:	00e90733          	add	a4,s2,a4
-    8000791c:	0017879b          	addiw	a5,a5,1
-    80007920:	0af92023          	sw	a5,160(s2)
-    80007924:	00970c23          	sb	s1,24(a4)
-    80007928:	08f92e23          	sw	a5,156(s2)
-    8000792c:	01013403          	ld	s0,16(sp)
-    80007930:	01813083          	ld	ra,24(sp)
-    80007934:	00813483          	ld	s1,8(sp)
-    80007938:	00013903          	ld	s2,0(sp)
-    8000793c:	00005517          	auipc	a0,0x5
-    80007940:	33c50513          	addi	a0,a0,828 # 8000cc78 <cons>
-    80007944:	02010113          	addi	sp,sp,32
-    80007948:	00001317          	auipc	t1,0x1
-    8000794c:	eb030067          	jr	-336(t1) # 800087f8 <release>
-    80007950:	00a00493          	li	s1,10
-    80007954:	fc1ff06f          	j	80007914 <consoleintr+0x50>
+0000000080007794 <consoleintr>:
+    80007794:	fe010113          	addi	sp,sp,-32
+    80007798:	00813823          	sd	s0,16(sp)
+    8000779c:	00913423          	sd	s1,8(sp)
+    800077a0:	01213023          	sd	s2,0(sp)
+    800077a4:	00113c23          	sd	ra,24(sp)
+    800077a8:	02010413          	addi	s0,sp,32
+    800077ac:	00005917          	auipc	s2,0x5
+    800077b0:	56c90913          	addi	s2,s2,1388 # 8000cd18 <cons>
+    800077b4:	00050493          	mv	s1,a0
+    800077b8:	00090513          	mv	a0,s2
+    800077bc:	00001097          	auipc	ra,0x1
+    800077c0:	e40080e7          	jalr	-448(ra) # 800085fc <acquire>
+    800077c4:	02048c63          	beqz	s1,800077fc <consoleintr+0x68>
+    800077c8:	0a092783          	lw	a5,160(s2)
+    800077cc:	09892703          	lw	a4,152(s2)
+    800077d0:	07f00693          	li	a3,127
+    800077d4:	40e7873b          	subw	a4,a5,a4
+    800077d8:	02e6e263          	bltu	a3,a4,800077fc <consoleintr+0x68>
+    800077dc:	00d00713          	li	a4,13
+    800077e0:	04e48063          	beq	s1,a4,80007820 <consoleintr+0x8c>
+    800077e4:	07f7f713          	andi	a4,a5,127
+    800077e8:	00e90733          	add	a4,s2,a4
+    800077ec:	0017879b          	addiw	a5,a5,1
+    800077f0:	0af92023          	sw	a5,160(s2)
+    800077f4:	00970c23          	sb	s1,24(a4)
+    800077f8:	08f92e23          	sw	a5,156(s2)
+    800077fc:	01013403          	ld	s0,16(sp)
+    80007800:	01813083          	ld	ra,24(sp)
+    80007804:	00813483          	ld	s1,8(sp)
+    80007808:	00013903          	ld	s2,0(sp)
+    8000780c:	00005517          	auipc	a0,0x5
+    80007810:	50c50513          	addi	a0,a0,1292 # 8000cd18 <cons>
+    80007814:	02010113          	addi	sp,sp,32
+    80007818:	00001317          	auipc	t1,0x1
+    8000781c:	eb030067          	jr	-336(t1) # 800086c8 <release>
+    80007820:	00a00493          	li	s1,10
+    80007824:	fc1ff06f          	j	800077e4 <consoleintr+0x50>
 
-0000000080007958 <consoleinit>:
-    80007958:	fe010113          	addi	sp,sp,-32
-    8000795c:	00113c23          	sd	ra,24(sp)
-    80007960:	00813823          	sd	s0,16(sp)
-    80007964:	00913423          	sd	s1,8(sp)
-    80007968:	02010413          	addi	s0,sp,32
-    8000796c:	00005497          	auipc	s1,0x5
-    80007970:	30c48493          	addi	s1,s1,780 # 8000cc78 <cons>
-    80007974:	00048513          	mv	a0,s1
-    80007978:	00002597          	auipc	a1,0x2
-    8000797c:	d4058593          	addi	a1,a1,-704 # 800096b8 <_ZZ13printInteger1mE6digits+0x580>
-    80007980:	00001097          	auipc	ra,0x1
-    80007984:	d88080e7          	jalr	-632(ra) # 80008708 <initlock>
-    80007988:	00000097          	auipc	ra,0x0
-    8000798c:	7ac080e7          	jalr	1964(ra) # 80008134 <uartinit>
-    80007990:	01813083          	ld	ra,24(sp)
-    80007994:	01013403          	ld	s0,16(sp)
-    80007998:	00000797          	auipc	a5,0x0
-    8000799c:	d9c78793          	addi	a5,a5,-612 # 80007734 <consoleread>
-    800079a0:	0af4bc23          	sd	a5,184(s1)
-    800079a4:	00000797          	auipc	a5,0x0
-    800079a8:	cec78793          	addi	a5,a5,-788 # 80007690 <consolewrite>
-    800079ac:	0cf4b023          	sd	a5,192(s1)
-    800079b0:	00813483          	ld	s1,8(sp)
-    800079b4:	02010113          	addi	sp,sp,32
-    800079b8:	00008067          	ret
+0000000080007828 <consoleinit>:
+    80007828:	fe010113          	addi	sp,sp,-32
+    8000782c:	00113c23          	sd	ra,24(sp)
+    80007830:	00813823          	sd	s0,16(sp)
+    80007834:	00913423          	sd	s1,8(sp)
+    80007838:	02010413          	addi	s0,sp,32
+    8000783c:	00005497          	auipc	s1,0x5
+    80007840:	4dc48493          	addi	s1,s1,1244 # 8000cd18 <cons>
+    80007844:	00048513          	mv	a0,s1
+    80007848:	00002597          	auipc	a1,0x2
+    8000784c:	e5058593          	addi	a1,a1,-432 # 80009698 <_ZZ13printInteger1mE6digits+0x5c8>
+    80007850:	00001097          	auipc	ra,0x1
+    80007854:	d88080e7          	jalr	-632(ra) # 800085d8 <initlock>
+    80007858:	00000097          	auipc	ra,0x0
+    8000785c:	7ac080e7          	jalr	1964(ra) # 80008004 <uartinit>
+    80007860:	01813083          	ld	ra,24(sp)
+    80007864:	01013403          	ld	s0,16(sp)
+    80007868:	00000797          	auipc	a5,0x0
+    8000786c:	d9c78793          	addi	a5,a5,-612 # 80007604 <consoleread>
+    80007870:	0af4bc23          	sd	a5,184(s1)
+    80007874:	00000797          	auipc	a5,0x0
+    80007878:	cec78793          	addi	a5,a5,-788 # 80007560 <consolewrite>
+    8000787c:	0cf4b023          	sd	a5,192(s1)
+    80007880:	00813483          	ld	s1,8(sp)
+    80007884:	02010113          	addi	sp,sp,32
+    80007888:	00008067          	ret
 
-00000000800079bc <console_read>:
-    800079bc:	ff010113          	addi	sp,sp,-16
-    800079c0:	00813423          	sd	s0,8(sp)
-    800079c4:	01010413          	addi	s0,sp,16
-    800079c8:	00813403          	ld	s0,8(sp)
-    800079cc:	00005317          	auipc	t1,0x5
-    800079d0:	36433303          	ld	t1,868(t1) # 8000cd30 <devsw+0x10>
-    800079d4:	01010113          	addi	sp,sp,16
-    800079d8:	00030067          	jr	t1
+000000008000788c <console_read>:
+    8000788c:	ff010113          	addi	sp,sp,-16
+    80007890:	00813423          	sd	s0,8(sp)
+    80007894:	01010413          	addi	s0,sp,16
+    80007898:	00813403          	ld	s0,8(sp)
+    8000789c:	00005317          	auipc	t1,0x5
+    800078a0:	53433303          	ld	t1,1332(t1) # 8000cdd0 <devsw+0x10>
+    800078a4:	01010113          	addi	sp,sp,16
+    800078a8:	00030067          	jr	t1
 
-00000000800079dc <console_write>:
-    800079dc:	ff010113          	addi	sp,sp,-16
-    800079e0:	00813423          	sd	s0,8(sp)
-    800079e4:	01010413          	addi	s0,sp,16
-    800079e8:	00813403          	ld	s0,8(sp)
-    800079ec:	00005317          	auipc	t1,0x5
-    800079f0:	34c33303          	ld	t1,844(t1) # 8000cd38 <devsw+0x18>
-    800079f4:	01010113          	addi	sp,sp,16
-    800079f8:	00030067          	jr	t1
+00000000800078ac <console_write>:
+    800078ac:	ff010113          	addi	sp,sp,-16
+    800078b0:	00813423          	sd	s0,8(sp)
+    800078b4:	01010413          	addi	s0,sp,16
+    800078b8:	00813403          	ld	s0,8(sp)
+    800078bc:	00005317          	auipc	t1,0x5
+    800078c0:	51c33303          	ld	t1,1308(t1) # 8000cdd8 <devsw+0x18>
+    800078c4:	01010113          	addi	sp,sp,16
+    800078c8:	00030067          	jr	t1
 
-00000000800079fc <panic>:
-    800079fc:	fe010113          	addi	sp,sp,-32
-    80007a00:	00113c23          	sd	ra,24(sp)
-    80007a04:	00813823          	sd	s0,16(sp)
-    80007a08:	00913423          	sd	s1,8(sp)
-    80007a0c:	02010413          	addi	s0,sp,32
-    80007a10:	00050493          	mv	s1,a0
-    80007a14:	00002517          	auipc	a0,0x2
-    80007a18:	cac50513          	addi	a0,a0,-852 # 800096c0 <_ZZ13printInteger1mE6digits+0x588>
-    80007a1c:	00005797          	auipc	a5,0x5
-    80007a20:	3a07ae23          	sw	zero,956(a5) # 8000cdd8 <pr+0x18>
-    80007a24:	00000097          	auipc	ra,0x0
-    80007a28:	034080e7          	jalr	52(ra) # 80007a58 <__printf>
-    80007a2c:	00048513          	mv	a0,s1
-    80007a30:	00000097          	auipc	ra,0x0
-    80007a34:	028080e7          	jalr	40(ra) # 80007a58 <__printf>
-    80007a38:	00002517          	auipc	a0,0x2
-    80007a3c:	a1050513          	addi	a0,a0,-1520 # 80009448 <_ZZ13printInteger1mE6digits+0x310>
-    80007a40:	00000097          	auipc	ra,0x0
-    80007a44:	018080e7          	jalr	24(ra) # 80007a58 <__printf>
-    80007a48:	00100793          	li	a5,1
-    80007a4c:	00004717          	auipc	a4,0x4
-    80007a50:	00f72623          	sw	a5,12(a4) # 8000ba58 <panicked>
-    80007a54:	0000006f          	j	80007a54 <panic+0x58>
+00000000800078cc <panic>:
+    800078cc:	fe010113          	addi	sp,sp,-32
+    800078d0:	00113c23          	sd	ra,24(sp)
+    800078d4:	00813823          	sd	s0,16(sp)
+    800078d8:	00913423          	sd	s1,8(sp)
+    800078dc:	02010413          	addi	s0,sp,32
+    800078e0:	00050493          	mv	s1,a0
+    800078e4:	00002517          	auipc	a0,0x2
+    800078e8:	dbc50513          	addi	a0,a0,-580 # 800096a0 <_ZZ13printInteger1mE6digits+0x5d0>
+    800078ec:	00005797          	auipc	a5,0x5
+    800078f0:	5807a623          	sw	zero,1420(a5) # 8000ce78 <pr+0x18>
+    800078f4:	00000097          	auipc	ra,0x0
+    800078f8:	034080e7          	jalr	52(ra) # 80007928 <__printf>
+    800078fc:	00048513          	mv	a0,s1
+    80007900:	00000097          	auipc	ra,0x0
+    80007904:	028080e7          	jalr	40(ra) # 80007928 <__printf>
+    80007908:	00002517          	auipc	a0,0x2
+    8000790c:	b2050513          	addi	a0,a0,-1248 # 80009428 <_ZZ13printInteger1mE6digits+0x358>
+    80007910:	00000097          	auipc	ra,0x0
+    80007914:	018080e7          	jalr	24(ra) # 80007928 <__printf>
+    80007918:	00100793          	li	a5,1
+    8000791c:	00004717          	auipc	a4,0x4
+    80007920:	1cf72e23          	sw	a5,476(a4) # 8000baf8 <panicked>
+    80007924:	0000006f          	j	80007924 <panic+0x58>
 
-0000000080007a58 <__printf>:
-    80007a58:	f3010113          	addi	sp,sp,-208
-    80007a5c:	08813023          	sd	s0,128(sp)
-    80007a60:	07313423          	sd	s3,104(sp)
-    80007a64:	09010413          	addi	s0,sp,144
-    80007a68:	05813023          	sd	s8,64(sp)
-    80007a6c:	08113423          	sd	ra,136(sp)
-    80007a70:	06913c23          	sd	s1,120(sp)
-    80007a74:	07213823          	sd	s2,112(sp)
-    80007a78:	07413023          	sd	s4,96(sp)
-    80007a7c:	05513c23          	sd	s5,88(sp)
-    80007a80:	05613823          	sd	s6,80(sp)
-    80007a84:	05713423          	sd	s7,72(sp)
-    80007a88:	03913c23          	sd	s9,56(sp)
-    80007a8c:	03a13823          	sd	s10,48(sp)
-    80007a90:	03b13423          	sd	s11,40(sp)
-    80007a94:	00005317          	auipc	t1,0x5
-    80007a98:	32c30313          	addi	t1,t1,812 # 8000cdc0 <pr>
-    80007a9c:	01832c03          	lw	s8,24(t1)
-    80007aa0:	00b43423          	sd	a1,8(s0)
-    80007aa4:	00c43823          	sd	a2,16(s0)
-    80007aa8:	00d43c23          	sd	a3,24(s0)
-    80007aac:	02e43023          	sd	a4,32(s0)
-    80007ab0:	02f43423          	sd	a5,40(s0)
-    80007ab4:	03043823          	sd	a6,48(s0)
-    80007ab8:	03143c23          	sd	a7,56(s0)
-    80007abc:	00050993          	mv	s3,a0
-    80007ac0:	4a0c1663          	bnez	s8,80007f6c <__printf+0x514>
-    80007ac4:	60098c63          	beqz	s3,800080dc <__printf+0x684>
-    80007ac8:	0009c503          	lbu	a0,0(s3)
-    80007acc:	00840793          	addi	a5,s0,8
-    80007ad0:	f6f43c23          	sd	a5,-136(s0)
-    80007ad4:	00000493          	li	s1,0
-    80007ad8:	22050063          	beqz	a0,80007cf8 <__printf+0x2a0>
-    80007adc:	00002a37          	lui	s4,0x2
-    80007ae0:	00018ab7          	lui	s5,0x18
-    80007ae4:	000f4b37          	lui	s6,0xf4
-    80007ae8:	00989bb7          	lui	s7,0x989
-    80007aec:	70fa0a13          	addi	s4,s4,1807 # 270f <_entry-0x7fffd8f1>
-    80007af0:	69fa8a93          	addi	s5,s5,1695 # 1869f <_entry-0x7ffe7961>
-    80007af4:	23fb0b13          	addi	s6,s6,575 # f423f <_entry-0x7ff0bdc1>
-    80007af8:	67fb8b93          	addi	s7,s7,1663 # 98967f <_entry-0x7f676981>
-    80007afc:	00148c9b          	addiw	s9,s1,1
-    80007b00:	02500793          	li	a5,37
-    80007b04:	01998933          	add	s2,s3,s9
-    80007b08:	38f51263          	bne	a0,a5,80007e8c <__printf+0x434>
-    80007b0c:	00094783          	lbu	a5,0(s2)
-    80007b10:	00078c9b          	sext.w	s9,a5
-    80007b14:	1e078263          	beqz	a5,80007cf8 <__printf+0x2a0>
-    80007b18:	0024849b          	addiw	s1,s1,2
-    80007b1c:	07000713          	li	a4,112
-    80007b20:	00998933          	add	s2,s3,s1
-    80007b24:	38e78a63          	beq	a5,a4,80007eb8 <__printf+0x460>
-    80007b28:	20f76863          	bltu	a4,a5,80007d38 <__printf+0x2e0>
-    80007b2c:	42a78863          	beq	a5,a0,80007f5c <__printf+0x504>
-    80007b30:	06400713          	li	a4,100
-    80007b34:	40e79663          	bne	a5,a4,80007f40 <__printf+0x4e8>
-    80007b38:	f7843783          	ld	a5,-136(s0)
-    80007b3c:	0007a603          	lw	a2,0(a5)
-    80007b40:	00878793          	addi	a5,a5,8
-    80007b44:	f6f43c23          	sd	a5,-136(s0)
-    80007b48:	42064a63          	bltz	a2,80007f7c <__printf+0x524>
-    80007b4c:	00a00713          	li	a4,10
-    80007b50:	02e677bb          	remuw	a5,a2,a4
-    80007b54:	00002d97          	auipc	s11,0x2
-    80007b58:	b94d8d93          	addi	s11,s11,-1132 # 800096e8 <digits>
-    80007b5c:	00900593          	li	a1,9
-    80007b60:	0006051b          	sext.w	a0,a2
-    80007b64:	00000c93          	li	s9,0
-    80007b68:	02079793          	slli	a5,a5,0x20
-    80007b6c:	0207d793          	srli	a5,a5,0x20
-    80007b70:	00fd87b3          	add	a5,s11,a5
-    80007b74:	0007c783          	lbu	a5,0(a5)
-    80007b78:	02e656bb          	divuw	a3,a2,a4
-    80007b7c:	f8f40023          	sb	a5,-128(s0)
-    80007b80:	14c5d863          	bge	a1,a2,80007cd0 <__printf+0x278>
-    80007b84:	06300593          	li	a1,99
-    80007b88:	00100c93          	li	s9,1
-    80007b8c:	02e6f7bb          	remuw	a5,a3,a4
-    80007b90:	02079793          	slli	a5,a5,0x20
-    80007b94:	0207d793          	srli	a5,a5,0x20
-    80007b98:	00fd87b3          	add	a5,s11,a5
-    80007b9c:	0007c783          	lbu	a5,0(a5)
-    80007ba0:	02e6d73b          	divuw	a4,a3,a4
-    80007ba4:	f8f400a3          	sb	a5,-127(s0)
-    80007ba8:	12a5f463          	bgeu	a1,a0,80007cd0 <__printf+0x278>
-    80007bac:	00a00693          	li	a3,10
-    80007bb0:	00900593          	li	a1,9
-    80007bb4:	02d777bb          	remuw	a5,a4,a3
-    80007bb8:	02079793          	slli	a5,a5,0x20
-    80007bbc:	0207d793          	srli	a5,a5,0x20
-    80007bc0:	00fd87b3          	add	a5,s11,a5
-    80007bc4:	0007c503          	lbu	a0,0(a5)
-    80007bc8:	02d757bb          	divuw	a5,a4,a3
-    80007bcc:	f8a40123          	sb	a0,-126(s0)
-    80007bd0:	48e5f263          	bgeu	a1,a4,80008054 <__printf+0x5fc>
-    80007bd4:	06300513          	li	a0,99
-    80007bd8:	02d7f5bb          	remuw	a1,a5,a3
-    80007bdc:	02059593          	slli	a1,a1,0x20
-    80007be0:	0205d593          	srli	a1,a1,0x20
-    80007be4:	00bd85b3          	add	a1,s11,a1
-    80007be8:	0005c583          	lbu	a1,0(a1)
-    80007bec:	02d7d7bb          	divuw	a5,a5,a3
-    80007bf0:	f8b401a3          	sb	a1,-125(s0)
-    80007bf4:	48e57263          	bgeu	a0,a4,80008078 <__printf+0x620>
-    80007bf8:	3e700513          	li	a0,999
-    80007bfc:	02d7f5bb          	remuw	a1,a5,a3
-    80007c00:	02059593          	slli	a1,a1,0x20
-    80007c04:	0205d593          	srli	a1,a1,0x20
-    80007c08:	00bd85b3          	add	a1,s11,a1
-    80007c0c:	0005c583          	lbu	a1,0(a1)
-    80007c10:	02d7d7bb          	divuw	a5,a5,a3
-    80007c14:	f8b40223          	sb	a1,-124(s0)
-    80007c18:	46e57663          	bgeu	a0,a4,80008084 <__printf+0x62c>
-    80007c1c:	02d7f5bb          	remuw	a1,a5,a3
-    80007c20:	02059593          	slli	a1,a1,0x20
-    80007c24:	0205d593          	srli	a1,a1,0x20
-    80007c28:	00bd85b3          	add	a1,s11,a1
-    80007c2c:	0005c583          	lbu	a1,0(a1)
-    80007c30:	02d7d7bb          	divuw	a5,a5,a3
-    80007c34:	f8b402a3          	sb	a1,-123(s0)
-    80007c38:	46ea7863          	bgeu	s4,a4,800080a8 <__printf+0x650>
-    80007c3c:	02d7f5bb          	remuw	a1,a5,a3
-    80007c40:	02059593          	slli	a1,a1,0x20
-    80007c44:	0205d593          	srli	a1,a1,0x20
-    80007c48:	00bd85b3          	add	a1,s11,a1
-    80007c4c:	0005c583          	lbu	a1,0(a1)
-    80007c50:	02d7d7bb          	divuw	a5,a5,a3
-    80007c54:	f8b40323          	sb	a1,-122(s0)
-    80007c58:	3eeaf863          	bgeu	s5,a4,80008048 <__printf+0x5f0>
-    80007c5c:	02d7f5bb          	remuw	a1,a5,a3
-    80007c60:	02059593          	slli	a1,a1,0x20
-    80007c64:	0205d593          	srli	a1,a1,0x20
-    80007c68:	00bd85b3          	add	a1,s11,a1
-    80007c6c:	0005c583          	lbu	a1,0(a1)
-    80007c70:	02d7d7bb          	divuw	a5,a5,a3
-    80007c74:	f8b403a3          	sb	a1,-121(s0)
-    80007c78:	42eb7e63          	bgeu	s6,a4,800080b4 <__printf+0x65c>
-    80007c7c:	02d7f5bb          	remuw	a1,a5,a3
-    80007c80:	02059593          	slli	a1,a1,0x20
-    80007c84:	0205d593          	srli	a1,a1,0x20
-    80007c88:	00bd85b3          	add	a1,s11,a1
-    80007c8c:	0005c583          	lbu	a1,0(a1)
-    80007c90:	02d7d7bb          	divuw	a5,a5,a3
-    80007c94:	f8b40423          	sb	a1,-120(s0)
-    80007c98:	42ebfc63          	bgeu	s7,a4,800080d0 <__printf+0x678>
-    80007c9c:	02079793          	slli	a5,a5,0x20
-    80007ca0:	0207d793          	srli	a5,a5,0x20
-    80007ca4:	00fd8db3          	add	s11,s11,a5
-    80007ca8:	000dc703          	lbu	a4,0(s11)
-    80007cac:	00a00793          	li	a5,10
-    80007cb0:	00900c93          	li	s9,9
-    80007cb4:	f8e404a3          	sb	a4,-119(s0)
-    80007cb8:	00065c63          	bgez	a2,80007cd0 <__printf+0x278>
-    80007cbc:	f9040713          	addi	a4,s0,-112
-    80007cc0:	00f70733          	add	a4,a4,a5
-    80007cc4:	02d00693          	li	a3,45
-    80007cc8:	fed70823          	sb	a3,-16(a4)
-    80007ccc:	00078c93          	mv	s9,a5
-    80007cd0:	f8040793          	addi	a5,s0,-128
-    80007cd4:	01978cb3          	add	s9,a5,s9
-    80007cd8:	f7f40d13          	addi	s10,s0,-129
-    80007cdc:	000cc503          	lbu	a0,0(s9)
-    80007ce0:	fffc8c93          	addi	s9,s9,-1
-    80007ce4:	00000097          	auipc	ra,0x0
-    80007ce8:	b90080e7          	jalr	-1136(ra) # 80007874 <consputc>
-    80007cec:	ffac98e3          	bne	s9,s10,80007cdc <__printf+0x284>
-    80007cf0:	00094503          	lbu	a0,0(s2)
-    80007cf4:	e00514e3          	bnez	a0,80007afc <__printf+0xa4>
-    80007cf8:	1a0c1663          	bnez	s8,80007ea4 <__printf+0x44c>
-    80007cfc:	08813083          	ld	ra,136(sp)
-    80007d00:	08013403          	ld	s0,128(sp)
-    80007d04:	07813483          	ld	s1,120(sp)
-    80007d08:	07013903          	ld	s2,112(sp)
-    80007d0c:	06813983          	ld	s3,104(sp)
-    80007d10:	06013a03          	ld	s4,96(sp)
-    80007d14:	05813a83          	ld	s5,88(sp)
-    80007d18:	05013b03          	ld	s6,80(sp)
-    80007d1c:	04813b83          	ld	s7,72(sp)
-    80007d20:	04013c03          	ld	s8,64(sp)
-    80007d24:	03813c83          	ld	s9,56(sp)
-    80007d28:	03013d03          	ld	s10,48(sp)
-    80007d2c:	02813d83          	ld	s11,40(sp)
-    80007d30:	0d010113          	addi	sp,sp,208
-    80007d34:	00008067          	ret
-    80007d38:	07300713          	li	a4,115
-    80007d3c:	1ce78a63          	beq	a5,a4,80007f10 <__printf+0x4b8>
-    80007d40:	07800713          	li	a4,120
-    80007d44:	1ee79e63          	bne	a5,a4,80007f40 <__printf+0x4e8>
-    80007d48:	f7843783          	ld	a5,-136(s0)
-    80007d4c:	0007a703          	lw	a4,0(a5)
-    80007d50:	00878793          	addi	a5,a5,8
-    80007d54:	f6f43c23          	sd	a5,-136(s0)
-    80007d58:	28074263          	bltz	a4,80007fdc <__printf+0x584>
-    80007d5c:	00002d97          	auipc	s11,0x2
-    80007d60:	98cd8d93          	addi	s11,s11,-1652 # 800096e8 <digits>
-    80007d64:	00f77793          	andi	a5,a4,15
-    80007d68:	00fd87b3          	add	a5,s11,a5
-    80007d6c:	0007c683          	lbu	a3,0(a5)
-    80007d70:	00f00613          	li	a2,15
-    80007d74:	0007079b          	sext.w	a5,a4
-    80007d78:	f8d40023          	sb	a3,-128(s0)
-    80007d7c:	0047559b          	srliw	a1,a4,0x4
-    80007d80:	0047569b          	srliw	a3,a4,0x4
-    80007d84:	00000c93          	li	s9,0
-    80007d88:	0ee65063          	bge	a2,a4,80007e68 <__printf+0x410>
-    80007d8c:	00f6f693          	andi	a3,a3,15
-    80007d90:	00dd86b3          	add	a3,s11,a3
-    80007d94:	0006c683          	lbu	a3,0(a3) # 2004000 <_entry-0x7dffc000>
-    80007d98:	0087d79b          	srliw	a5,a5,0x8
-    80007d9c:	00100c93          	li	s9,1
-    80007da0:	f8d400a3          	sb	a3,-127(s0)
-    80007da4:	0cb67263          	bgeu	a2,a1,80007e68 <__printf+0x410>
-    80007da8:	00f7f693          	andi	a3,a5,15
-    80007dac:	00dd86b3          	add	a3,s11,a3
-    80007db0:	0006c583          	lbu	a1,0(a3)
-    80007db4:	00f00613          	li	a2,15
-    80007db8:	0047d69b          	srliw	a3,a5,0x4
-    80007dbc:	f8b40123          	sb	a1,-126(s0)
-    80007dc0:	0047d593          	srli	a1,a5,0x4
-    80007dc4:	28f67e63          	bgeu	a2,a5,80008060 <__printf+0x608>
-    80007dc8:	00f6f693          	andi	a3,a3,15
-    80007dcc:	00dd86b3          	add	a3,s11,a3
-    80007dd0:	0006c503          	lbu	a0,0(a3)
-    80007dd4:	0087d813          	srli	a6,a5,0x8
-    80007dd8:	0087d69b          	srliw	a3,a5,0x8
-    80007ddc:	f8a401a3          	sb	a0,-125(s0)
-    80007de0:	28b67663          	bgeu	a2,a1,8000806c <__printf+0x614>
-    80007de4:	00f6f693          	andi	a3,a3,15
-    80007de8:	00dd86b3          	add	a3,s11,a3
-    80007dec:	0006c583          	lbu	a1,0(a3)
-    80007df0:	00c7d513          	srli	a0,a5,0xc
-    80007df4:	00c7d69b          	srliw	a3,a5,0xc
-    80007df8:	f8b40223          	sb	a1,-124(s0)
-    80007dfc:	29067a63          	bgeu	a2,a6,80008090 <__printf+0x638>
-    80007e00:	00f6f693          	andi	a3,a3,15
-    80007e04:	00dd86b3          	add	a3,s11,a3
-    80007e08:	0006c583          	lbu	a1,0(a3)
-    80007e0c:	0107d813          	srli	a6,a5,0x10
-    80007e10:	0107d69b          	srliw	a3,a5,0x10
-    80007e14:	f8b402a3          	sb	a1,-123(s0)
-    80007e18:	28a67263          	bgeu	a2,a0,8000809c <__printf+0x644>
-    80007e1c:	00f6f693          	andi	a3,a3,15
-    80007e20:	00dd86b3          	add	a3,s11,a3
-    80007e24:	0006c683          	lbu	a3,0(a3)
-    80007e28:	0147d79b          	srliw	a5,a5,0x14
-    80007e2c:	f8d40323          	sb	a3,-122(s0)
-    80007e30:	21067663          	bgeu	a2,a6,8000803c <__printf+0x5e4>
-    80007e34:	02079793          	slli	a5,a5,0x20
-    80007e38:	0207d793          	srli	a5,a5,0x20
-    80007e3c:	00fd8db3          	add	s11,s11,a5
-    80007e40:	000dc683          	lbu	a3,0(s11)
-    80007e44:	00800793          	li	a5,8
-    80007e48:	00700c93          	li	s9,7
-    80007e4c:	f8d403a3          	sb	a3,-121(s0)
-    80007e50:	00075c63          	bgez	a4,80007e68 <__printf+0x410>
-    80007e54:	f9040713          	addi	a4,s0,-112
-    80007e58:	00f70733          	add	a4,a4,a5
-    80007e5c:	02d00693          	li	a3,45
-    80007e60:	fed70823          	sb	a3,-16(a4)
-    80007e64:	00078c93          	mv	s9,a5
-    80007e68:	f8040793          	addi	a5,s0,-128
-    80007e6c:	01978cb3          	add	s9,a5,s9
-    80007e70:	f7f40d13          	addi	s10,s0,-129
-    80007e74:	000cc503          	lbu	a0,0(s9)
-    80007e78:	fffc8c93          	addi	s9,s9,-1
-    80007e7c:	00000097          	auipc	ra,0x0
-    80007e80:	9f8080e7          	jalr	-1544(ra) # 80007874 <consputc>
-    80007e84:	ff9d18e3          	bne	s10,s9,80007e74 <__printf+0x41c>
-    80007e88:	0100006f          	j	80007e98 <__printf+0x440>
-    80007e8c:	00000097          	auipc	ra,0x0
-    80007e90:	9e8080e7          	jalr	-1560(ra) # 80007874 <consputc>
-    80007e94:	000c8493          	mv	s1,s9
-    80007e98:	00094503          	lbu	a0,0(s2)
-    80007e9c:	c60510e3          	bnez	a0,80007afc <__printf+0xa4>
-    80007ea0:	e40c0ee3          	beqz	s8,80007cfc <__printf+0x2a4>
-    80007ea4:	00005517          	auipc	a0,0x5
-    80007ea8:	f1c50513          	addi	a0,a0,-228 # 8000cdc0 <pr>
-    80007eac:	00001097          	auipc	ra,0x1
-    80007eb0:	94c080e7          	jalr	-1716(ra) # 800087f8 <release>
-    80007eb4:	e49ff06f          	j	80007cfc <__printf+0x2a4>
-    80007eb8:	f7843783          	ld	a5,-136(s0)
-    80007ebc:	03000513          	li	a0,48
-    80007ec0:	01000d13          	li	s10,16
-    80007ec4:	00878713          	addi	a4,a5,8
-    80007ec8:	0007bc83          	ld	s9,0(a5)
-    80007ecc:	f6e43c23          	sd	a4,-136(s0)
-    80007ed0:	00000097          	auipc	ra,0x0
-    80007ed4:	9a4080e7          	jalr	-1628(ra) # 80007874 <consputc>
-    80007ed8:	07800513          	li	a0,120
-    80007edc:	00000097          	auipc	ra,0x0
-    80007ee0:	998080e7          	jalr	-1640(ra) # 80007874 <consputc>
-    80007ee4:	00002d97          	auipc	s11,0x2
-    80007ee8:	804d8d93          	addi	s11,s11,-2044 # 800096e8 <digits>
-    80007eec:	03ccd793          	srli	a5,s9,0x3c
-    80007ef0:	00fd87b3          	add	a5,s11,a5
-    80007ef4:	0007c503          	lbu	a0,0(a5)
-    80007ef8:	fffd0d1b          	addiw	s10,s10,-1
-    80007efc:	004c9c93          	slli	s9,s9,0x4
-    80007f00:	00000097          	auipc	ra,0x0
-    80007f04:	974080e7          	jalr	-1676(ra) # 80007874 <consputc>
-    80007f08:	fe0d12e3          	bnez	s10,80007eec <__printf+0x494>
-    80007f0c:	f8dff06f          	j	80007e98 <__printf+0x440>
-    80007f10:	f7843783          	ld	a5,-136(s0)
-    80007f14:	0007bc83          	ld	s9,0(a5)
-    80007f18:	00878793          	addi	a5,a5,8
-    80007f1c:	f6f43c23          	sd	a5,-136(s0)
-    80007f20:	000c9a63          	bnez	s9,80007f34 <__printf+0x4dc>
-    80007f24:	1080006f          	j	8000802c <__printf+0x5d4>
-    80007f28:	001c8c93          	addi	s9,s9,1
-    80007f2c:	00000097          	auipc	ra,0x0
-    80007f30:	948080e7          	jalr	-1720(ra) # 80007874 <consputc>
-    80007f34:	000cc503          	lbu	a0,0(s9)
-    80007f38:	fe0518e3          	bnez	a0,80007f28 <__printf+0x4d0>
-    80007f3c:	f5dff06f          	j	80007e98 <__printf+0x440>
-    80007f40:	02500513          	li	a0,37
-    80007f44:	00000097          	auipc	ra,0x0
-    80007f48:	930080e7          	jalr	-1744(ra) # 80007874 <consputc>
-    80007f4c:	000c8513          	mv	a0,s9
-    80007f50:	00000097          	auipc	ra,0x0
-    80007f54:	924080e7          	jalr	-1756(ra) # 80007874 <consputc>
-    80007f58:	f41ff06f          	j	80007e98 <__printf+0x440>
-    80007f5c:	02500513          	li	a0,37
-    80007f60:	00000097          	auipc	ra,0x0
-    80007f64:	914080e7          	jalr	-1772(ra) # 80007874 <consputc>
-    80007f68:	f31ff06f          	j	80007e98 <__printf+0x440>
-    80007f6c:	00030513          	mv	a0,t1
-    80007f70:	00000097          	auipc	ra,0x0
-    80007f74:	7bc080e7          	jalr	1980(ra) # 8000872c <acquire>
-    80007f78:	b4dff06f          	j	80007ac4 <__printf+0x6c>
-    80007f7c:	40c0053b          	negw	a0,a2
-    80007f80:	00a00713          	li	a4,10
-    80007f84:	02e576bb          	remuw	a3,a0,a4
-    80007f88:	00001d97          	auipc	s11,0x1
-    80007f8c:	760d8d93          	addi	s11,s11,1888 # 800096e8 <digits>
-    80007f90:	ff700593          	li	a1,-9
-    80007f94:	02069693          	slli	a3,a3,0x20
-    80007f98:	0206d693          	srli	a3,a3,0x20
-    80007f9c:	00dd86b3          	add	a3,s11,a3
-    80007fa0:	0006c683          	lbu	a3,0(a3)
-    80007fa4:	02e557bb          	divuw	a5,a0,a4
-    80007fa8:	f8d40023          	sb	a3,-128(s0)
-    80007fac:	10b65e63          	bge	a2,a1,800080c8 <__printf+0x670>
-    80007fb0:	06300593          	li	a1,99
-    80007fb4:	02e7f6bb          	remuw	a3,a5,a4
-    80007fb8:	02069693          	slli	a3,a3,0x20
-    80007fbc:	0206d693          	srli	a3,a3,0x20
-    80007fc0:	00dd86b3          	add	a3,s11,a3
-    80007fc4:	0006c683          	lbu	a3,0(a3)
-    80007fc8:	02e7d73b          	divuw	a4,a5,a4
-    80007fcc:	00200793          	li	a5,2
-    80007fd0:	f8d400a3          	sb	a3,-127(s0)
-    80007fd4:	bca5ece3          	bltu	a1,a0,80007bac <__printf+0x154>
-    80007fd8:	ce5ff06f          	j	80007cbc <__printf+0x264>
-    80007fdc:	40e007bb          	negw	a5,a4
-    80007fe0:	00001d97          	auipc	s11,0x1
-    80007fe4:	708d8d93          	addi	s11,s11,1800 # 800096e8 <digits>
-    80007fe8:	00f7f693          	andi	a3,a5,15
-    80007fec:	00dd86b3          	add	a3,s11,a3
-    80007ff0:	0006c583          	lbu	a1,0(a3)
-    80007ff4:	ff100613          	li	a2,-15
-    80007ff8:	0047d69b          	srliw	a3,a5,0x4
-    80007ffc:	f8b40023          	sb	a1,-128(s0)
-    80008000:	0047d59b          	srliw	a1,a5,0x4
-    80008004:	0ac75e63          	bge	a4,a2,800080c0 <__printf+0x668>
-    80008008:	00f6f693          	andi	a3,a3,15
-    8000800c:	00dd86b3          	add	a3,s11,a3
-    80008010:	0006c603          	lbu	a2,0(a3)
-    80008014:	00f00693          	li	a3,15
-    80008018:	0087d79b          	srliw	a5,a5,0x8
-    8000801c:	f8c400a3          	sb	a2,-127(s0)
-    80008020:	d8b6e4e3          	bltu	a3,a1,80007da8 <__printf+0x350>
-    80008024:	00200793          	li	a5,2
-    80008028:	e2dff06f          	j	80007e54 <__printf+0x3fc>
-    8000802c:	00001c97          	auipc	s9,0x1
-    80008030:	69cc8c93          	addi	s9,s9,1692 # 800096c8 <_ZZ13printInteger1mE6digits+0x590>
-    80008034:	02800513          	li	a0,40
-    80008038:	ef1ff06f          	j	80007f28 <__printf+0x4d0>
-    8000803c:	00700793          	li	a5,7
-    80008040:	00600c93          	li	s9,6
-    80008044:	e0dff06f          	j	80007e50 <__printf+0x3f8>
-    80008048:	00700793          	li	a5,7
-    8000804c:	00600c93          	li	s9,6
-    80008050:	c69ff06f          	j	80007cb8 <__printf+0x260>
-    80008054:	00300793          	li	a5,3
-    80008058:	00200c93          	li	s9,2
-    8000805c:	c5dff06f          	j	80007cb8 <__printf+0x260>
-    80008060:	00300793          	li	a5,3
-    80008064:	00200c93          	li	s9,2
-    80008068:	de9ff06f          	j	80007e50 <__printf+0x3f8>
-    8000806c:	00400793          	li	a5,4
-    80008070:	00300c93          	li	s9,3
-    80008074:	dddff06f          	j	80007e50 <__printf+0x3f8>
-    80008078:	00400793          	li	a5,4
-    8000807c:	00300c93          	li	s9,3
-    80008080:	c39ff06f          	j	80007cb8 <__printf+0x260>
-    80008084:	00500793          	li	a5,5
-    80008088:	00400c93          	li	s9,4
-    8000808c:	c2dff06f          	j	80007cb8 <__printf+0x260>
-    80008090:	00500793          	li	a5,5
-    80008094:	00400c93          	li	s9,4
-    80008098:	db9ff06f          	j	80007e50 <__printf+0x3f8>
-    8000809c:	00600793          	li	a5,6
-    800080a0:	00500c93          	li	s9,5
-    800080a4:	dadff06f          	j	80007e50 <__printf+0x3f8>
-    800080a8:	00600793          	li	a5,6
-    800080ac:	00500c93          	li	s9,5
-    800080b0:	c09ff06f          	j	80007cb8 <__printf+0x260>
-    800080b4:	00800793          	li	a5,8
-    800080b8:	00700c93          	li	s9,7
-    800080bc:	bfdff06f          	j	80007cb8 <__printf+0x260>
-    800080c0:	00100793          	li	a5,1
-    800080c4:	d91ff06f          	j	80007e54 <__printf+0x3fc>
-    800080c8:	00100793          	li	a5,1
-    800080cc:	bf1ff06f          	j	80007cbc <__printf+0x264>
-    800080d0:	00900793          	li	a5,9
-    800080d4:	00800c93          	li	s9,8
-    800080d8:	be1ff06f          	j	80007cb8 <__printf+0x260>
-    800080dc:	00001517          	auipc	a0,0x1
-    800080e0:	5f450513          	addi	a0,a0,1524 # 800096d0 <_ZZ13printInteger1mE6digits+0x598>
-    800080e4:	00000097          	auipc	ra,0x0
-    800080e8:	918080e7          	jalr	-1768(ra) # 800079fc <panic>
+0000000080007928 <__printf>:
+    80007928:	f3010113          	addi	sp,sp,-208
+    8000792c:	08813023          	sd	s0,128(sp)
+    80007930:	07313423          	sd	s3,104(sp)
+    80007934:	09010413          	addi	s0,sp,144
+    80007938:	05813023          	sd	s8,64(sp)
+    8000793c:	08113423          	sd	ra,136(sp)
+    80007940:	06913c23          	sd	s1,120(sp)
+    80007944:	07213823          	sd	s2,112(sp)
+    80007948:	07413023          	sd	s4,96(sp)
+    8000794c:	05513c23          	sd	s5,88(sp)
+    80007950:	05613823          	sd	s6,80(sp)
+    80007954:	05713423          	sd	s7,72(sp)
+    80007958:	03913c23          	sd	s9,56(sp)
+    8000795c:	03a13823          	sd	s10,48(sp)
+    80007960:	03b13423          	sd	s11,40(sp)
+    80007964:	00005317          	auipc	t1,0x5
+    80007968:	4fc30313          	addi	t1,t1,1276 # 8000ce60 <pr>
+    8000796c:	01832c03          	lw	s8,24(t1)
+    80007970:	00b43423          	sd	a1,8(s0)
+    80007974:	00c43823          	sd	a2,16(s0)
+    80007978:	00d43c23          	sd	a3,24(s0)
+    8000797c:	02e43023          	sd	a4,32(s0)
+    80007980:	02f43423          	sd	a5,40(s0)
+    80007984:	03043823          	sd	a6,48(s0)
+    80007988:	03143c23          	sd	a7,56(s0)
+    8000798c:	00050993          	mv	s3,a0
+    80007990:	4a0c1663          	bnez	s8,80007e3c <__printf+0x514>
+    80007994:	60098c63          	beqz	s3,80007fac <__printf+0x684>
+    80007998:	0009c503          	lbu	a0,0(s3)
+    8000799c:	00840793          	addi	a5,s0,8
+    800079a0:	f6f43c23          	sd	a5,-136(s0)
+    800079a4:	00000493          	li	s1,0
+    800079a8:	22050063          	beqz	a0,80007bc8 <__printf+0x2a0>
+    800079ac:	00002a37          	lui	s4,0x2
+    800079b0:	00018ab7          	lui	s5,0x18
+    800079b4:	000f4b37          	lui	s6,0xf4
+    800079b8:	00989bb7          	lui	s7,0x989
+    800079bc:	70fa0a13          	addi	s4,s4,1807 # 270f <_entry-0x7fffd8f1>
+    800079c0:	69fa8a93          	addi	s5,s5,1695 # 1869f <_entry-0x7ffe7961>
+    800079c4:	23fb0b13          	addi	s6,s6,575 # f423f <_entry-0x7ff0bdc1>
+    800079c8:	67fb8b93          	addi	s7,s7,1663 # 98967f <_entry-0x7f676981>
+    800079cc:	00148c9b          	addiw	s9,s1,1
+    800079d0:	02500793          	li	a5,37
+    800079d4:	01998933          	add	s2,s3,s9
+    800079d8:	38f51263          	bne	a0,a5,80007d5c <__printf+0x434>
+    800079dc:	00094783          	lbu	a5,0(s2)
+    800079e0:	00078c9b          	sext.w	s9,a5
+    800079e4:	1e078263          	beqz	a5,80007bc8 <__printf+0x2a0>
+    800079e8:	0024849b          	addiw	s1,s1,2
+    800079ec:	07000713          	li	a4,112
+    800079f0:	00998933          	add	s2,s3,s1
+    800079f4:	38e78a63          	beq	a5,a4,80007d88 <__printf+0x460>
+    800079f8:	20f76863          	bltu	a4,a5,80007c08 <__printf+0x2e0>
+    800079fc:	42a78863          	beq	a5,a0,80007e2c <__printf+0x504>
+    80007a00:	06400713          	li	a4,100
+    80007a04:	40e79663          	bne	a5,a4,80007e10 <__printf+0x4e8>
+    80007a08:	f7843783          	ld	a5,-136(s0)
+    80007a0c:	0007a603          	lw	a2,0(a5)
+    80007a10:	00878793          	addi	a5,a5,8
+    80007a14:	f6f43c23          	sd	a5,-136(s0)
+    80007a18:	42064a63          	bltz	a2,80007e4c <__printf+0x524>
+    80007a1c:	00a00713          	li	a4,10
+    80007a20:	02e677bb          	remuw	a5,a2,a4
+    80007a24:	00002d97          	auipc	s11,0x2
+    80007a28:	ca4d8d93          	addi	s11,s11,-860 # 800096c8 <digits>
+    80007a2c:	00900593          	li	a1,9
+    80007a30:	0006051b          	sext.w	a0,a2
+    80007a34:	00000c93          	li	s9,0
+    80007a38:	02079793          	slli	a5,a5,0x20
+    80007a3c:	0207d793          	srli	a5,a5,0x20
+    80007a40:	00fd87b3          	add	a5,s11,a5
+    80007a44:	0007c783          	lbu	a5,0(a5)
+    80007a48:	02e656bb          	divuw	a3,a2,a4
+    80007a4c:	f8f40023          	sb	a5,-128(s0)
+    80007a50:	14c5d863          	bge	a1,a2,80007ba0 <__printf+0x278>
+    80007a54:	06300593          	li	a1,99
+    80007a58:	00100c93          	li	s9,1
+    80007a5c:	02e6f7bb          	remuw	a5,a3,a4
+    80007a60:	02079793          	slli	a5,a5,0x20
+    80007a64:	0207d793          	srli	a5,a5,0x20
+    80007a68:	00fd87b3          	add	a5,s11,a5
+    80007a6c:	0007c783          	lbu	a5,0(a5)
+    80007a70:	02e6d73b          	divuw	a4,a3,a4
+    80007a74:	f8f400a3          	sb	a5,-127(s0)
+    80007a78:	12a5f463          	bgeu	a1,a0,80007ba0 <__printf+0x278>
+    80007a7c:	00a00693          	li	a3,10
+    80007a80:	00900593          	li	a1,9
+    80007a84:	02d777bb          	remuw	a5,a4,a3
+    80007a88:	02079793          	slli	a5,a5,0x20
+    80007a8c:	0207d793          	srli	a5,a5,0x20
+    80007a90:	00fd87b3          	add	a5,s11,a5
+    80007a94:	0007c503          	lbu	a0,0(a5)
+    80007a98:	02d757bb          	divuw	a5,a4,a3
+    80007a9c:	f8a40123          	sb	a0,-126(s0)
+    80007aa0:	48e5f263          	bgeu	a1,a4,80007f24 <__printf+0x5fc>
+    80007aa4:	06300513          	li	a0,99
+    80007aa8:	02d7f5bb          	remuw	a1,a5,a3
+    80007aac:	02059593          	slli	a1,a1,0x20
+    80007ab0:	0205d593          	srli	a1,a1,0x20
+    80007ab4:	00bd85b3          	add	a1,s11,a1
+    80007ab8:	0005c583          	lbu	a1,0(a1)
+    80007abc:	02d7d7bb          	divuw	a5,a5,a3
+    80007ac0:	f8b401a3          	sb	a1,-125(s0)
+    80007ac4:	48e57263          	bgeu	a0,a4,80007f48 <__printf+0x620>
+    80007ac8:	3e700513          	li	a0,999
+    80007acc:	02d7f5bb          	remuw	a1,a5,a3
+    80007ad0:	02059593          	slli	a1,a1,0x20
+    80007ad4:	0205d593          	srli	a1,a1,0x20
+    80007ad8:	00bd85b3          	add	a1,s11,a1
+    80007adc:	0005c583          	lbu	a1,0(a1)
+    80007ae0:	02d7d7bb          	divuw	a5,a5,a3
+    80007ae4:	f8b40223          	sb	a1,-124(s0)
+    80007ae8:	46e57663          	bgeu	a0,a4,80007f54 <__printf+0x62c>
+    80007aec:	02d7f5bb          	remuw	a1,a5,a3
+    80007af0:	02059593          	slli	a1,a1,0x20
+    80007af4:	0205d593          	srli	a1,a1,0x20
+    80007af8:	00bd85b3          	add	a1,s11,a1
+    80007afc:	0005c583          	lbu	a1,0(a1)
+    80007b00:	02d7d7bb          	divuw	a5,a5,a3
+    80007b04:	f8b402a3          	sb	a1,-123(s0)
+    80007b08:	46ea7863          	bgeu	s4,a4,80007f78 <__printf+0x650>
+    80007b0c:	02d7f5bb          	remuw	a1,a5,a3
+    80007b10:	02059593          	slli	a1,a1,0x20
+    80007b14:	0205d593          	srli	a1,a1,0x20
+    80007b18:	00bd85b3          	add	a1,s11,a1
+    80007b1c:	0005c583          	lbu	a1,0(a1)
+    80007b20:	02d7d7bb          	divuw	a5,a5,a3
+    80007b24:	f8b40323          	sb	a1,-122(s0)
+    80007b28:	3eeaf863          	bgeu	s5,a4,80007f18 <__printf+0x5f0>
+    80007b2c:	02d7f5bb          	remuw	a1,a5,a3
+    80007b30:	02059593          	slli	a1,a1,0x20
+    80007b34:	0205d593          	srli	a1,a1,0x20
+    80007b38:	00bd85b3          	add	a1,s11,a1
+    80007b3c:	0005c583          	lbu	a1,0(a1)
+    80007b40:	02d7d7bb          	divuw	a5,a5,a3
+    80007b44:	f8b403a3          	sb	a1,-121(s0)
+    80007b48:	42eb7e63          	bgeu	s6,a4,80007f84 <__printf+0x65c>
+    80007b4c:	02d7f5bb          	remuw	a1,a5,a3
+    80007b50:	02059593          	slli	a1,a1,0x20
+    80007b54:	0205d593          	srli	a1,a1,0x20
+    80007b58:	00bd85b3          	add	a1,s11,a1
+    80007b5c:	0005c583          	lbu	a1,0(a1)
+    80007b60:	02d7d7bb          	divuw	a5,a5,a3
+    80007b64:	f8b40423          	sb	a1,-120(s0)
+    80007b68:	42ebfc63          	bgeu	s7,a4,80007fa0 <__printf+0x678>
+    80007b6c:	02079793          	slli	a5,a5,0x20
+    80007b70:	0207d793          	srli	a5,a5,0x20
+    80007b74:	00fd8db3          	add	s11,s11,a5
+    80007b78:	000dc703          	lbu	a4,0(s11)
+    80007b7c:	00a00793          	li	a5,10
+    80007b80:	00900c93          	li	s9,9
+    80007b84:	f8e404a3          	sb	a4,-119(s0)
+    80007b88:	00065c63          	bgez	a2,80007ba0 <__printf+0x278>
+    80007b8c:	f9040713          	addi	a4,s0,-112
+    80007b90:	00f70733          	add	a4,a4,a5
+    80007b94:	02d00693          	li	a3,45
+    80007b98:	fed70823          	sb	a3,-16(a4)
+    80007b9c:	00078c93          	mv	s9,a5
+    80007ba0:	f8040793          	addi	a5,s0,-128
+    80007ba4:	01978cb3          	add	s9,a5,s9
+    80007ba8:	f7f40d13          	addi	s10,s0,-129
+    80007bac:	000cc503          	lbu	a0,0(s9)
+    80007bb0:	fffc8c93          	addi	s9,s9,-1
+    80007bb4:	00000097          	auipc	ra,0x0
+    80007bb8:	b90080e7          	jalr	-1136(ra) # 80007744 <consputc>
+    80007bbc:	ffac98e3          	bne	s9,s10,80007bac <__printf+0x284>
+    80007bc0:	00094503          	lbu	a0,0(s2)
+    80007bc4:	e00514e3          	bnez	a0,800079cc <__printf+0xa4>
+    80007bc8:	1a0c1663          	bnez	s8,80007d74 <__printf+0x44c>
+    80007bcc:	08813083          	ld	ra,136(sp)
+    80007bd0:	08013403          	ld	s0,128(sp)
+    80007bd4:	07813483          	ld	s1,120(sp)
+    80007bd8:	07013903          	ld	s2,112(sp)
+    80007bdc:	06813983          	ld	s3,104(sp)
+    80007be0:	06013a03          	ld	s4,96(sp)
+    80007be4:	05813a83          	ld	s5,88(sp)
+    80007be8:	05013b03          	ld	s6,80(sp)
+    80007bec:	04813b83          	ld	s7,72(sp)
+    80007bf0:	04013c03          	ld	s8,64(sp)
+    80007bf4:	03813c83          	ld	s9,56(sp)
+    80007bf8:	03013d03          	ld	s10,48(sp)
+    80007bfc:	02813d83          	ld	s11,40(sp)
+    80007c00:	0d010113          	addi	sp,sp,208
+    80007c04:	00008067          	ret
+    80007c08:	07300713          	li	a4,115
+    80007c0c:	1ce78a63          	beq	a5,a4,80007de0 <__printf+0x4b8>
+    80007c10:	07800713          	li	a4,120
+    80007c14:	1ee79e63          	bne	a5,a4,80007e10 <__printf+0x4e8>
+    80007c18:	f7843783          	ld	a5,-136(s0)
+    80007c1c:	0007a703          	lw	a4,0(a5)
+    80007c20:	00878793          	addi	a5,a5,8
+    80007c24:	f6f43c23          	sd	a5,-136(s0)
+    80007c28:	28074263          	bltz	a4,80007eac <__printf+0x584>
+    80007c2c:	00002d97          	auipc	s11,0x2
+    80007c30:	a9cd8d93          	addi	s11,s11,-1380 # 800096c8 <digits>
+    80007c34:	00f77793          	andi	a5,a4,15
+    80007c38:	00fd87b3          	add	a5,s11,a5
+    80007c3c:	0007c683          	lbu	a3,0(a5)
+    80007c40:	00f00613          	li	a2,15
+    80007c44:	0007079b          	sext.w	a5,a4
+    80007c48:	f8d40023          	sb	a3,-128(s0)
+    80007c4c:	0047559b          	srliw	a1,a4,0x4
+    80007c50:	0047569b          	srliw	a3,a4,0x4
+    80007c54:	00000c93          	li	s9,0
+    80007c58:	0ee65063          	bge	a2,a4,80007d38 <__printf+0x410>
+    80007c5c:	00f6f693          	andi	a3,a3,15
+    80007c60:	00dd86b3          	add	a3,s11,a3
+    80007c64:	0006c683          	lbu	a3,0(a3) # 2004000 <_entry-0x7dffc000>
+    80007c68:	0087d79b          	srliw	a5,a5,0x8
+    80007c6c:	00100c93          	li	s9,1
+    80007c70:	f8d400a3          	sb	a3,-127(s0)
+    80007c74:	0cb67263          	bgeu	a2,a1,80007d38 <__printf+0x410>
+    80007c78:	00f7f693          	andi	a3,a5,15
+    80007c7c:	00dd86b3          	add	a3,s11,a3
+    80007c80:	0006c583          	lbu	a1,0(a3)
+    80007c84:	00f00613          	li	a2,15
+    80007c88:	0047d69b          	srliw	a3,a5,0x4
+    80007c8c:	f8b40123          	sb	a1,-126(s0)
+    80007c90:	0047d593          	srli	a1,a5,0x4
+    80007c94:	28f67e63          	bgeu	a2,a5,80007f30 <__printf+0x608>
+    80007c98:	00f6f693          	andi	a3,a3,15
+    80007c9c:	00dd86b3          	add	a3,s11,a3
+    80007ca0:	0006c503          	lbu	a0,0(a3)
+    80007ca4:	0087d813          	srli	a6,a5,0x8
+    80007ca8:	0087d69b          	srliw	a3,a5,0x8
+    80007cac:	f8a401a3          	sb	a0,-125(s0)
+    80007cb0:	28b67663          	bgeu	a2,a1,80007f3c <__printf+0x614>
+    80007cb4:	00f6f693          	andi	a3,a3,15
+    80007cb8:	00dd86b3          	add	a3,s11,a3
+    80007cbc:	0006c583          	lbu	a1,0(a3)
+    80007cc0:	00c7d513          	srli	a0,a5,0xc
+    80007cc4:	00c7d69b          	srliw	a3,a5,0xc
+    80007cc8:	f8b40223          	sb	a1,-124(s0)
+    80007ccc:	29067a63          	bgeu	a2,a6,80007f60 <__printf+0x638>
+    80007cd0:	00f6f693          	andi	a3,a3,15
+    80007cd4:	00dd86b3          	add	a3,s11,a3
+    80007cd8:	0006c583          	lbu	a1,0(a3)
+    80007cdc:	0107d813          	srli	a6,a5,0x10
+    80007ce0:	0107d69b          	srliw	a3,a5,0x10
+    80007ce4:	f8b402a3          	sb	a1,-123(s0)
+    80007ce8:	28a67263          	bgeu	a2,a0,80007f6c <__printf+0x644>
+    80007cec:	00f6f693          	andi	a3,a3,15
+    80007cf0:	00dd86b3          	add	a3,s11,a3
+    80007cf4:	0006c683          	lbu	a3,0(a3)
+    80007cf8:	0147d79b          	srliw	a5,a5,0x14
+    80007cfc:	f8d40323          	sb	a3,-122(s0)
+    80007d00:	21067663          	bgeu	a2,a6,80007f0c <__printf+0x5e4>
+    80007d04:	02079793          	slli	a5,a5,0x20
+    80007d08:	0207d793          	srli	a5,a5,0x20
+    80007d0c:	00fd8db3          	add	s11,s11,a5
+    80007d10:	000dc683          	lbu	a3,0(s11)
+    80007d14:	00800793          	li	a5,8
+    80007d18:	00700c93          	li	s9,7
+    80007d1c:	f8d403a3          	sb	a3,-121(s0)
+    80007d20:	00075c63          	bgez	a4,80007d38 <__printf+0x410>
+    80007d24:	f9040713          	addi	a4,s0,-112
+    80007d28:	00f70733          	add	a4,a4,a5
+    80007d2c:	02d00693          	li	a3,45
+    80007d30:	fed70823          	sb	a3,-16(a4)
+    80007d34:	00078c93          	mv	s9,a5
+    80007d38:	f8040793          	addi	a5,s0,-128
+    80007d3c:	01978cb3          	add	s9,a5,s9
+    80007d40:	f7f40d13          	addi	s10,s0,-129
+    80007d44:	000cc503          	lbu	a0,0(s9)
+    80007d48:	fffc8c93          	addi	s9,s9,-1
+    80007d4c:	00000097          	auipc	ra,0x0
+    80007d50:	9f8080e7          	jalr	-1544(ra) # 80007744 <consputc>
+    80007d54:	ff9d18e3          	bne	s10,s9,80007d44 <__printf+0x41c>
+    80007d58:	0100006f          	j	80007d68 <__printf+0x440>
+    80007d5c:	00000097          	auipc	ra,0x0
+    80007d60:	9e8080e7          	jalr	-1560(ra) # 80007744 <consputc>
+    80007d64:	000c8493          	mv	s1,s9
+    80007d68:	00094503          	lbu	a0,0(s2)
+    80007d6c:	c60510e3          	bnez	a0,800079cc <__printf+0xa4>
+    80007d70:	e40c0ee3          	beqz	s8,80007bcc <__printf+0x2a4>
+    80007d74:	00005517          	auipc	a0,0x5
+    80007d78:	0ec50513          	addi	a0,a0,236 # 8000ce60 <pr>
+    80007d7c:	00001097          	auipc	ra,0x1
+    80007d80:	94c080e7          	jalr	-1716(ra) # 800086c8 <release>
+    80007d84:	e49ff06f          	j	80007bcc <__printf+0x2a4>
+    80007d88:	f7843783          	ld	a5,-136(s0)
+    80007d8c:	03000513          	li	a0,48
+    80007d90:	01000d13          	li	s10,16
+    80007d94:	00878713          	addi	a4,a5,8
+    80007d98:	0007bc83          	ld	s9,0(a5)
+    80007d9c:	f6e43c23          	sd	a4,-136(s0)
+    80007da0:	00000097          	auipc	ra,0x0
+    80007da4:	9a4080e7          	jalr	-1628(ra) # 80007744 <consputc>
+    80007da8:	07800513          	li	a0,120
+    80007dac:	00000097          	auipc	ra,0x0
+    80007db0:	998080e7          	jalr	-1640(ra) # 80007744 <consputc>
+    80007db4:	00002d97          	auipc	s11,0x2
+    80007db8:	914d8d93          	addi	s11,s11,-1772 # 800096c8 <digits>
+    80007dbc:	03ccd793          	srli	a5,s9,0x3c
+    80007dc0:	00fd87b3          	add	a5,s11,a5
+    80007dc4:	0007c503          	lbu	a0,0(a5)
+    80007dc8:	fffd0d1b          	addiw	s10,s10,-1
+    80007dcc:	004c9c93          	slli	s9,s9,0x4
+    80007dd0:	00000097          	auipc	ra,0x0
+    80007dd4:	974080e7          	jalr	-1676(ra) # 80007744 <consputc>
+    80007dd8:	fe0d12e3          	bnez	s10,80007dbc <__printf+0x494>
+    80007ddc:	f8dff06f          	j	80007d68 <__printf+0x440>
+    80007de0:	f7843783          	ld	a5,-136(s0)
+    80007de4:	0007bc83          	ld	s9,0(a5)
+    80007de8:	00878793          	addi	a5,a5,8
+    80007dec:	f6f43c23          	sd	a5,-136(s0)
+    80007df0:	000c9a63          	bnez	s9,80007e04 <__printf+0x4dc>
+    80007df4:	1080006f          	j	80007efc <__printf+0x5d4>
+    80007df8:	001c8c93          	addi	s9,s9,1
+    80007dfc:	00000097          	auipc	ra,0x0
+    80007e00:	948080e7          	jalr	-1720(ra) # 80007744 <consputc>
+    80007e04:	000cc503          	lbu	a0,0(s9)
+    80007e08:	fe0518e3          	bnez	a0,80007df8 <__printf+0x4d0>
+    80007e0c:	f5dff06f          	j	80007d68 <__printf+0x440>
+    80007e10:	02500513          	li	a0,37
+    80007e14:	00000097          	auipc	ra,0x0
+    80007e18:	930080e7          	jalr	-1744(ra) # 80007744 <consputc>
+    80007e1c:	000c8513          	mv	a0,s9
+    80007e20:	00000097          	auipc	ra,0x0
+    80007e24:	924080e7          	jalr	-1756(ra) # 80007744 <consputc>
+    80007e28:	f41ff06f          	j	80007d68 <__printf+0x440>
+    80007e2c:	02500513          	li	a0,37
+    80007e30:	00000097          	auipc	ra,0x0
+    80007e34:	914080e7          	jalr	-1772(ra) # 80007744 <consputc>
+    80007e38:	f31ff06f          	j	80007d68 <__printf+0x440>
+    80007e3c:	00030513          	mv	a0,t1
+    80007e40:	00000097          	auipc	ra,0x0
+    80007e44:	7bc080e7          	jalr	1980(ra) # 800085fc <acquire>
+    80007e48:	b4dff06f          	j	80007994 <__printf+0x6c>
+    80007e4c:	40c0053b          	negw	a0,a2
+    80007e50:	00a00713          	li	a4,10
+    80007e54:	02e576bb          	remuw	a3,a0,a4
+    80007e58:	00002d97          	auipc	s11,0x2
+    80007e5c:	870d8d93          	addi	s11,s11,-1936 # 800096c8 <digits>
+    80007e60:	ff700593          	li	a1,-9
+    80007e64:	02069693          	slli	a3,a3,0x20
+    80007e68:	0206d693          	srli	a3,a3,0x20
+    80007e6c:	00dd86b3          	add	a3,s11,a3
+    80007e70:	0006c683          	lbu	a3,0(a3)
+    80007e74:	02e557bb          	divuw	a5,a0,a4
+    80007e78:	f8d40023          	sb	a3,-128(s0)
+    80007e7c:	10b65e63          	bge	a2,a1,80007f98 <__printf+0x670>
+    80007e80:	06300593          	li	a1,99
+    80007e84:	02e7f6bb          	remuw	a3,a5,a4
+    80007e88:	02069693          	slli	a3,a3,0x20
+    80007e8c:	0206d693          	srli	a3,a3,0x20
+    80007e90:	00dd86b3          	add	a3,s11,a3
+    80007e94:	0006c683          	lbu	a3,0(a3)
+    80007e98:	02e7d73b          	divuw	a4,a5,a4
+    80007e9c:	00200793          	li	a5,2
+    80007ea0:	f8d400a3          	sb	a3,-127(s0)
+    80007ea4:	bca5ece3          	bltu	a1,a0,80007a7c <__printf+0x154>
+    80007ea8:	ce5ff06f          	j	80007b8c <__printf+0x264>
+    80007eac:	40e007bb          	negw	a5,a4
+    80007eb0:	00002d97          	auipc	s11,0x2
+    80007eb4:	818d8d93          	addi	s11,s11,-2024 # 800096c8 <digits>
+    80007eb8:	00f7f693          	andi	a3,a5,15
+    80007ebc:	00dd86b3          	add	a3,s11,a3
+    80007ec0:	0006c583          	lbu	a1,0(a3)
+    80007ec4:	ff100613          	li	a2,-15
+    80007ec8:	0047d69b          	srliw	a3,a5,0x4
+    80007ecc:	f8b40023          	sb	a1,-128(s0)
+    80007ed0:	0047d59b          	srliw	a1,a5,0x4
+    80007ed4:	0ac75e63          	bge	a4,a2,80007f90 <__printf+0x668>
+    80007ed8:	00f6f693          	andi	a3,a3,15
+    80007edc:	00dd86b3          	add	a3,s11,a3
+    80007ee0:	0006c603          	lbu	a2,0(a3)
+    80007ee4:	00f00693          	li	a3,15
+    80007ee8:	0087d79b          	srliw	a5,a5,0x8
+    80007eec:	f8c400a3          	sb	a2,-127(s0)
+    80007ef0:	d8b6e4e3          	bltu	a3,a1,80007c78 <__printf+0x350>
+    80007ef4:	00200793          	li	a5,2
+    80007ef8:	e2dff06f          	j	80007d24 <__printf+0x3fc>
+    80007efc:	00001c97          	auipc	s9,0x1
+    80007f00:	7acc8c93          	addi	s9,s9,1964 # 800096a8 <_ZZ13printInteger1mE6digits+0x5d8>
+    80007f04:	02800513          	li	a0,40
+    80007f08:	ef1ff06f          	j	80007df8 <__printf+0x4d0>
+    80007f0c:	00700793          	li	a5,7
+    80007f10:	00600c93          	li	s9,6
+    80007f14:	e0dff06f          	j	80007d20 <__printf+0x3f8>
+    80007f18:	00700793          	li	a5,7
+    80007f1c:	00600c93          	li	s9,6
+    80007f20:	c69ff06f          	j	80007b88 <__printf+0x260>
+    80007f24:	00300793          	li	a5,3
+    80007f28:	00200c93          	li	s9,2
+    80007f2c:	c5dff06f          	j	80007b88 <__printf+0x260>
+    80007f30:	00300793          	li	a5,3
+    80007f34:	00200c93          	li	s9,2
+    80007f38:	de9ff06f          	j	80007d20 <__printf+0x3f8>
+    80007f3c:	00400793          	li	a5,4
+    80007f40:	00300c93          	li	s9,3
+    80007f44:	dddff06f          	j	80007d20 <__printf+0x3f8>
+    80007f48:	00400793          	li	a5,4
+    80007f4c:	00300c93          	li	s9,3
+    80007f50:	c39ff06f          	j	80007b88 <__printf+0x260>
+    80007f54:	00500793          	li	a5,5
+    80007f58:	00400c93          	li	s9,4
+    80007f5c:	c2dff06f          	j	80007b88 <__printf+0x260>
+    80007f60:	00500793          	li	a5,5
+    80007f64:	00400c93          	li	s9,4
+    80007f68:	db9ff06f          	j	80007d20 <__printf+0x3f8>
+    80007f6c:	00600793          	li	a5,6
+    80007f70:	00500c93          	li	s9,5
+    80007f74:	dadff06f          	j	80007d20 <__printf+0x3f8>
+    80007f78:	00600793          	li	a5,6
+    80007f7c:	00500c93          	li	s9,5
+    80007f80:	c09ff06f          	j	80007b88 <__printf+0x260>
+    80007f84:	00800793          	li	a5,8
+    80007f88:	00700c93          	li	s9,7
+    80007f8c:	bfdff06f          	j	80007b88 <__printf+0x260>
+    80007f90:	00100793          	li	a5,1
+    80007f94:	d91ff06f          	j	80007d24 <__printf+0x3fc>
+    80007f98:	00100793          	li	a5,1
+    80007f9c:	bf1ff06f          	j	80007b8c <__printf+0x264>
+    80007fa0:	00900793          	li	a5,9
+    80007fa4:	00800c93          	li	s9,8
+    80007fa8:	be1ff06f          	j	80007b88 <__printf+0x260>
+    80007fac:	00001517          	auipc	a0,0x1
+    80007fb0:	70450513          	addi	a0,a0,1796 # 800096b0 <_ZZ13printInteger1mE6digits+0x5e0>
+    80007fb4:	00000097          	auipc	ra,0x0
+    80007fb8:	918080e7          	jalr	-1768(ra) # 800078cc <panic>
 
-00000000800080ec <printfinit>:
-    800080ec:	fe010113          	addi	sp,sp,-32
-    800080f0:	00813823          	sd	s0,16(sp)
-    800080f4:	00913423          	sd	s1,8(sp)
-    800080f8:	00113c23          	sd	ra,24(sp)
-    800080fc:	02010413          	addi	s0,sp,32
-    80008100:	00005497          	auipc	s1,0x5
-    80008104:	cc048493          	addi	s1,s1,-832 # 8000cdc0 <pr>
-    80008108:	00048513          	mv	a0,s1
-    8000810c:	00001597          	auipc	a1,0x1
-    80008110:	5d458593          	addi	a1,a1,1492 # 800096e0 <_ZZ13printInteger1mE6digits+0x5a8>
-    80008114:	00000097          	auipc	ra,0x0
-    80008118:	5f4080e7          	jalr	1524(ra) # 80008708 <initlock>
-    8000811c:	01813083          	ld	ra,24(sp)
-    80008120:	01013403          	ld	s0,16(sp)
-    80008124:	0004ac23          	sw	zero,24(s1)
-    80008128:	00813483          	ld	s1,8(sp)
-    8000812c:	02010113          	addi	sp,sp,32
-    80008130:	00008067          	ret
+0000000080007fbc <printfinit>:
+    80007fbc:	fe010113          	addi	sp,sp,-32
+    80007fc0:	00813823          	sd	s0,16(sp)
+    80007fc4:	00913423          	sd	s1,8(sp)
+    80007fc8:	00113c23          	sd	ra,24(sp)
+    80007fcc:	02010413          	addi	s0,sp,32
+    80007fd0:	00005497          	auipc	s1,0x5
+    80007fd4:	e9048493          	addi	s1,s1,-368 # 8000ce60 <pr>
+    80007fd8:	00048513          	mv	a0,s1
+    80007fdc:	00001597          	auipc	a1,0x1
+    80007fe0:	6e458593          	addi	a1,a1,1764 # 800096c0 <_ZZ13printInteger1mE6digits+0x5f0>
+    80007fe4:	00000097          	auipc	ra,0x0
+    80007fe8:	5f4080e7          	jalr	1524(ra) # 800085d8 <initlock>
+    80007fec:	01813083          	ld	ra,24(sp)
+    80007ff0:	01013403          	ld	s0,16(sp)
+    80007ff4:	0004ac23          	sw	zero,24(s1)
+    80007ff8:	00813483          	ld	s1,8(sp)
+    80007ffc:	02010113          	addi	sp,sp,32
+    80008000:	00008067          	ret
 
-0000000080008134 <uartinit>:
-    80008134:	ff010113          	addi	sp,sp,-16
-    80008138:	00813423          	sd	s0,8(sp)
-    8000813c:	01010413          	addi	s0,sp,16
-    80008140:	100007b7          	lui	a5,0x10000
-    80008144:	000780a3          	sb	zero,1(a5) # 10000001 <_entry-0x6fffffff>
-    80008148:	f8000713          	li	a4,-128
-    8000814c:	00e781a3          	sb	a4,3(a5)
-    80008150:	00300713          	li	a4,3
-    80008154:	00e78023          	sb	a4,0(a5)
-    80008158:	000780a3          	sb	zero,1(a5)
-    8000815c:	00e781a3          	sb	a4,3(a5)
-    80008160:	00700693          	li	a3,7
-    80008164:	00d78123          	sb	a3,2(a5)
-    80008168:	00e780a3          	sb	a4,1(a5)
-    8000816c:	00813403          	ld	s0,8(sp)
-    80008170:	01010113          	addi	sp,sp,16
-    80008174:	00008067          	ret
+0000000080008004 <uartinit>:
+    80008004:	ff010113          	addi	sp,sp,-16
+    80008008:	00813423          	sd	s0,8(sp)
+    8000800c:	01010413          	addi	s0,sp,16
+    80008010:	100007b7          	lui	a5,0x10000
+    80008014:	000780a3          	sb	zero,1(a5) # 10000001 <_entry-0x6fffffff>
+    80008018:	f8000713          	li	a4,-128
+    8000801c:	00e781a3          	sb	a4,3(a5)
+    80008020:	00300713          	li	a4,3
+    80008024:	00e78023          	sb	a4,0(a5)
+    80008028:	000780a3          	sb	zero,1(a5)
+    8000802c:	00e781a3          	sb	a4,3(a5)
+    80008030:	00700693          	li	a3,7
+    80008034:	00d78123          	sb	a3,2(a5)
+    80008038:	00e780a3          	sb	a4,1(a5)
+    8000803c:	00813403          	ld	s0,8(sp)
+    80008040:	01010113          	addi	sp,sp,16
+    80008044:	00008067          	ret
 
-0000000080008178 <uartputc>:
-    80008178:	00004797          	auipc	a5,0x4
-    8000817c:	8e07a783          	lw	a5,-1824(a5) # 8000ba58 <panicked>
-    80008180:	00078463          	beqz	a5,80008188 <uartputc+0x10>
-    80008184:	0000006f          	j	80008184 <uartputc+0xc>
-    80008188:	fd010113          	addi	sp,sp,-48
-    8000818c:	02813023          	sd	s0,32(sp)
-    80008190:	00913c23          	sd	s1,24(sp)
-    80008194:	01213823          	sd	s2,16(sp)
-    80008198:	01313423          	sd	s3,8(sp)
-    8000819c:	02113423          	sd	ra,40(sp)
-    800081a0:	03010413          	addi	s0,sp,48
-    800081a4:	00004917          	auipc	s2,0x4
-    800081a8:	8bc90913          	addi	s2,s2,-1860 # 8000ba60 <uart_tx_r>
-    800081ac:	00093783          	ld	a5,0(s2)
-    800081b0:	00004497          	auipc	s1,0x4
-    800081b4:	8b848493          	addi	s1,s1,-1864 # 8000ba68 <uart_tx_w>
-    800081b8:	0004b703          	ld	a4,0(s1)
-    800081bc:	02078693          	addi	a3,a5,32
-    800081c0:	00050993          	mv	s3,a0
-    800081c4:	02e69c63          	bne	a3,a4,800081fc <uartputc+0x84>
-    800081c8:	00001097          	auipc	ra,0x1
-    800081cc:	834080e7          	jalr	-1996(ra) # 800089fc <push_on>
-    800081d0:	00093783          	ld	a5,0(s2)
-    800081d4:	0004b703          	ld	a4,0(s1)
-    800081d8:	02078793          	addi	a5,a5,32
-    800081dc:	00e79463          	bne	a5,a4,800081e4 <uartputc+0x6c>
-    800081e0:	0000006f          	j	800081e0 <uartputc+0x68>
-    800081e4:	00001097          	auipc	ra,0x1
-    800081e8:	88c080e7          	jalr	-1908(ra) # 80008a70 <pop_on>
-    800081ec:	00093783          	ld	a5,0(s2)
-    800081f0:	0004b703          	ld	a4,0(s1)
-    800081f4:	02078693          	addi	a3,a5,32
-    800081f8:	fce688e3          	beq	a3,a4,800081c8 <uartputc+0x50>
-    800081fc:	01f77693          	andi	a3,a4,31
-    80008200:	00005597          	auipc	a1,0x5
-    80008204:	be058593          	addi	a1,a1,-1056 # 8000cde0 <uart_tx_buf>
-    80008208:	00d586b3          	add	a3,a1,a3
-    8000820c:	00170713          	addi	a4,a4,1
-    80008210:	01368023          	sb	s3,0(a3)
-    80008214:	00e4b023          	sd	a4,0(s1)
-    80008218:	10000637          	lui	a2,0x10000
-    8000821c:	02f71063          	bne	a4,a5,8000823c <uartputc+0xc4>
-    80008220:	0340006f          	j	80008254 <uartputc+0xdc>
-    80008224:	00074703          	lbu	a4,0(a4)
-    80008228:	00f93023          	sd	a5,0(s2)
-    8000822c:	00e60023          	sb	a4,0(a2) # 10000000 <_entry-0x70000000>
-    80008230:	00093783          	ld	a5,0(s2)
-    80008234:	0004b703          	ld	a4,0(s1)
-    80008238:	00f70e63          	beq	a4,a5,80008254 <uartputc+0xdc>
-    8000823c:	00564683          	lbu	a3,5(a2)
-    80008240:	01f7f713          	andi	a4,a5,31
-    80008244:	00e58733          	add	a4,a1,a4
-    80008248:	0206f693          	andi	a3,a3,32
-    8000824c:	00178793          	addi	a5,a5,1
-    80008250:	fc069ae3          	bnez	a3,80008224 <uartputc+0xac>
-    80008254:	02813083          	ld	ra,40(sp)
-    80008258:	02013403          	ld	s0,32(sp)
-    8000825c:	01813483          	ld	s1,24(sp)
-    80008260:	01013903          	ld	s2,16(sp)
-    80008264:	00813983          	ld	s3,8(sp)
-    80008268:	03010113          	addi	sp,sp,48
-    8000826c:	00008067          	ret
+0000000080008048 <uartputc>:
+    80008048:	00004797          	auipc	a5,0x4
+    8000804c:	ab07a783          	lw	a5,-1360(a5) # 8000baf8 <panicked>
+    80008050:	00078463          	beqz	a5,80008058 <uartputc+0x10>
+    80008054:	0000006f          	j	80008054 <uartputc+0xc>
+    80008058:	fd010113          	addi	sp,sp,-48
+    8000805c:	02813023          	sd	s0,32(sp)
+    80008060:	00913c23          	sd	s1,24(sp)
+    80008064:	01213823          	sd	s2,16(sp)
+    80008068:	01313423          	sd	s3,8(sp)
+    8000806c:	02113423          	sd	ra,40(sp)
+    80008070:	03010413          	addi	s0,sp,48
+    80008074:	00004917          	auipc	s2,0x4
+    80008078:	a8c90913          	addi	s2,s2,-1396 # 8000bb00 <uart_tx_r>
+    8000807c:	00093783          	ld	a5,0(s2)
+    80008080:	00004497          	auipc	s1,0x4
+    80008084:	a8848493          	addi	s1,s1,-1400 # 8000bb08 <uart_tx_w>
+    80008088:	0004b703          	ld	a4,0(s1)
+    8000808c:	02078693          	addi	a3,a5,32
+    80008090:	00050993          	mv	s3,a0
+    80008094:	02e69c63          	bne	a3,a4,800080cc <uartputc+0x84>
+    80008098:	00001097          	auipc	ra,0x1
+    8000809c:	834080e7          	jalr	-1996(ra) # 800088cc <push_on>
+    800080a0:	00093783          	ld	a5,0(s2)
+    800080a4:	0004b703          	ld	a4,0(s1)
+    800080a8:	02078793          	addi	a5,a5,32
+    800080ac:	00e79463          	bne	a5,a4,800080b4 <uartputc+0x6c>
+    800080b0:	0000006f          	j	800080b0 <uartputc+0x68>
+    800080b4:	00001097          	auipc	ra,0x1
+    800080b8:	88c080e7          	jalr	-1908(ra) # 80008940 <pop_on>
+    800080bc:	00093783          	ld	a5,0(s2)
+    800080c0:	0004b703          	ld	a4,0(s1)
+    800080c4:	02078693          	addi	a3,a5,32
+    800080c8:	fce688e3          	beq	a3,a4,80008098 <uartputc+0x50>
+    800080cc:	01f77693          	andi	a3,a4,31
+    800080d0:	00005597          	auipc	a1,0x5
+    800080d4:	db058593          	addi	a1,a1,-592 # 8000ce80 <uart_tx_buf>
+    800080d8:	00d586b3          	add	a3,a1,a3
+    800080dc:	00170713          	addi	a4,a4,1
+    800080e0:	01368023          	sb	s3,0(a3)
+    800080e4:	00e4b023          	sd	a4,0(s1)
+    800080e8:	10000637          	lui	a2,0x10000
+    800080ec:	02f71063          	bne	a4,a5,8000810c <uartputc+0xc4>
+    800080f0:	0340006f          	j	80008124 <uartputc+0xdc>
+    800080f4:	00074703          	lbu	a4,0(a4)
+    800080f8:	00f93023          	sd	a5,0(s2)
+    800080fc:	00e60023          	sb	a4,0(a2) # 10000000 <_entry-0x70000000>
+    80008100:	00093783          	ld	a5,0(s2)
+    80008104:	0004b703          	ld	a4,0(s1)
+    80008108:	00f70e63          	beq	a4,a5,80008124 <uartputc+0xdc>
+    8000810c:	00564683          	lbu	a3,5(a2)
+    80008110:	01f7f713          	andi	a4,a5,31
+    80008114:	00e58733          	add	a4,a1,a4
+    80008118:	0206f693          	andi	a3,a3,32
+    8000811c:	00178793          	addi	a5,a5,1
+    80008120:	fc069ae3          	bnez	a3,800080f4 <uartputc+0xac>
+    80008124:	02813083          	ld	ra,40(sp)
+    80008128:	02013403          	ld	s0,32(sp)
+    8000812c:	01813483          	ld	s1,24(sp)
+    80008130:	01013903          	ld	s2,16(sp)
+    80008134:	00813983          	ld	s3,8(sp)
+    80008138:	03010113          	addi	sp,sp,48
+    8000813c:	00008067          	ret
 
-0000000080008270 <uartputc_sync>:
-    80008270:	ff010113          	addi	sp,sp,-16
-    80008274:	00813423          	sd	s0,8(sp)
-    80008278:	01010413          	addi	s0,sp,16
-    8000827c:	00003717          	auipc	a4,0x3
-    80008280:	7dc72703          	lw	a4,2012(a4) # 8000ba58 <panicked>
-    80008284:	02071663          	bnez	a4,800082b0 <uartputc_sync+0x40>
-    80008288:	00050793          	mv	a5,a0
-    8000828c:	100006b7          	lui	a3,0x10000
-    80008290:	0056c703          	lbu	a4,5(a3) # 10000005 <_entry-0x6ffffffb>
-    80008294:	02077713          	andi	a4,a4,32
-    80008298:	fe070ce3          	beqz	a4,80008290 <uartputc_sync+0x20>
-    8000829c:	0ff7f793          	andi	a5,a5,255
-    800082a0:	00f68023          	sb	a5,0(a3)
-    800082a4:	00813403          	ld	s0,8(sp)
-    800082a8:	01010113          	addi	sp,sp,16
-    800082ac:	00008067          	ret
-    800082b0:	0000006f          	j	800082b0 <uartputc_sync+0x40>
+0000000080008140 <uartputc_sync>:
+    80008140:	ff010113          	addi	sp,sp,-16
+    80008144:	00813423          	sd	s0,8(sp)
+    80008148:	01010413          	addi	s0,sp,16
+    8000814c:	00004717          	auipc	a4,0x4
+    80008150:	9ac72703          	lw	a4,-1620(a4) # 8000baf8 <panicked>
+    80008154:	02071663          	bnez	a4,80008180 <uartputc_sync+0x40>
+    80008158:	00050793          	mv	a5,a0
+    8000815c:	100006b7          	lui	a3,0x10000
+    80008160:	0056c703          	lbu	a4,5(a3) # 10000005 <_entry-0x6ffffffb>
+    80008164:	02077713          	andi	a4,a4,32
+    80008168:	fe070ce3          	beqz	a4,80008160 <uartputc_sync+0x20>
+    8000816c:	0ff7f793          	andi	a5,a5,255
+    80008170:	00f68023          	sb	a5,0(a3)
+    80008174:	00813403          	ld	s0,8(sp)
+    80008178:	01010113          	addi	sp,sp,16
+    8000817c:	00008067          	ret
+    80008180:	0000006f          	j	80008180 <uartputc_sync+0x40>
 
-00000000800082b4 <uartstart>:
-    800082b4:	ff010113          	addi	sp,sp,-16
-    800082b8:	00813423          	sd	s0,8(sp)
-    800082bc:	01010413          	addi	s0,sp,16
-    800082c0:	00003617          	auipc	a2,0x3
-    800082c4:	7a060613          	addi	a2,a2,1952 # 8000ba60 <uart_tx_r>
-    800082c8:	00003517          	auipc	a0,0x3
-    800082cc:	7a050513          	addi	a0,a0,1952 # 8000ba68 <uart_tx_w>
-    800082d0:	00063783          	ld	a5,0(a2)
-    800082d4:	00053703          	ld	a4,0(a0)
-    800082d8:	04f70263          	beq	a4,a5,8000831c <uartstart+0x68>
-    800082dc:	100005b7          	lui	a1,0x10000
-    800082e0:	00005817          	auipc	a6,0x5
-    800082e4:	b0080813          	addi	a6,a6,-1280 # 8000cde0 <uart_tx_buf>
-    800082e8:	01c0006f          	j	80008304 <uartstart+0x50>
-    800082ec:	0006c703          	lbu	a4,0(a3)
-    800082f0:	00f63023          	sd	a5,0(a2)
-    800082f4:	00e58023          	sb	a4,0(a1) # 10000000 <_entry-0x70000000>
-    800082f8:	00063783          	ld	a5,0(a2)
-    800082fc:	00053703          	ld	a4,0(a0)
-    80008300:	00f70e63          	beq	a4,a5,8000831c <uartstart+0x68>
-    80008304:	01f7f713          	andi	a4,a5,31
-    80008308:	00e806b3          	add	a3,a6,a4
-    8000830c:	0055c703          	lbu	a4,5(a1)
-    80008310:	00178793          	addi	a5,a5,1
-    80008314:	02077713          	andi	a4,a4,32
-    80008318:	fc071ae3          	bnez	a4,800082ec <uartstart+0x38>
-    8000831c:	00813403          	ld	s0,8(sp)
-    80008320:	01010113          	addi	sp,sp,16
-    80008324:	00008067          	ret
+0000000080008184 <uartstart>:
+    80008184:	ff010113          	addi	sp,sp,-16
+    80008188:	00813423          	sd	s0,8(sp)
+    8000818c:	01010413          	addi	s0,sp,16
+    80008190:	00004617          	auipc	a2,0x4
+    80008194:	97060613          	addi	a2,a2,-1680 # 8000bb00 <uart_tx_r>
+    80008198:	00004517          	auipc	a0,0x4
+    8000819c:	97050513          	addi	a0,a0,-1680 # 8000bb08 <uart_tx_w>
+    800081a0:	00063783          	ld	a5,0(a2)
+    800081a4:	00053703          	ld	a4,0(a0)
+    800081a8:	04f70263          	beq	a4,a5,800081ec <uartstart+0x68>
+    800081ac:	100005b7          	lui	a1,0x10000
+    800081b0:	00005817          	auipc	a6,0x5
+    800081b4:	cd080813          	addi	a6,a6,-816 # 8000ce80 <uart_tx_buf>
+    800081b8:	01c0006f          	j	800081d4 <uartstart+0x50>
+    800081bc:	0006c703          	lbu	a4,0(a3)
+    800081c0:	00f63023          	sd	a5,0(a2)
+    800081c4:	00e58023          	sb	a4,0(a1) # 10000000 <_entry-0x70000000>
+    800081c8:	00063783          	ld	a5,0(a2)
+    800081cc:	00053703          	ld	a4,0(a0)
+    800081d0:	00f70e63          	beq	a4,a5,800081ec <uartstart+0x68>
+    800081d4:	01f7f713          	andi	a4,a5,31
+    800081d8:	00e806b3          	add	a3,a6,a4
+    800081dc:	0055c703          	lbu	a4,5(a1)
+    800081e0:	00178793          	addi	a5,a5,1
+    800081e4:	02077713          	andi	a4,a4,32
+    800081e8:	fc071ae3          	bnez	a4,800081bc <uartstart+0x38>
+    800081ec:	00813403          	ld	s0,8(sp)
+    800081f0:	01010113          	addi	sp,sp,16
+    800081f4:	00008067          	ret
 
-0000000080008328 <uartgetc>:
-    80008328:	ff010113          	addi	sp,sp,-16
-    8000832c:	00813423          	sd	s0,8(sp)
-    80008330:	01010413          	addi	s0,sp,16
-    80008334:	10000737          	lui	a4,0x10000
-    80008338:	00574783          	lbu	a5,5(a4) # 10000005 <_entry-0x6ffffffb>
-    8000833c:	0017f793          	andi	a5,a5,1
-    80008340:	00078c63          	beqz	a5,80008358 <uartgetc+0x30>
-    80008344:	00074503          	lbu	a0,0(a4)
-    80008348:	0ff57513          	andi	a0,a0,255
-    8000834c:	00813403          	ld	s0,8(sp)
-    80008350:	01010113          	addi	sp,sp,16
-    80008354:	00008067          	ret
-    80008358:	fff00513          	li	a0,-1
-    8000835c:	ff1ff06f          	j	8000834c <uartgetc+0x24>
+00000000800081f8 <uartgetc>:
+    800081f8:	ff010113          	addi	sp,sp,-16
+    800081fc:	00813423          	sd	s0,8(sp)
+    80008200:	01010413          	addi	s0,sp,16
+    80008204:	10000737          	lui	a4,0x10000
+    80008208:	00574783          	lbu	a5,5(a4) # 10000005 <_entry-0x6ffffffb>
+    8000820c:	0017f793          	andi	a5,a5,1
+    80008210:	00078c63          	beqz	a5,80008228 <uartgetc+0x30>
+    80008214:	00074503          	lbu	a0,0(a4)
+    80008218:	0ff57513          	andi	a0,a0,255
+    8000821c:	00813403          	ld	s0,8(sp)
+    80008220:	01010113          	addi	sp,sp,16
+    80008224:	00008067          	ret
+    80008228:	fff00513          	li	a0,-1
+    8000822c:	ff1ff06f          	j	8000821c <uartgetc+0x24>
 
-0000000080008360 <uartintr>:
-    80008360:	100007b7          	lui	a5,0x10000
-    80008364:	0057c783          	lbu	a5,5(a5) # 10000005 <_entry-0x6ffffffb>
-    80008368:	0017f793          	andi	a5,a5,1
-    8000836c:	0a078463          	beqz	a5,80008414 <uartintr+0xb4>
-    80008370:	fe010113          	addi	sp,sp,-32
-    80008374:	00813823          	sd	s0,16(sp)
-    80008378:	00913423          	sd	s1,8(sp)
-    8000837c:	00113c23          	sd	ra,24(sp)
-    80008380:	02010413          	addi	s0,sp,32
-    80008384:	100004b7          	lui	s1,0x10000
-    80008388:	0004c503          	lbu	a0,0(s1) # 10000000 <_entry-0x70000000>
-    8000838c:	0ff57513          	andi	a0,a0,255
-    80008390:	fffff097          	auipc	ra,0xfffff
-    80008394:	534080e7          	jalr	1332(ra) # 800078c4 <consoleintr>
-    80008398:	0054c783          	lbu	a5,5(s1)
-    8000839c:	0017f793          	andi	a5,a5,1
-    800083a0:	fe0794e3          	bnez	a5,80008388 <uartintr+0x28>
-    800083a4:	00003617          	auipc	a2,0x3
-    800083a8:	6bc60613          	addi	a2,a2,1724 # 8000ba60 <uart_tx_r>
-    800083ac:	00003517          	auipc	a0,0x3
-    800083b0:	6bc50513          	addi	a0,a0,1724 # 8000ba68 <uart_tx_w>
-    800083b4:	00063783          	ld	a5,0(a2)
-    800083b8:	00053703          	ld	a4,0(a0)
-    800083bc:	04f70263          	beq	a4,a5,80008400 <uartintr+0xa0>
-    800083c0:	100005b7          	lui	a1,0x10000
-    800083c4:	00005817          	auipc	a6,0x5
-    800083c8:	a1c80813          	addi	a6,a6,-1508 # 8000cde0 <uart_tx_buf>
-    800083cc:	01c0006f          	j	800083e8 <uartintr+0x88>
-    800083d0:	0006c703          	lbu	a4,0(a3)
-    800083d4:	00f63023          	sd	a5,0(a2)
-    800083d8:	00e58023          	sb	a4,0(a1) # 10000000 <_entry-0x70000000>
-    800083dc:	00063783          	ld	a5,0(a2)
-    800083e0:	00053703          	ld	a4,0(a0)
-    800083e4:	00f70e63          	beq	a4,a5,80008400 <uartintr+0xa0>
-    800083e8:	01f7f713          	andi	a4,a5,31
-    800083ec:	00e806b3          	add	a3,a6,a4
-    800083f0:	0055c703          	lbu	a4,5(a1)
-    800083f4:	00178793          	addi	a5,a5,1
-    800083f8:	02077713          	andi	a4,a4,32
-    800083fc:	fc071ae3          	bnez	a4,800083d0 <uartintr+0x70>
-    80008400:	01813083          	ld	ra,24(sp)
-    80008404:	01013403          	ld	s0,16(sp)
-    80008408:	00813483          	ld	s1,8(sp)
-    8000840c:	02010113          	addi	sp,sp,32
-    80008410:	00008067          	ret
-    80008414:	00003617          	auipc	a2,0x3
-    80008418:	64c60613          	addi	a2,a2,1612 # 8000ba60 <uart_tx_r>
-    8000841c:	00003517          	auipc	a0,0x3
-    80008420:	64c50513          	addi	a0,a0,1612 # 8000ba68 <uart_tx_w>
-    80008424:	00063783          	ld	a5,0(a2)
-    80008428:	00053703          	ld	a4,0(a0)
-    8000842c:	04f70263          	beq	a4,a5,80008470 <uartintr+0x110>
-    80008430:	100005b7          	lui	a1,0x10000
-    80008434:	00005817          	auipc	a6,0x5
-    80008438:	9ac80813          	addi	a6,a6,-1620 # 8000cde0 <uart_tx_buf>
-    8000843c:	01c0006f          	j	80008458 <uartintr+0xf8>
-    80008440:	0006c703          	lbu	a4,0(a3)
-    80008444:	00f63023          	sd	a5,0(a2)
-    80008448:	00e58023          	sb	a4,0(a1) # 10000000 <_entry-0x70000000>
-    8000844c:	00063783          	ld	a5,0(a2)
-    80008450:	00053703          	ld	a4,0(a0)
-    80008454:	02f70063          	beq	a4,a5,80008474 <uartintr+0x114>
-    80008458:	01f7f713          	andi	a4,a5,31
-    8000845c:	00e806b3          	add	a3,a6,a4
-    80008460:	0055c703          	lbu	a4,5(a1)
-    80008464:	00178793          	addi	a5,a5,1
-    80008468:	02077713          	andi	a4,a4,32
-    8000846c:	fc071ae3          	bnez	a4,80008440 <uartintr+0xe0>
-    80008470:	00008067          	ret
-    80008474:	00008067          	ret
+0000000080008230 <uartintr>:
+    80008230:	100007b7          	lui	a5,0x10000
+    80008234:	0057c783          	lbu	a5,5(a5) # 10000005 <_entry-0x6ffffffb>
+    80008238:	0017f793          	andi	a5,a5,1
+    8000823c:	0a078463          	beqz	a5,800082e4 <uartintr+0xb4>
+    80008240:	fe010113          	addi	sp,sp,-32
+    80008244:	00813823          	sd	s0,16(sp)
+    80008248:	00913423          	sd	s1,8(sp)
+    8000824c:	00113c23          	sd	ra,24(sp)
+    80008250:	02010413          	addi	s0,sp,32
+    80008254:	100004b7          	lui	s1,0x10000
+    80008258:	0004c503          	lbu	a0,0(s1) # 10000000 <_entry-0x70000000>
+    8000825c:	0ff57513          	andi	a0,a0,255
+    80008260:	fffff097          	auipc	ra,0xfffff
+    80008264:	534080e7          	jalr	1332(ra) # 80007794 <consoleintr>
+    80008268:	0054c783          	lbu	a5,5(s1)
+    8000826c:	0017f793          	andi	a5,a5,1
+    80008270:	fe0794e3          	bnez	a5,80008258 <uartintr+0x28>
+    80008274:	00004617          	auipc	a2,0x4
+    80008278:	88c60613          	addi	a2,a2,-1908 # 8000bb00 <uart_tx_r>
+    8000827c:	00004517          	auipc	a0,0x4
+    80008280:	88c50513          	addi	a0,a0,-1908 # 8000bb08 <uart_tx_w>
+    80008284:	00063783          	ld	a5,0(a2)
+    80008288:	00053703          	ld	a4,0(a0)
+    8000828c:	04f70263          	beq	a4,a5,800082d0 <uartintr+0xa0>
+    80008290:	100005b7          	lui	a1,0x10000
+    80008294:	00005817          	auipc	a6,0x5
+    80008298:	bec80813          	addi	a6,a6,-1044 # 8000ce80 <uart_tx_buf>
+    8000829c:	01c0006f          	j	800082b8 <uartintr+0x88>
+    800082a0:	0006c703          	lbu	a4,0(a3)
+    800082a4:	00f63023          	sd	a5,0(a2)
+    800082a8:	00e58023          	sb	a4,0(a1) # 10000000 <_entry-0x70000000>
+    800082ac:	00063783          	ld	a5,0(a2)
+    800082b0:	00053703          	ld	a4,0(a0)
+    800082b4:	00f70e63          	beq	a4,a5,800082d0 <uartintr+0xa0>
+    800082b8:	01f7f713          	andi	a4,a5,31
+    800082bc:	00e806b3          	add	a3,a6,a4
+    800082c0:	0055c703          	lbu	a4,5(a1)
+    800082c4:	00178793          	addi	a5,a5,1
+    800082c8:	02077713          	andi	a4,a4,32
+    800082cc:	fc071ae3          	bnez	a4,800082a0 <uartintr+0x70>
+    800082d0:	01813083          	ld	ra,24(sp)
+    800082d4:	01013403          	ld	s0,16(sp)
+    800082d8:	00813483          	ld	s1,8(sp)
+    800082dc:	02010113          	addi	sp,sp,32
+    800082e0:	00008067          	ret
+    800082e4:	00004617          	auipc	a2,0x4
+    800082e8:	81c60613          	addi	a2,a2,-2020 # 8000bb00 <uart_tx_r>
+    800082ec:	00004517          	auipc	a0,0x4
+    800082f0:	81c50513          	addi	a0,a0,-2020 # 8000bb08 <uart_tx_w>
+    800082f4:	00063783          	ld	a5,0(a2)
+    800082f8:	00053703          	ld	a4,0(a0)
+    800082fc:	04f70263          	beq	a4,a5,80008340 <uartintr+0x110>
+    80008300:	100005b7          	lui	a1,0x10000
+    80008304:	00005817          	auipc	a6,0x5
+    80008308:	b7c80813          	addi	a6,a6,-1156 # 8000ce80 <uart_tx_buf>
+    8000830c:	01c0006f          	j	80008328 <uartintr+0xf8>
+    80008310:	0006c703          	lbu	a4,0(a3)
+    80008314:	00f63023          	sd	a5,0(a2)
+    80008318:	00e58023          	sb	a4,0(a1) # 10000000 <_entry-0x70000000>
+    8000831c:	00063783          	ld	a5,0(a2)
+    80008320:	00053703          	ld	a4,0(a0)
+    80008324:	02f70063          	beq	a4,a5,80008344 <uartintr+0x114>
+    80008328:	01f7f713          	andi	a4,a5,31
+    8000832c:	00e806b3          	add	a3,a6,a4
+    80008330:	0055c703          	lbu	a4,5(a1)
+    80008334:	00178793          	addi	a5,a5,1
+    80008338:	02077713          	andi	a4,a4,32
+    8000833c:	fc071ae3          	bnez	a4,80008310 <uartintr+0xe0>
+    80008340:	00008067          	ret
+    80008344:	00008067          	ret
 
-0000000080008478 <kinit>:
-    80008478:	fc010113          	addi	sp,sp,-64
-    8000847c:	02913423          	sd	s1,40(sp)
-    80008480:	fffff7b7          	lui	a5,0xfffff
-    80008484:	00006497          	auipc	s1,0x6
-    80008488:	97b48493          	addi	s1,s1,-1669 # 8000ddff <end+0xfff>
-    8000848c:	02813823          	sd	s0,48(sp)
-    80008490:	01313c23          	sd	s3,24(sp)
-    80008494:	00f4f4b3          	and	s1,s1,a5
-    80008498:	02113c23          	sd	ra,56(sp)
-    8000849c:	03213023          	sd	s2,32(sp)
-    800084a0:	01413823          	sd	s4,16(sp)
-    800084a4:	01513423          	sd	s5,8(sp)
-    800084a8:	04010413          	addi	s0,sp,64
-    800084ac:	000017b7          	lui	a5,0x1
-    800084b0:	01100993          	li	s3,17
-    800084b4:	00f487b3          	add	a5,s1,a5
-    800084b8:	01b99993          	slli	s3,s3,0x1b
-    800084bc:	06f9e063          	bltu	s3,a5,8000851c <kinit+0xa4>
-    800084c0:	00005a97          	auipc	s5,0x5
-    800084c4:	940a8a93          	addi	s5,s5,-1728 # 8000ce00 <end>
-    800084c8:	0754ec63          	bltu	s1,s5,80008540 <kinit+0xc8>
-    800084cc:	0734fa63          	bgeu	s1,s3,80008540 <kinit+0xc8>
-    800084d0:	00088a37          	lui	s4,0x88
-    800084d4:	fffa0a13          	addi	s4,s4,-1 # 87fff <_entry-0x7ff78001>
-    800084d8:	00003917          	auipc	s2,0x3
-    800084dc:	59890913          	addi	s2,s2,1432 # 8000ba70 <kmem>
-    800084e0:	00ca1a13          	slli	s4,s4,0xc
-    800084e4:	0140006f          	j	800084f8 <kinit+0x80>
-    800084e8:	000017b7          	lui	a5,0x1
-    800084ec:	00f484b3          	add	s1,s1,a5
-    800084f0:	0554e863          	bltu	s1,s5,80008540 <kinit+0xc8>
-    800084f4:	0534f663          	bgeu	s1,s3,80008540 <kinit+0xc8>
-    800084f8:	00001637          	lui	a2,0x1
-    800084fc:	00100593          	li	a1,1
-    80008500:	00048513          	mv	a0,s1
-    80008504:	00000097          	auipc	ra,0x0
-    80008508:	5e4080e7          	jalr	1508(ra) # 80008ae8 <__memset>
-    8000850c:	00093783          	ld	a5,0(s2)
-    80008510:	00f4b023          	sd	a5,0(s1)
-    80008514:	00993023          	sd	s1,0(s2)
-    80008518:	fd4498e3          	bne	s1,s4,800084e8 <kinit+0x70>
-    8000851c:	03813083          	ld	ra,56(sp)
-    80008520:	03013403          	ld	s0,48(sp)
-    80008524:	02813483          	ld	s1,40(sp)
-    80008528:	02013903          	ld	s2,32(sp)
-    8000852c:	01813983          	ld	s3,24(sp)
-    80008530:	01013a03          	ld	s4,16(sp)
-    80008534:	00813a83          	ld	s5,8(sp)
-    80008538:	04010113          	addi	sp,sp,64
-    8000853c:	00008067          	ret
-    80008540:	00001517          	auipc	a0,0x1
-    80008544:	1c050513          	addi	a0,a0,448 # 80009700 <digits+0x18>
-    80008548:	fffff097          	auipc	ra,0xfffff
-    8000854c:	4b4080e7          	jalr	1204(ra) # 800079fc <panic>
+0000000080008348 <kinit>:
+    80008348:	fc010113          	addi	sp,sp,-64
+    8000834c:	02913423          	sd	s1,40(sp)
+    80008350:	fffff7b7          	lui	a5,0xfffff
+    80008354:	00006497          	auipc	s1,0x6
+    80008358:	b4b48493          	addi	s1,s1,-1205 # 8000de9f <end+0xfff>
+    8000835c:	02813823          	sd	s0,48(sp)
+    80008360:	01313c23          	sd	s3,24(sp)
+    80008364:	00f4f4b3          	and	s1,s1,a5
+    80008368:	02113c23          	sd	ra,56(sp)
+    8000836c:	03213023          	sd	s2,32(sp)
+    80008370:	01413823          	sd	s4,16(sp)
+    80008374:	01513423          	sd	s5,8(sp)
+    80008378:	04010413          	addi	s0,sp,64
+    8000837c:	000017b7          	lui	a5,0x1
+    80008380:	01100993          	li	s3,17
+    80008384:	00f487b3          	add	a5,s1,a5
+    80008388:	01b99993          	slli	s3,s3,0x1b
+    8000838c:	06f9e063          	bltu	s3,a5,800083ec <kinit+0xa4>
+    80008390:	00005a97          	auipc	s5,0x5
+    80008394:	b10a8a93          	addi	s5,s5,-1264 # 8000cea0 <end>
+    80008398:	0754ec63          	bltu	s1,s5,80008410 <kinit+0xc8>
+    8000839c:	0734fa63          	bgeu	s1,s3,80008410 <kinit+0xc8>
+    800083a0:	00088a37          	lui	s4,0x88
+    800083a4:	fffa0a13          	addi	s4,s4,-1 # 87fff <_entry-0x7ff78001>
+    800083a8:	00003917          	auipc	s2,0x3
+    800083ac:	76890913          	addi	s2,s2,1896 # 8000bb10 <kmem>
+    800083b0:	00ca1a13          	slli	s4,s4,0xc
+    800083b4:	0140006f          	j	800083c8 <kinit+0x80>
+    800083b8:	000017b7          	lui	a5,0x1
+    800083bc:	00f484b3          	add	s1,s1,a5
+    800083c0:	0554e863          	bltu	s1,s5,80008410 <kinit+0xc8>
+    800083c4:	0534f663          	bgeu	s1,s3,80008410 <kinit+0xc8>
+    800083c8:	00001637          	lui	a2,0x1
+    800083cc:	00100593          	li	a1,1
+    800083d0:	00048513          	mv	a0,s1
+    800083d4:	00000097          	auipc	ra,0x0
+    800083d8:	5e4080e7          	jalr	1508(ra) # 800089b8 <__memset>
+    800083dc:	00093783          	ld	a5,0(s2)
+    800083e0:	00f4b023          	sd	a5,0(s1)
+    800083e4:	00993023          	sd	s1,0(s2)
+    800083e8:	fd4498e3          	bne	s1,s4,800083b8 <kinit+0x70>
+    800083ec:	03813083          	ld	ra,56(sp)
+    800083f0:	03013403          	ld	s0,48(sp)
+    800083f4:	02813483          	ld	s1,40(sp)
+    800083f8:	02013903          	ld	s2,32(sp)
+    800083fc:	01813983          	ld	s3,24(sp)
+    80008400:	01013a03          	ld	s4,16(sp)
+    80008404:	00813a83          	ld	s5,8(sp)
+    80008408:	04010113          	addi	sp,sp,64
+    8000840c:	00008067          	ret
+    80008410:	00001517          	auipc	a0,0x1
+    80008414:	2d050513          	addi	a0,a0,720 # 800096e0 <digits+0x18>
+    80008418:	fffff097          	auipc	ra,0xfffff
+    8000841c:	4b4080e7          	jalr	1204(ra) # 800078cc <panic>
 
-0000000080008550 <freerange>:
-    80008550:	fc010113          	addi	sp,sp,-64
-    80008554:	000017b7          	lui	a5,0x1
-    80008558:	02913423          	sd	s1,40(sp)
-    8000855c:	fff78493          	addi	s1,a5,-1 # fff <_entry-0x7ffff001>
-    80008560:	009504b3          	add	s1,a0,s1
-    80008564:	fffff537          	lui	a0,0xfffff
-    80008568:	02813823          	sd	s0,48(sp)
-    8000856c:	02113c23          	sd	ra,56(sp)
-    80008570:	03213023          	sd	s2,32(sp)
-    80008574:	01313c23          	sd	s3,24(sp)
-    80008578:	01413823          	sd	s4,16(sp)
-    8000857c:	01513423          	sd	s5,8(sp)
-    80008580:	01613023          	sd	s6,0(sp)
-    80008584:	04010413          	addi	s0,sp,64
-    80008588:	00a4f4b3          	and	s1,s1,a0
-    8000858c:	00f487b3          	add	a5,s1,a5
-    80008590:	06f5e463          	bltu	a1,a5,800085f8 <freerange+0xa8>
-    80008594:	00005a97          	auipc	s5,0x5
-    80008598:	86ca8a93          	addi	s5,s5,-1940 # 8000ce00 <end>
-    8000859c:	0954e263          	bltu	s1,s5,80008620 <freerange+0xd0>
-    800085a0:	01100993          	li	s3,17
-    800085a4:	01b99993          	slli	s3,s3,0x1b
-    800085a8:	0734fc63          	bgeu	s1,s3,80008620 <freerange+0xd0>
-    800085ac:	00058a13          	mv	s4,a1
-    800085b0:	00003917          	auipc	s2,0x3
-    800085b4:	4c090913          	addi	s2,s2,1216 # 8000ba70 <kmem>
-    800085b8:	00002b37          	lui	s6,0x2
-    800085bc:	0140006f          	j	800085d0 <freerange+0x80>
-    800085c0:	000017b7          	lui	a5,0x1
-    800085c4:	00f484b3          	add	s1,s1,a5
-    800085c8:	0554ec63          	bltu	s1,s5,80008620 <freerange+0xd0>
-    800085cc:	0534fa63          	bgeu	s1,s3,80008620 <freerange+0xd0>
-    800085d0:	00001637          	lui	a2,0x1
-    800085d4:	00100593          	li	a1,1
-    800085d8:	00048513          	mv	a0,s1
-    800085dc:	00000097          	auipc	ra,0x0
-    800085e0:	50c080e7          	jalr	1292(ra) # 80008ae8 <__memset>
-    800085e4:	00093703          	ld	a4,0(s2)
-    800085e8:	016487b3          	add	a5,s1,s6
-    800085ec:	00e4b023          	sd	a4,0(s1)
-    800085f0:	00993023          	sd	s1,0(s2)
-    800085f4:	fcfa76e3          	bgeu	s4,a5,800085c0 <freerange+0x70>
-    800085f8:	03813083          	ld	ra,56(sp)
-    800085fc:	03013403          	ld	s0,48(sp)
-    80008600:	02813483          	ld	s1,40(sp)
-    80008604:	02013903          	ld	s2,32(sp)
-    80008608:	01813983          	ld	s3,24(sp)
-    8000860c:	01013a03          	ld	s4,16(sp)
-    80008610:	00813a83          	ld	s5,8(sp)
-    80008614:	00013b03          	ld	s6,0(sp)
-    80008618:	04010113          	addi	sp,sp,64
-    8000861c:	00008067          	ret
-    80008620:	00001517          	auipc	a0,0x1
-    80008624:	0e050513          	addi	a0,a0,224 # 80009700 <digits+0x18>
+0000000080008420 <freerange>:
+    80008420:	fc010113          	addi	sp,sp,-64
+    80008424:	000017b7          	lui	a5,0x1
+    80008428:	02913423          	sd	s1,40(sp)
+    8000842c:	fff78493          	addi	s1,a5,-1 # fff <_entry-0x7ffff001>
+    80008430:	009504b3          	add	s1,a0,s1
+    80008434:	fffff537          	lui	a0,0xfffff
+    80008438:	02813823          	sd	s0,48(sp)
+    8000843c:	02113c23          	sd	ra,56(sp)
+    80008440:	03213023          	sd	s2,32(sp)
+    80008444:	01313c23          	sd	s3,24(sp)
+    80008448:	01413823          	sd	s4,16(sp)
+    8000844c:	01513423          	sd	s5,8(sp)
+    80008450:	01613023          	sd	s6,0(sp)
+    80008454:	04010413          	addi	s0,sp,64
+    80008458:	00a4f4b3          	and	s1,s1,a0
+    8000845c:	00f487b3          	add	a5,s1,a5
+    80008460:	06f5e463          	bltu	a1,a5,800084c8 <freerange+0xa8>
+    80008464:	00005a97          	auipc	s5,0x5
+    80008468:	a3ca8a93          	addi	s5,s5,-1476 # 8000cea0 <end>
+    8000846c:	0954e263          	bltu	s1,s5,800084f0 <freerange+0xd0>
+    80008470:	01100993          	li	s3,17
+    80008474:	01b99993          	slli	s3,s3,0x1b
+    80008478:	0734fc63          	bgeu	s1,s3,800084f0 <freerange+0xd0>
+    8000847c:	00058a13          	mv	s4,a1
+    80008480:	00003917          	auipc	s2,0x3
+    80008484:	69090913          	addi	s2,s2,1680 # 8000bb10 <kmem>
+    80008488:	00002b37          	lui	s6,0x2
+    8000848c:	0140006f          	j	800084a0 <freerange+0x80>
+    80008490:	000017b7          	lui	a5,0x1
+    80008494:	00f484b3          	add	s1,s1,a5
+    80008498:	0554ec63          	bltu	s1,s5,800084f0 <freerange+0xd0>
+    8000849c:	0534fa63          	bgeu	s1,s3,800084f0 <freerange+0xd0>
+    800084a0:	00001637          	lui	a2,0x1
+    800084a4:	00100593          	li	a1,1
+    800084a8:	00048513          	mv	a0,s1
+    800084ac:	00000097          	auipc	ra,0x0
+    800084b0:	50c080e7          	jalr	1292(ra) # 800089b8 <__memset>
+    800084b4:	00093703          	ld	a4,0(s2)
+    800084b8:	016487b3          	add	a5,s1,s6
+    800084bc:	00e4b023          	sd	a4,0(s1)
+    800084c0:	00993023          	sd	s1,0(s2)
+    800084c4:	fcfa76e3          	bgeu	s4,a5,80008490 <freerange+0x70>
+    800084c8:	03813083          	ld	ra,56(sp)
+    800084cc:	03013403          	ld	s0,48(sp)
+    800084d0:	02813483          	ld	s1,40(sp)
+    800084d4:	02013903          	ld	s2,32(sp)
+    800084d8:	01813983          	ld	s3,24(sp)
+    800084dc:	01013a03          	ld	s4,16(sp)
+    800084e0:	00813a83          	ld	s5,8(sp)
+    800084e4:	00013b03          	ld	s6,0(sp)
+    800084e8:	04010113          	addi	sp,sp,64
+    800084ec:	00008067          	ret
+    800084f0:	00001517          	auipc	a0,0x1
+    800084f4:	1f050513          	addi	a0,a0,496 # 800096e0 <digits+0x18>
+    800084f8:	fffff097          	auipc	ra,0xfffff
+    800084fc:	3d4080e7          	jalr	980(ra) # 800078cc <panic>
+
+0000000080008500 <kfree>:
+    80008500:	fe010113          	addi	sp,sp,-32
+    80008504:	00813823          	sd	s0,16(sp)
+    80008508:	00113c23          	sd	ra,24(sp)
+    8000850c:	00913423          	sd	s1,8(sp)
+    80008510:	02010413          	addi	s0,sp,32
+    80008514:	03451793          	slli	a5,a0,0x34
+    80008518:	04079c63          	bnez	a5,80008570 <kfree+0x70>
+    8000851c:	00005797          	auipc	a5,0x5
+    80008520:	98478793          	addi	a5,a5,-1660 # 8000cea0 <end>
+    80008524:	00050493          	mv	s1,a0
+    80008528:	04f56463          	bltu	a0,a5,80008570 <kfree+0x70>
+    8000852c:	01100793          	li	a5,17
+    80008530:	01b79793          	slli	a5,a5,0x1b
+    80008534:	02f57e63          	bgeu	a0,a5,80008570 <kfree+0x70>
+    80008538:	00001637          	lui	a2,0x1
+    8000853c:	00100593          	li	a1,1
+    80008540:	00000097          	auipc	ra,0x0
+    80008544:	478080e7          	jalr	1144(ra) # 800089b8 <__memset>
+    80008548:	00003797          	auipc	a5,0x3
+    8000854c:	5c878793          	addi	a5,a5,1480 # 8000bb10 <kmem>
+    80008550:	0007b703          	ld	a4,0(a5)
+    80008554:	01813083          	ld	ra,24(sp)
+    80008558:	01013403          	ld	s0,16(sp)
+    8000855c:	00e4b023          	sd	a4,0(s1)
+    80008560:	0097b023          	sd	s1,0(a5)
+    80008564:	00813483          	ld	s1,8(sp)
+    80008568:	02010113          	addi	sp,sp,32
+    8000856c:	00008067          	ret
+    80008570:	00001517          	auipc	a0,0x1
+    80008574:	17050513          	addi	a0,a0,368 # 800096e0 <digits+0x18>
+    80008578:	fffff097          	auipc	ra,0xfffff
+    8000857c:	354080e7          	jalr	852(ra) # 800078cc <panic>
+
+0000000080008580 <kalloc>:
+    80008580:	fe010113          	addi	sp,sp,-32
+    80008584:	00813823          	sd	s0,16(sp)
+    80008588:	00913423          	sd	s1,8(sp)
+    8000858c:	00113c23          	sd	ra,24(sp)
+    80008590:	02010413          	addi	s0,sp,32
+    80008594:	00003797          	auipc	a5,0x3
+    80008598:	57c78793          	addi	a5,a5,1404 # 8000bb10 <kmem>
+    8000859c:	0007b483          	ld	s1,0(a5)
+    800085a0:	02048063          	beqz	s1,800085c0 <kalloc+0x40>
+    800085a4:	0004b703          	ld	a4,0(s1)
+    800085a8:	00001637          	lui	a2,0x1
+    800085ac:	00500593          	li	a1,5
+    800085b0:	00048513          	mv	a0,s1
+    800085b4:	00e7b023          	sd	a4,0(a5)
+    800085b8:	00000097          	auipc	ra,0x0
+    800085bc:	400080e7          	jalr	1024(ra) # 800089b8 <__memset>
+    800085c0:	01813083          	ld	ra,24(sp)
+    800085c4:	01013403          	ld	s0,16(sp)
+    800085c8:	00048513          	mv	a0,s1
+    800085cc:	00813483          	ld	s1,8(sp)
+    800085d0:	02010113          	addi	sp,sp,32
+    800085d4:	00008067          	ret
+
+00000000800085d8 <initlock>:
+    800085d8:	ff010113          	addi	sp,sp,-16
+    800085dc:	00813423          	sd	s0,8(sp)
+    800085e0:	01010413          	addi	s0,sp,16
+    800085e4:	00813403          	ld	s0,8(sp)
+    800085e8:	00b53423          	sd	a1,8(a0)
+    800085ec:	00052023          	sw	zero,0(a0)
+    800085f0:	00053823          	sd	zero,16(a0)
+    800085f4:	01010113          	addi	sp,sp,16
+    800085f8:	00008067          	ret
+
+00000000800085fc <acquire>:
+    800085fc:	fe010113          	addi	sp,sp,-32
+    80008600:	00813823          	sd	s0,16(sp)
+    80008604:	00913423          	sd	s1,8(sp)
+    80008608:	00113c23          	sd	ra,24(sp)
+    8000860c:	01213023          	sd	s2,0(sp)
+    80008610:	02010413          	addi	s0,sp,32
+    80008614:	00050493          	mv	s1,a0
+    80008618:	10002973          	csrr	s2,sstatus
+    8000861c:	100027f3          	csrr	a5,sstatus
+    80008620:	ffd7f793          	andi	a5,a5,-3
+    80008624:	10079073          	csrw	sstatus,a5
     80008628:	fffff097          	auipc	ra,0xfffff
-    8000862c:	3d4080e7          	jalr	980(ra) # 800079fc <panic>
-
-0000000080008630 <kfree>:
-    80008630:	fe010113          	addi	sp,sp,-32
-    80008634:	00813823          	sd	s0,16(sp)
-    80008638:	00113c23          	sd	ra,24(sp)
-    8000863c:	00913423          	sd	s1,8(sp)
-    80008640:	02010413          	addi	s0,sp,32
-    80008644:	03451793          	slli	a5,a0,0x34
-    80008648:	04079c63          	bnez	a5,800086a0 <kfree+0x70>
-    8000864c:	00004797          	auipc	a5,0x4
-    80008650:	7b478793          	addi	a5,a5,1972 # 8000ce00 <end>
-    80008654:	00050493          	mv	s1,a0
-    80008658:	04f56463          	bltu	a0,a5,800086a0 <kfree+0x70>
-    8000865c:	01100793          	li	a5,17
-    80008660:	01b79793          	slli	a5,a5,0x1b
-    80008664:	02f57e63          	bgeu	a0,a5,800086a0 <kfree+0x70>
-    80008668:	00001637          	lui	a2,0x1
-    8000866c:	00100593          	li	a1,1
-    80008670:	00000097          	auipc	ra,0x0
-    80008674:	478080e7          	jalr	1144(ra) # 80008ae8 <__memset>
-    80008678:	00003797          	auipc	a5,0x3
-    8000867c:	3f878793          	addi	a5,a5,1016 # 8000ba70 <kmem>
-    80008680:	0007b703          	ld	a4,0(a5)
-    80008684:	01813083          	ld	ra,24(sp)
-    80008688:	01013403          	ld	s0,16(sp)
-    8000868c:	00e4b023          	sd	a4,0(s1)
-    80008690:	0097b023          	sd	s1,0(a5)
-    80008694:	00813483          	ld	s1,8(sp)
-    80008698:	02010113          	addi	sp,sp,32
-    8000869c:	00008067          	ret
+    8000862c:	8e4080e7          	jalr	-1820(ra) # 80006f0c <mycpu>
+    80008630:	07852783          	lw	a5,120(a0)
+    80008634:	06078e63          	beqz	a5,800086b0 <acquire+0xb4>
+    80008638:	fffff097          	auipc	ra,0xfffff
+    8000863c:	8d4080e7          	jalr	-1836(ra) # 80006f0c <mycpu>
+    80008640:	07852783          	lw	a5,120(a0)
+    80008644:	0004a703          	lw	a4,0(s1)
+    80008648:	0017879b          	addiw	a5,a5,1
+    8000864c:	06f52c23          	sw	a5,120(a0)
+    80008650:	04071063          	bnez	a4,80008690 <acquire+0x94>
+    80008654:	00100713          	li	a4,1
+    80008658:	00070793          	mv	a5,a4
+    8000865c:	0cf4a7af          	amoswap.w.aq	a5,a5,(s1)
+    80008660:	0007879b          	sext.w	a5,a5
+    80008664:	fe079ae3          	bnez	a5,80008658 <acquire+0x5c>
+    80008668:	0ff0000f          	fence
+    8000866c:	fffff097          	auipc	ra,0xfffff
+    80008670:	8a0080e7          	jalr	-1888(ra) # 80006f0c <mycpu>
+    80008674:	01813083          	ld	ra,24(sp)
+    80008678:	01013403          	ld	s0,16(sp)
+    8000867c:	00a4b823          	sd	a0,16(s1)
+    80008680:	00013903          	ld	s2,0(sp)
+    80008684:	00813483          	ld	s1,8(sp)
+    80008688:	02010113          	addi	sp,sp,32
+    8000868c:	00008067          	ret
+    80008690:	0104b903          	ld	s2,16(s1)
+    80008694:	fffff097          	auipc	ra,0xfffff
+    80008698:	878080e7          	jalr	-1928(ra) # 80006f0c <mycpu>
+    8000869c:	faa91ce3          	bne	s2,a0,80008654 <acquire+0x58>
     800086a0:	00001517          	auipc	a0,0x1
-    800086a4:	06050513          	addi	a0,a0,96 # 80009700 <digits+0x18>
+    800086a4:	04850513          	addi	a0,a0,72 # 800096e8 <digits+0x20>
     800086a8:	fffff097          	auipc	ra,0xfffff
-    800086ac:	354080e7          	jalr	852(ra) # 800079fc <panic>
+    800086ac:	224080e7          	jalr	548(ra) # 800078cc <panic>
+    800086b0:	00195913          	srli	s2,s2,0x1
+    800086b4:	fffff097          	auipc	ra,0xfffff
+    800086b8:	858080e7          	jalr	-1960(ra) # 80006f0c <mycpu>
+    800086bc:	00197913          	andi	s2,s2,1
+    800086c0:	07252e23          	sw	s2,124(a0)
+    800086c4:	f75ff06f          	j	80008638 <acquire+0x3c>
 
-00000000800086b0 <kalloc>:
-    800086b0:	fe010113          	addi	sp,sp,-32
-    800086b4:	00813823          	sd	s0,16(sp)
-    800086b8:	00913423          	sd	s1,8(sp)
-    800086bc:	00113c23          	sd	ra,24(sp)
-    800086c0:	02010413          	addi	s0,sp,32
-    800086c4:	00003797          	auipc	a5,0x3
-    800086c8:	3ac78793          	addi	a5,a5,940 # 8000ba70 <kmem>
-    800086cc:	0007b483          	ld	s1,0(a5)
-    800086d0:	02048063          	beqz	s1,800086f0 <kalloc+0x40>
-    800086d4:	0004b703          	ld	a4,0(s1)
-    800086d8:	00001637          	lui	a2,0x1
-    800086dc:	00500593          	li	a1,5
-    800086e0:	00048513          	mv	a0,s1
-    800086e4:	00e7b023          	sd	a4,0(a5)
-    800086e8:	00000097          	auipc	ra,0x0
-    800086ec:	400080e7          	jalr	1024(ra) # 80008ae8 <__memset>
-    800086f0:	01813083          	ld	ra,24(sp)
-    800086f4:	01013403          	ld	s0,16(sp)
-    800086f8:	00048513          	mv	a0,s1
-    800086fc:	00813483          	ld	s1,8(sp)
-    80008700:	02010113          	addi	sp,sp,32
-    80008704:	00008067          	ret
-
-0000000080008708 <initlock>:
-    80008708:	ff010113          	addi	sp,sp,-16
-    8000870c:	00813423          	sd	s0,8(sp)
-    80008710:	01010413          	addi	s0,sp,16
-    80008714:	00813403          	ld	s0,8(sp)
-    80008718:	00b53423          	sd	a1,8(a0)
-    8000871c:	00052023          	sw	zero,0(a0)
-    80008720:	00053823          	sd	zero,16(a0)
-    80008724:	01010113          	addi	sp,sp,16
-    80008728:	00008067          	ret
-
-000000008000872c <acquire>:
-    8000872c:	fe010113          	addi	sp,sp,-32
-    80008730:	00813823          	sd	s0,16(sp)
-    80008734:	00913423          	sd	s1,8(sp)
-    80008738:	00113c23          	sd	ra,24(sp)
-    8000873c:	01213023          	sd	s2,0(sp)
-    80008740:	02010413          	addi	s0,sp,32
-    80008744:	00050493          	mv	s1,a0
-    80008748:	10002973          	csrr	s2,sstatus
+00000000800086c8 <release>:
+    800086c8:	fe010113          	addi	sp,sp,-32
+    800086cc:	00813823          	sd	s0,16(sp)
+    800086d0:	00113c23          	sd	ra,24(sp)
+    800086d4:	00913423          	sd	s1,8(sp)
+    800086d8:	01213023          	sd	s2,0(sp)
+    800086dc:	02010413          	addi	s0,sp,32
+    800086e0:	00052783          	lw	a5,0(a0)
+    800086e4:	00079a63          	bnez	a5,800086f8 <release+0x30>
+    800086e8:	00001517          	auipc	a0,0x1
+    800086ec:	00850513          	addi	a0,a0,8 # 800096f0 <digits+0x28>
+    800086f0:	fffff097          	auipc	ra,0xfffff
+    800086f4:	1dc080e7          	jalr	476(ra) # 800078cc <panic>
+    800086f8:	01053903          	ld	s2,16(a0)
+    800086fc:	00050493          	mv	s1,a0
+    80008700:	fffff097          	auipc	ra,0xfffff
+    80008704:	80c080e7          	jalr	-2036(ra) # 80006f0c <mycpu>
+    80008708:	fea910e3          	bne	s2,a0,800086e8 <release+0x20>
+    8000870c:	0004b823          	sd	zero,16(s1)
+    80008710:	0ff0000f          	fence
+    80008714:	0f50000f          	fence	iorw,ow
+    80008718:	0804a02f          	amoswap.w	zero,zero,(s1)
+    8000871c:	ffffe097          	auipc	ra,0xffffe
+    80008720:	7f0080e7          	jalr	2032(ra) # 80006f0c <mycpu>
+    80008724:	100027f3          	csrr	a5,sstatus
+    80008728:	0027f793          	andi	a5,a5,2
+    8000872c:	04079a63          	bnez	a5,80008780 <release+0xb8>
+    80008730:	07852783          	lw	a5,120(a0)
+    80008734:	02f05e63          	blez	a5,80008770 <release+0xa8>
+    80008738:	fff7871b          	addiw	a4,a5,-1
+    8000873c:	06e52c23          	sw	a4,120(a0)
+    80008740:	00071c63          	bnez	a4,80008758 <release+0x90>
+    80008744:	07c52783          	lw	a5,124(a0)
+    80008748:	00078863          	beqz	a5,80008758 <release+0x90>
     8000874c:	100027f3          	csrr	a5,sstatus
-    80008750:	ffd7f793          	andi	a5,a5,-3
+    80008750:	0027e793          	ori	a5,a5,2
     80008754:	10079073          	csrw	sstatus,a5
-    80008758:	fffff097          	auipc	ra,0xfffff
-    8000875c:	8e8080e7          	jalr	-1816(ra) # 80007040 <mycpu>
-    80008760:	07852783          	lw	a5,120(a0)
-    80008764:	06078e63          	beqz	a5,800087e0 <acquire+0xb4>
-    80008768:	fffff097          	auipc	ra,0xfffff
-    8000876c:	8d8080e7          	jalr	-1832(ra) # 80007040 <mycpu>
-    80008770:	07852783          	lw	a5,120(a0)
-    80008774:	0004a703          	lw	a4,0(s1)
-    80008778:	0017879b          	addiw	a5,a5,1
-    8000877c:	06f52c23          	sw	a5,120(a0)
-    80008780:	04071063          	bnez	a4,800087c0 <acquire+0x94>
-    80008784:	00100713          	li	a4,1
-    80008788:	00070793          	mv	a5,a4
-    8000878c:	0cf4a7af          	amoswap.w.aq	a5,a5,(s1)
-    80008790:	0007879b          	sext.w	a5,a5
-    80008794:	fe079ae3          	bnez	a5,80008788 <acquire+0x5c>
-    80008798:	0ff0000f          	fence
-    8000879c:	fffff097          	auipc	ra,0xfffff
-    800087a0:	8a4080e7          	jalr	-1884(ra) # 80007040 <mycpu>
-    800087a4:	01813083          	ld	ra,24(sp)
-    800087a8:	01013403          	ld	s0,16(sp)
-    800087ac:	00a4b823          	sd	a0,16(s1)
-    800087b0:	00013903          	ld	s2,0(sp)
-    800087b4:	00813483          	ld	s1,8(sp)
-    800087b8:	02010113          	addi	sp,sp,32
-    800087bc:	00008067          	ret
-    800087c0:	0104b903          	ld	s2,16(s1)
-    800087c4:	fffff097          	auipc	ra,0xfffff
-    800087c8:	87c080e7          	jalr	-1924(ra) # 80007040 <mycpu>
-    800087cc:	faa91ce3          	bne	s2,a0,80008784 <acquire+0x58>
-    800087d0:	00001517          	auipc	a0,0x1
-    800087d4:	f3850513          	addi	a0,a0,-200 # 80009708 <digits+0x20>
-    800087d8:	fffff097          	auipc	ra,0xfffff
-    800087dc:	224080e7          	jalr	548(ra) # 800079fc <panic>
-    800087e0:	00195913          	srli	s2,s2,0x1
-    800087e4:	fffff097          	auipc	ra,0xfffff
-    800087e8:	85c080e7          	jalr	-1956(ra) # 80007040 <mycpu>
-    800087ec:	00197913          	andi	s2,s2,1
-    800087f0:	07252e23          	sw	s2,124(a0)
-    800087f4:	f75ff06f          	j	80008768 <acquire+0x3c>
+    80008758:	01813083          	ld	ra,24(sp)
+    8000875c:	01013403          	ld	s0,16(sp)
+    80008760:	00813483          	ld	s1,8(sp)
+    80008764:	00013903          	ld	s2,0(sp)
+    80008768:	02010113          	addi	sp,sp,32
+    8000876c:	00008067          	ret
+    80008770:	00001517          	auipc	a0,0x1
+    80008774:	fa050513          	addi	a0,a0,-96 # 80009710 <digits+0x48>
+    80008778:	fffff097          	auipc	ra,0xfffff
+    8000877c:	154080e7          	jalr	340(ra) # 800078cc <panic>
+    80008780:	00001517          	auipc	a0,0x1
+    80008784:	f7850513          	addi	a0,a0,-136 # 800096f8 <digits+0x30>
+    80008788:	fffff097          	auipc	ra,0xfffff
+    8000878c:	144080e7          	jalr	324(ra) # 800078cc <panic>
 
-00000000800087f8 <release>:
-    800087f8:	fe010113          	addi	sp,sp,-32
-    800087fc:	00813823          	sd	s0,16(sp)
-    80008800:	00113c23          	sd	ra,24(sp)
-    80008804:	00913423          	sd	s1,8(sp)
-    80008808:	01213023          	sd	s2,0(sp)
-    8000880c:	02010413          	addi	s0,sp,32
-    80008810:	00052783          	lw	a5,0(a0)
-    80008814:	00079a63          	bnez	a5,80008828 <release+0x30>
-    80008818:	00001517          	auipc	a0,0x1
-    8000881c:	ef850513          	addi	a0,a0,-264 # 80009710 <digits+0x28>
-    80008820:	fffff097          	auipc	ra,0xfffff
-    80008824:	1dc080e7          	jalr	476(ra) # 800079fc <panic>
-    80008828:	01053903          	ld	s2,16(a0)
-    8000882c:	00050493          	mv	s1,a0
-    80008830:	fffff097          	auipc	ra,0xfffff
-    80008834:	810080e7          	jalr	-2032(ra) # 80007040 <mycpu>
-    80008838:	fea910e3          	bne	s2,a0,80008818 <release+0x20>
-    8000883c:	0004b823          	sd	zero,16(s1)
-    80008840:	0ff0000f          	fence
-    80008844:	0f50000f          	fence	iorw,ow
-    80008848:	0804a02f          	amoswap.w	zero,zero,(s1)
-    8000884c:	ffffe097          	auipc	ra,0xffffe
-    80008850:	7f4080e7          	jalr	2036(ra) # 80007040 <mycpu>
-    80008854:	100027f3          	csrr	a5,sstatus
-    80008858:	0027f793          	andi	a5,a5,2
-    8000885c:	04079a63          	bnez	a5,800088b0 <release+0xb8>
-    80008860:	07852783          	lw	a5,120(a0)
-    80008864:	02f05e63          	blez	a5,800088a0 <release+0xa8>
-    80008868:	fff7871b          	addiw	a4,a5,-1
-    8000886c:	06e52c23          	sw	a4,120(a0)
-    80008870:	00071c63          	bnez	a4,80008888 <release+0x90>
-    80008874:	07c52783          	lw	a5,124(a0)
-    80008878:	00078863          	beqz	a5,80008888 <release+0x90>
-    8000887c:	100027f3          	csrr	a5,sstatus
-    80008880:	0027e793          	ori	a5,a5,2
-    80008884:	10079073          	csrw	sstatus,a5
-    80008888:	01813083          	ld	ra,24(sp)
-    8000888c:	01013403          	ld	s0,16(sp)
-    80008890:	00813483          	ld	s1,8(sp)
-    80008894:	00013903          	ld	s2,0(sp)
-    80008898:	02010113          	addi	sp,sp,32
-    8000889c:	00008067          	ret
-    800088a0:	00001517          	auipc	a0,0x1
-    800088a4:	e9050513          	addi	a0,a0,-368 # 80009730 <digits+0x48>
-    800088a8:	fffff097          	auipc	ra,0xfffff
-    800088ac:	154080e7          	jalr	340(ra) # 800079fc <panic>
-    800088b0:	00001517          	auipc	a0,0x1
-    800088b4:	e6850513          	addi	a0,a0,-408 # 80009718 <digits+0x30>
-    800088b8:	fffff097          	auipc	ra,0xfffff
-    800088bc:	144080e7          	jalr	324(ra) # 800079fc <panic>
+0000000080008790 <holding>:
+    80008790:	00052783          	lw	a5,0(a0)
+    80008794:	00079663          	bnez	a5,800087a0 <holding+0x10>
+    80008798:	00000513          	li	a0,0
+    8000879c:	00008067          	ret
+    800087a0:	fe010113          	addi	sp,sp,-32
+    800087a4:	00813823          	sd	s0,16(sp)
+    800087a8:	00913423          	sd	s1,8(sp)
+    800087ac:	00113c23          	sd	ra,24(sp)
+    800087b0:	02010413          	addi	s0,sp,32
+    800087b4:	01053483          	ld	s1,16(a0)
+    800087b8:	ffffe097          	auipc	ra,0xffffe
+    800087bc:	754080e7          	jalr	1876(ra) # 80006f0c <mycpu>
+    800087c0:	01813083          	ld	ra,24(sp)
+    800087c4:	01013403          	ld	s0,16(sp)
+    800087c8:	40a48533          	sub	a0,s1,a0
+    800087cc:	00153513          	seqz	a0,a0
+    800087d0:	00813483          	ld	s1,8(sp)
+    800087d4:	02010113          	addi	sp,sp,32
+    800087d8:	00008067          	ret
 
-00000000800088c0 <holding>:
-    800088c0:	00052783          	lw	a5,0(a0)
-    800088c4:	00079663          	bnez	a5,800088d0 <holding+0x10>
-    800088c8:	00000513          	li	a0,0
-    800088cc:	00008067          	ret
-    800088d0:	fe010113          	addi	sp,sp,-32
-    800088d4:	00813823          	sd	s0,16(sp)
+00000000800087dc <push_off>:
+    800087dc:	fe010113          	addi	sp,sp,-32
+    800087e0:	00813823          	sd	s0,16(sp)
+    800087e4:	00113c23          	sd	ra,24(sp)
+    800087e8:	00913423          	sd	s1,8(sp)
+    800087ec:	02010413          	addi	s0,sp,32
+    800087f0:	100024f3          	csrr	s1,sstatus
+    800087f4:	100027f3          	csrr	a5,sstatus
+    800087f8:	ffd7f793          	andi	a5,a5,-3
+    800087fc:	10079073          	csrw	sstatus,a5
+    80008800:	ffffe097          	auipc	ra,0xffffe
+    80008804:	70c080e7          	jalr	1804(ra) # 80006f0c <mycpu>
+    80008808:	07852783          	lw	a5,120(a0)
+    8000880c:	02078663          	beqz	a5,80008838 <push_off+0x5c>
+    80008810:	ffffe097          	auipc	ra,0xffffe
+    80008814:	6fc080e7          	jalr	1788(ra) # 80006f0c <mycpu>
+    80008818:	07852783          	lw	a5,120(a0)
+    8000881c:	01813083          	ld	ra,24(sp)
+    80008820:	01013403          	ld	s0,16(sp)
+    80008824:	0017879b          	addiw	a5,a5,1
+    80008828:	06f52c23          	sw	a5,120(a0)
+    8000882c:	00813483          	ld	s1,8(sp)
+    80008830:	02010113          	addi	sp,sp,32
+    80008834:	00008067          	ret
+    80008838:	0014d493          	srli	s1,s1,0x1
+    8000883c:	ffffe097          	auipc	ra,0xffffe
+    80008840:	6d0080e7          	jalr	1744(ra) # 80006f0c <mycpu>
+    80008844:	0014f493          	andi	s1,s1,1
+    80008848:	06952e23          	sw	s1,124(a0)
+    8000884c:	fc5ff06f          	j	80008810 <push_off+0x34>
+
+0000000080008850 <pop_off>:
+    80008850:	ff010113          	addi	sp,sp,-16
+    80008854:	00813023          	sd	s0,0(sp)
+    80008858:	00113423          	sd	ra,8(sp)
+    8000885c:	01010413          	addi	s0,sp,16
+    80008860:	ffffe097          	auipc	ra,0xffffe
+    80008864:	6ac080e7          	jalr	1708(ra) # 80006f0c <mycpu>
+    80008868:	100027f3          	csrr	a5,sstatus
+    8000886c:	0027f793          	andi	a5,a5,2
+    80008870:	04079663          	bnez	a5,800088bc <pop_off+0x6c>
+    80008874:	07852783          	lw	a5,120(a0)
+    80008878:	02f05a63          	blez	a5,800088ac <pop_off+0x5c>
+    8000887c:	fff7871b          	addiw	a4,a5,-1
+    80008880:	06e52c23          	sw	a4,120(a0)
+    80008884:	00071c63          	bnez	a4,8000889c <pop_off+0x4c>
+    80008888:	07c52783          	lw	a5,124(a0)
+    8000888c:	00078863          	beqz	a5,8000889c <pop_off+0x4c>
+    80008890:	100027f3          	csrr	a5,sstatus
+    80008894:	0027e793          	ori	a5,a5,2
+    80008898:	10079073          	csrw	sstatus,a5
+    8000889c:	00813083          	ld	ra,8(sp)
+    800088a0:	00013403          	ld	s0,0(sp)
+    800088a4:	01010113          	addi	sp,sp,16
+    800088a8:	00008067          	ret
+    800088ac:	00001517          	auipc	a0,0x1
+    800088b0:	e6450513          	addi	a0,a0,-412 # 80009710 <digits+0x48>
+    800088b4:	fffff097          	auipc	ra,0xfffff
+    800088b8:	018080e7          	jalr	24(ra) # 800078cc <panic>
+    800088bc:	00001517          	auipc	a0,0x1
+    800088c0:	e3c50513          	addi	a0,a0,-452 # 800096f8 <digits+0x30>
+    800088c4:	fffff097          	auipc	ra,0xfffff
+    800088c8:	008080e7          	jalr	8(ra) # 800078cc <panic>
+
+00000000800088cc <push_on>:
+    800088cc:	fe010113          	addi	sp,sp,-32
+    800088d0:	00813823          	sd	s0,16(sp)
+    800088d4:	00113c23          	sd	ra,24(sp)
     800088d8:	00913423          	sd	s1,8(sp)
-    800088dc:	00113c23          	sd	ra,24(sp)
-    800088e0:	02010413          	addi	s0,sp,32
-    800088e4:	01053483          	ld	s1,16(a0)
-    800088e8:	ffffe097          	auipc	ra,0xffffe
-    800088ec:	758080e7          	jalr	1880(ra) # 80007040 <mycpu>
-    800088f0:	01813083          	ld	ra,24(sp)
-    800088f4:	01013403          	ld	s0,16(sp)
-    800088f8:	40a48533          	sub	a0,s1,a0
-    800088fc:	00153513          	seqz	a0,a0
-    80008900:	00813483          	ld	s1,8(sp)
-    80008904:	02010113          	addi	sp,sp,32
-    80008908:	00008067          	ret
+    800088dc:	02010413          	addi	s0,sp,32
+    800088e0:	100024f3          	csrr	s1,sstatus
+    800088e4:	100027f3          	csrr	a5,sstatus
+    800088e8:	0027e793          	ori	a5,a5,2
+    800088ec:	10079073          	csrw	sstatus,a5
+    800088f0:	ffffe097          	auipc	ra,0xffffe
+    800088f4:	61c080e7          	jalr	1564(ra) # 80006f0c <mycpu>
+    800088f8:	07852783          	lw	a5,120(a0)
+    800088fc:	02078663          	beqz	a5,80008928 <push_on+0x5c>
+    80008900:	ffffe097          	auipc	ra,0xffffe
+    80008904:	60c080e7          	jalr	1548(ra) # 80006f0c <mycpu>
+    80008908:	07852783          	lw	a5,120(a0)
+    8000890c:	01813083          	ld	ra,24(sp)
+    80008910:	01013403          	ld	s0,16(sp)
+    80008914:	0017879b          	addiw	a5,a5,1
+    80008918:	06f52c23          	sw	a5,120(a0)
+    8000891c:	00813483          	ld	s1,8(sp)
+    80008920:	02010113          	addi	sp,sp,32
+    80008924:	00008067          	ret
+    80008928:	0014d493          	srli	s1,s1,0x1
+    8000892c:	ffffe097          	auipc	ra,0xffffe
+    80008930:	5e0080e7          	jalr	1504(ra) # 80006f0c <mycpu>
+    80008934:	0014f493          	andi	s1,s1,1
+    80008938:	06952e23          	sw	s1,124(a0)
+    8000893c:	fc5ff06f          	j	80008900 <push_on+0x34>
 
-000000008000890c <push_off>:
-    8000890c:	fe010113          	addi	sp,sp,-32
-    80008910:	00813823          	sd	s0,16(sp)
-    80008914:	00113c23          	sd	ra,24(sp)
-    80008918:	00913423          	sd	s1,8(sp)
-    8000891c:	02010413          	addi	s0,sp,32
-    80008920:	100024f3          	csrr	s1,sstatus
-    80008924:	100027f3          	csrr	a5,sstatus
-    80008928:	ffd7f793          	andi	a5,a5,-3
-    8000892c:	10079073          	csrw	sstatus,a5
-    80008930:	ffffe097          	auipc	ra,0xffffe
-    80008934:	710080e7          	jalr	1808(ra) # 80007040 <mycpu>
-    80008938:	07852783          	lw	a5,120(a0)
-    8000893c:	02078663          	beqz	a5,80008968 <push_off+0x5c>
-    80008940:	ffffe097          	auipc	ra,0xffffe
-    80008944:	700080e7          	jalr	1792(ra) # 80007040 <mycpu>
-    80008948:	07852783          	lw	a5,120(a0)
-    8000894c:	01813083          	ld	ra,24(sp)
-    80008950:	01013403          	ld	s0,16(sp)
-    80008954:	0017879b          	addiw	a5,a5,1
-    80008958:	06f52c23          	sw	a5,120(a0)
-    8000895c:	00813483          	ld	s1,8(sp)
-    80008960:	02010113          	addi	sp,sp,32
-    80008964:	00008067          	ret
-    80008968:	0014d493          	srli	s1,s1,0x1
-    8000896c:	ffffe097          	auipc	ra,0xffffe
-    80008970:	6d4080e7          	jalr	1748(ra) # 80007040 <mycpu>
-    80008974:	0014f493          	andi	s1,s1,1
-    80008978:	06952e23          	sw	s1,124(a0)
-    8000897c:	fc5ff06f          	j	80008940 <push_off+0x34>
+0000000080008940 <pop_on>:
+    80008940:	ff010113          	addi	sp,sp,-16
+    80008944:	00813023          	sd	s0,0(sp)
+    80008948:	00113423          	sd	ra,8(sp)
+    8000894c:	01010413          	addi	s0,sp,16
+    80008950:	ffffe097          	auipc	ra,0xffffe
+    80008954:	5bc080e7          	jalr	1468(ra) # 80006f0c <mycpu>
+    80008958:	100027f3          	csrr	a5,sstatus
+    8000895c:	0027f793          	andi	a5,a5,2
+    80008960:	04078463          	beqz	a5,800089a8 <pop_on+0x68>
+    80008964:	07852783          	lw	a5,120(a0)
+    80008968:	02f05863          	blez	a5,80008998 <pop_on+0x58>
+    8000896c:	fff7879b          	addiw	a5,a5,-1
+    80008970:	06f52c23          	sw	a5,120(a0)
+    80008974:	07853783          	ld	a5,120(a0)
+    80008978:	00079863          	bnez	a5,80008988 <pop_on+0x48>
+    8000897c:	100027f3          	csrr	a5,sstatus
+    80008980:	ffd7f793          	andi	a5,a5,-3
+    80008984:	10079073          	csrw	sstatus,a5
+    80008988:	00813083          	ld	ra,8(sp)
+    8000898c:	00013403          	ld	s0,0(sp)
+    80008990:	01010113          	addi	sp,sp,16
+    80008994:	00008067          	ret
+    80008998:	00001517          	auipc	a0,0x1
+    8000899c:	da050513          	addi	a0,a0,-608 # 80009738 <digits+0x70>
+    800089a0:	fffff097          	auipc	ra,0xfffff
+    800089a4:	f2c080e7          	jalr	-212(ra) # 800078cc <panic>
+    800089a8:	00001517          	auipc	a0,0x1
+    800089ac:	d7050513          	addi	a0,a0,-656 # 80009718 <digits+0x50>
+    800089b0:	fffff097          	auipc	ra,0xfffff
+    800089b4:	f1c080e7          	jalr	-228(ra) # 800078cc <panic>
 
-0000000080008980 <pop_off>:
-    80008980:	ff010113          	addi	sp,sp,-16
-    80008984:	00813023          	sd	s0,0(sp)
-    80008988:	00113423          	sd	ra,8(sp)
-    8000898c:	01010413          	addi	s0,sp,16
-    80008990:	ffffe097          	auipc	ra,0xffffe
-    80008994:	6b0080e7          	jalr	1712(ra) # 80007040 <mycpu>
-    80008998:	100027f3          	csrr	a5,sstatus
-    8000899c:	0027f793          	andi	a5,a5,2
-    800089a0:	04079663          	bnez	a5,800089ec <pop_off+0x6c>
-    800089a4:	07852783          	lw	a5,120(a0)
-    800089a8:	02f05a63          	blez	a5,800089dc <pop_off+0x5c>
-    800089ac:	fff7871b          	addiw	a4,a5,-1
-    800089b0:	06e52c23          	sw	a4,120(a0)
-    800089b4:	00071c63          	bnez	a4,800089cc <pop_off+0x4c>
-    800089b8:	07c52783          	lw	a5,124(a0)
-    800089bc:	00078863          	beqz	a5,800089cc <pop_off+0x4c>
-    800089c0:	100027f3          	csrr	a5,sstatus
-    800089c4:	0027e793          	ori	a5,a5,2
-    800089c8:	10079073          	csrw	sstatus,a5
-    800089cc:	00813083          	ld	ra,8(sp)
-    800089d0:	00013403          	ld	s0,0(sp)
-    800089d4:	01010113          	addi	sp,sp,16
-    800089d8:	00008067          	ret
-    800089dc:	00001517          	auipc	a0,0x1
-    800089e0:	d5450513          	addi	a0,a0,-684 # 80009730 <digits+0x48>
-    800089e4:	fffff097          	auipc	ra,0xfffff
-    800089e8:	018080e7          	jalr	24(ra) # 800079fc <panic>
-    800089ec:	00001517          	auipc	a0,0x1
-    800089f0:	d2c50513          	addi	a0,a0,-724 # 80009718 <digits+0x30>
-    800089f4:	fffff097          	auipc	ra,0xfffff
-    800089f8:	008080e7          	jalr	8(ra) # 800079fc <panic>
+00000000800089b8 <__memset>:
+    800089b8:	ff010113          	addi	sp,sp,-16
+    800089bc:	00813423          	sd	s0,8(sp)
+    800089c0:	01010413          	addi	s0,sp,16
+    800089c4:	1a060e63          	beqz	a2,80008b80 <__memset+0x1c8>
+    800089c8:	40a007b3          	neg	a5,a0
+    800089cc:	0077f793          	andi	a5,a5,7
+    800089d0:	00778693          	addi	a3,a5,7
+    800089d4:	00b00813          	li	a6,11
+    800089d8:	0ff5f593          	andi	a1,a1,255
+    800089dc:	fff6071b          	addiw	a4,a2,-1
+    800089e0:	1b06e663          	bltu	a3,a6,80008b8c <__memset+0x1d4>
+    800089e4:	1cd76463          	bltu	a4,a3,80008bac <__memset+0x1f4>
+    800089e8:	1a078e63          	beqz	a5,80008ba4 <__memset+0x1ec>
+    800089ec:	00b50023          	sb	a1,0(a0)
+    800089f0:	00100713          	li	a4,1
+    800089f4:	1ae78463          	beq	a5,a4,80008b9c <__memset+0x1e4>
+    800089f8:	00b500a3          	sb	a1,1(a0)
+    800089fc:	00200713          	li	a4,2
+    80008a00:	1ae78a63          	beq	a5,a4,80008bb4 <__memset+0x1fc>
+    80008a04:	00b50123          	sb	a1,2(a0)
+    80008a08:	00300713          	li	a4,3
+    80008a0c:	18e78463          	beq	a5,a4,80008b94 <__memset+0x1dc>
+    80008a10:	00b501a3          	sb	a1,3(a0)
+    80008a14:	00400713          	li	a4,4
+    80008a18:	1ae78263          	beq	a5,a4,80008bbc <__memset+0x204>
+    80008a1c:	00b50223          	sb	a1,4(a0)
+    80008a20:	00500713          	li	a4,5
+    80008a24:	1ae78063          	beq	a5,a4,80008bc4 <__memset+0x20c>
+    80008a28:	00b502a3          	sb	a1,5(a0)
+    80008a2c:	00700713          	li	a4,7
+    80008a30:	18e79e63          	bne	a5,a4,80008bcc <__memset+0x214>
+    80008a34:	00b50323          	sb	a1,6(a0)
+    80008a38:	00700e93          	li	t4,7
+    80008a3c:	00859713          	slli	a4,a1,0x8
+    80008a40:	00e5e733          	or	a4,a1,a4
+    80008a44:	01059e13          	slli	t3,a1,0x10
+    80008a48:	01c76e33          	or	t3,a4,t3
+    80008a4c:	01859313          	slli	t1,a1,0x18
+    80008a50:	006e6333          	or	t1,t3,t1
+    80008a54:	02059893          	slli	a7,a1,0x20
+    80008a58:	40f60e3b          	subw	t3,a2,a5
+    80008a5c:	011368b3          	or	a7,t1,a7
+    80008a60:	02859813          	slli	a6,a1,0x28
+    80008a64:	0108e833          	or	a6,a7,a6
+    80008a68:	03059693          	slli	a3,a1,0x30
+    80008a6c:	003e589b          	srliw	a7,t3,0x3
+    80008a70:	00d866b3          	or	a3,a6,a3
+    80008a74:	03859713          	slli	a4,a1,0x38
+    80008a78:	00389813          	slli	a6,a7,0x3
+    80008a7c:	00f507b3          	add	a5,a0,a5
+    80008a80:	00e6e733          	or	a4,a3,a4
+    80008a84:	000e089b          	sext.w	a7,t3
+    80008a88:	00f806b3          	add	a3,a6,a5
+    80008a8c:	00e7b023          	sd	a4,0(a5)
+    80008a90:	00878793          	addi	a5,a5,8
+    80008a94:	fed79ce3          	bne	a5,a3,80008a8c <__memset+0xd4>
+    80008a98:	ff8e7793          	andi	a5,t3,-8
+    80008a9c:	0007871b          	sext.w	a4,a5
+    80008aa0:	01d787bb          	addw	a5,a5,t4
+    80008aa4:	0ce88e63          	beq	a7,a4,80008b80 <__memset+0x1c8>
+    80008aa8:	00f50733          	add	a4,a0,a5
+    80008aac:	00b70023          	sb	a1,0(a4)
+    80008ab0:	0017871b          	addiw	a4,a5,1
+    80008ab4:	0cc77663          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008ab8:	00e50733          	add	a4,a0,a4
+    80008abc:	00b70023          	sb	a1,0(a4)
+    80008ac0:	0027871b          	addiw	a4,a5,2
+    80008ac4:	0ac77e63          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008ac8:	00e50733          	add	a4,a0,a4
+    80008acc:	00b70023          	sb	a1,0(a4)
+    80008ad0:	0037871b          	addiw	a4,a5,3
+    80008ad4:	0ac77663          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008ad8:	00e50733          	add	a4,a0,a4
+    80008adc:	00b70023          	sb	a1,0(a4)
+    80008ae0:	0047871b          	addiw	a4,a5,4
+    80008ae4:	08c77e63          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008ae8:	00e50733          	add	a4,a0,a4
+    80008aec:	00b70023          	sb	a1,0(a4)
+    80008af0:	0057871b          	addiw	a4,a5,5
+    80008af4:	08c77663          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008af8:	00e50733          	add	a4,a0,a4
+    80008afc:	00b70023          	sb	a1,0(a4)
+    80008b00:	0067871b          	addiw	a4,a5,6
+    80008b04:	06c77e63          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b08:	00e50733          	add	a4,a0,a4
+    80008b0c:	00b70023          	sb	a1,0(a4)
+    80008b10:	0077871b          	addiw	a4,a5,7
+    80008b14:	06c77663          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b18:	00e50733          	add	a4,a0,a4
+    80008b1c:	00b70023          	sb	a1,0(a4)
+    80008b20:	0087871b          	addiw	a4,a5,8
+    80008b24:	04c77e63          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b28:	00e50733          	add	a4,a0,a4
+    80008b2c:	00b70023          	sb	a1,0(a4)
+    80008b30:	0097871b          	addiw	a4,a5,9
+    80008b34:	04c77663          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b38:	00e50733          	add	a4,a0,a4
+    80008b3c:	00b70023          	sb	a1,0(a4)
+    80008b40:	00a7871b          	addiw	a4,a5,10
+    80008b44:	02c77e63          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b48:	00e50733          	add	a4,a0,a4
+    80008b4c:	00b70023          	sb	a1,0(a4)
+    80008b50:	00b7871b          	addiw	a4,a5,11
+    80008b54:	02c77663          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b58:	00e50733          	add	a4,a0,a4
+    80008b5c:	00b70023          	sb	a1,0(a4)
+    80008b60:	00c7871b          	addiw	a4,a5,12
+    80008b64:	00c77e63          	bgeu	a4,a2,80008b80 <__memset+0x1c8>
+    80008b68:	00e50733          	add	a4,a0,a4
+    80008b6c:	00b70023          	sb	a1,0(a4)
+    80008b70:	00d7879b          	addiw	a5,a5,13
+    80008b74:	00c7f663          	bgeu	a5,a2,80008b80 <__memset+0x1c8>
+    80008b78:	00f507b3          	add	a5,a0,a5
+    80008b7c:	00b78023          	sb	a1,0(a5)
+    80008b80:	00813403          	ld	s0,8(sp)
+    80008b84:	01010113          	addi	sp,sp,16
+    80008b88:	00008067          	ret
+    80008b8c:	00b00693          	li	a3,11
+    80008b90:	e55ff06f          	j	800089e4 <__memset+0x2c>
+    80008b94:	00300e93          	li	t4,3
+    80008b98:	ea5ff06f          	j	80008a3c <__memset+0x84>
+    80008b9c:	00100e93          	li	t4,1
+    80008ba0:	e9dff06f          	j	80008a3c <__memset+0x84>
+    80008ba4:	00000e93          	li	t4,0
+    80008ba8:	e95ff06f          	j	80008a3c <__memset+0x84>
+    80008bac:	00000793          	li	a5,0
+    80008bb0:	ef9ff06f          	j	80008aa8 <__memset+0xf0>
+    80008bb4:	00200e93          	li	t4,2
+    80008bb8:	e85ff06f          	j	80008a3c <__memset+0x84>
+    80008bbc:	00400e93          	li	t4,4
+    80008bc0:	e7dff06f          	j	80008a3c <__memset+0x84>
+    80008bc4:	00500e93          	li	t4,5
+    80008bc8:	e75ff06f          	j	80008a3c <__memset+0x84>
+    80008bcc:	00600e93          	li	t4,6
+    80008bd0:	e6dff06f          	j	80008a3c <__memset+0x84>
 
-00000000800089fc <push_on>:
-    800089fc:	fe010113          	addi	sp,sp,-32
-    80008a00:	00813823          	sd	s0,16(sp)
-    80008a04:	00113c23          	sd	ra,24(sp)
-    80008a08:	00913423          	sd	s1,8(sp)
-    80008a0c:	02010413          	addi	s0,sp,32
-    80008a10:	100024f3          	csrr	s1,sstatus
-    80008a14:	100027f3          	csrr	a5,sstatus
-    80008a18:	0027e793          	ori	a5,a5,2
-    80008a1c:	10079073          	csrw	sstatus,a5
-    80008a20:	ffffe097          	auipc	ra,0xffffe
-    80008a24:	620080e7          	jalr	1568(ra) # 80007040 <mycpu>
-    80008a28:	07852783          	lw	a5,120(a0)
-    80008a2c:	02078663          	beqz	a5,80008a58 <push_on+0x5c>
-    80008a30:	ffffe097          	auipc	ra,0xffffe
-    80008a34:	610080e7          	jalr	1552(ra) # 80007040 <mycpu>
-    80008a38:	07852783          	lw	a5,120(a0)
-    80008a3c:	01813083          	ld	ra,24(sp)
-    80008a40:	01013403          	ld	s0,16(sp)
-    80008a44:	0017879b          	addiw	a5,a5,1
-    80008a48:	06f52c23          	sw	a5,120(a0)
-    80008a4c:	00813483          	ld	s1,8(sp)
-    80008a50:	02010113          	addi	sp,sp,32
-    80008a54:	00008067          	ret
-    80008a58:	0014d493          	srli	s1,s1,0x1
-    80008a5c:	ffffe097          	auipc	ra,0xffffe
-    80008a60:	5e4080e7          	jalr	1508(ra) # 80007040 <mycpu>
-    80008a64:	0014f493          	andi	s1,s1,1
-    80008a68:	06952e23          	sw	s1,124(a0)
-    80008a6c:	fc5ff06f          	j	80008a30 <push_on+0x34>
-
-0000000080008a70 <pop_on>:
-    80008a70:	ff010113          	addi	sp,sp,-16
-    80008a74:	00813023          	sd	s0,0(sp)
-    80008a78:	00113423          	sd	ra,8(sp)
-    80008a7c:	01010413          	addi	s0,sp,16
-    80008a80:	ffffe097          	auipc	ra,0xffffe
-    80008a84:	5c0080e7          	jalr	1472(ra) # 80007040 <mycpu>
-    80008a88:	100027f3          	csrr	a5,sstatus
-    80008a8c:	0027f793          	andi	a5,a5,2
-    80008a90:	04078463          	beqz	a5,80008ad8 <pop_on+0x68>
-    80008a94:	07852783          	lw	a5,120(a0)
-    80008a98:	02f05863          	blez	a5,80008ac8 <pop_on+0x58>
-    80008a9c:	fff7879b          	addiw	a5,a5,-1
-    80008aa0:	06f52c23          	sw	a5,120(a0)
-    80008aa4:	07853783          	ld	a5,120(a0)
-    80008aa8:	00079863          	bnez	a5,80008ab8 <pop_on+0x48>
-    80008aac:	100027f3          	csrr	a5,sstatus
-    80008ab0:	ffd7f793          	andi	a5,a5,-3
-    80008ab4:	10079073          	csrw	sstatus,a5
-    80008ab8:	00813083          	ld	ra,8(sp)
-    80008abc:	00013403          	ld	s0,0(sp)
-    80008ac0:	01010113          	addi	sp,sp,16
-    80008ac4:	00008067          	ret
-    80008ac8:	00001517          	auipc	a0,0x1
-    80008acc:	c9050513          	addi	a0,a0,-880 # 80009758 <digits+0x70>
-    80008ad0:	fffff097          	auipc	ra,0xfffff
-    80008ad4:	f2c080e7          	jalr	-212(ra) # 800079fc <panic>
-    80008ad8:	00001517          	auipc	a0,0x1
-    80008adc:	c6050513          	addi	a0,a0,-928 # 80009738 <digits+0x50>
-    80008ae0:	fffff097          	auipc	ra,0xfffff
-    80008ae4:	f1c080e7          	jalr	-228(ra) # 800079fc <panic>
-
-0000000080008ae8 <__memset>:
-    80008ae8:	ff010113          	addi	sp,sp,-16
-    80008aec:	00813423          	sd	s0,8(sp)
-    80008af0:	01010413          	addi	s0,sp,16
-    80008af4:	1a060e63          	beqz	a2,80008cb0 <__memset+0x1c8>
-    80008af8:	40a007b3          	neg	a5,a0
-    80008afc:	0077f793          	andi	a5,a5,7
-    80008b00:	00778693          	addi	a3,a5,7
-    80008b04:	00b00813          	li	a6,11
-    80008b08:	0ff5f593          	andi	a1,a1,255
-    80008b0c:	fff6071b          	addiw	a4,a2,-1
-    80008b10:	1b06e663          	bltu	a3,a6,80008cbc <__memset+0x1d4>
-    80008b14:	1cd76463          	bltu	a4,a3,80008cdc <__memset+0x1f4>
-    80008b18:	1a078e63          	beqz	a5,80008cd4 <__memset+0x1ec>
-    80008b1c:	00b50023          	sb	a1,0(a0)
-    80008b20:	00100713          	li	a4,1
-    80008b24:	1ae78463          	beq	a5,a4,80008ccc <__memset+0x1e4>
-    80008b28:	00b500a3          	sb	a1,1(a0)
-    80008b2c:	00200713          	li	a4,2
-    80008b30:	1ae78a63          	beq	a5,a4,80008ce4 <__memset+0x1fc>
-    80008b34:	00b50123          	sb	a1,2(a0)
-    80008b38:	00300713          	li	a4,3
-    80008b3c:	18e78463          	beq	a5,a4,80008cc4 <__memset+0x1dc>
-    80008b40:	00b501a3          	sb	a1,3(a0)
-    80008b44:	00400713          	li	a4,4
-    80008b48:	1ae78263          	beq	a5,a4,80008cec <__memset+0x204>
-    80008b4c:	00b50223          	sb	a1,4(a0)
-    80008b50:	00500713          	li	a4,5
-    80008b54:	1ae78063          	beq	a5,a4,80008cf4 <__memset+0x20c>
-    80008b58:	00b502a3          	sb	a1,5(a0)
-    80008b5c:	00700713          	li	a4,7
-    80008b60:	18e79e63          	bne	a5,a4,80008cfc <__memset+0x214>
-    80008b64:	00b50323          	sb	a1,6(a0)
-    80008b68:	00700e93          	li	t4,7
-    80008b6c:	00859713          	slli	a4,a1,0x8
-    80008b70:	00e5e733          	or	a4,a1,a4
-    80008b74:	01059e13          	slli	t3,a1,0x10
-    80008b78:	01c76e33          	or	t3,a4,t3
-    80008b7c:	01859313          	slli	t1,a1,0x18
-    80008b80:	006e6333          	or	t1,t3,t1
-    80008b84:	02059893          	slli	a7,a1,0x20
-    80008b88:	40f60e3b          	subw	t3,a2,a5
-    80008b8c:	011368b3          	or	a7,t1,a7
-    80008b90:	02859813          	slli	a6,a1,0x28
-    80008b94:	0108e833          	or	a6,a7,a6
-    80008b98:	03059693          	slli	a3,a1,0x30
-    80008b9c:	003e589b          	srliw	a7,t3,0x3
-    80008ba0:	00d866b3          	or	a3,a6,a3
-    80008ba4:	03859713          	slli	a4,a1,0x38
-    80008ba8:	00389813          	slli	a6,a7,0x3
-    80008bac:	00f507b3          	add	a5,a0,a5
-    80008bb0:	00e6e733          	or	a4,a3,a4
-    80008bb4:	000e089b          	sext.w	a7,t3
-    80008bb8:	00f806b3          	add	a3,a6,a5
-    80008bbc:	00e7b023          	sd	a4,0(a5)
-    80008bc0:	00878793          	addi	a5,a5,8
-    80008bc4:	fed79ce3          	bne	a5,a3,80008bbc <__memset+0xd4>
-    80008bc8:	ff8e7793          	andi	a5,t3,-8
-    80008bcc:	0007871b          	sext.w	a4,a5
-    80008bd0:	01d787bb          	addw	a5,a5,t4
-    80008bd4:	0ce88e63          	beq	a7,a4,80008cb0 <__memset+0x1c8>
-    80008bd8:	00f50733          	add	a4,a0,a5
-    80008bdc:	00b70023          	sb	a1,0(a4)
-    80008be0:	0017871b          	addiw	a4,a5,1
-    80008be4:	0cc77663          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008be8:	00e50733          	add	a4,a0,a4
-    80008bec:	00b70023          	sb	a1,0(a4)
-    80008bf0:	0027871b          	addiw	a4,a5,2
-    80008bf4:	0ac77e63          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008bf8:	00e50733          	add	a4,a0,a4
-    80008bfc:	00b70023          	sb	a1,0(a4)
-    80008c00:	0037871b          	addiw	a4,a5,3
-    80008c04:	0ac77663          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c08:	00e50733          	add	a4,a0,a4
-    80008c0c:	00b70023          	sb	a1,0(a4)
-    80008c10:	0047871b          	addiw	a4,a5,4
-    80008c14:	08c77e63          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c18:	00e50733          	add	a4,a0,a4
-    80008c1c:	00b70023          	sb	a1,0(a4)
-    80008c20:	0057871b          	addiw	a4,a5,5
-    80008c24:	08c77663          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c28:	00e50733          	add	a4,a0,a4
-    80008c2c:	00b70023          	sb	a1,0(a4)
-    80008c30:	0067871b          	addiw	a4,a5,6
-    80008c34:	06c77e63          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c38:	00e50733          	add	a4,a0,a4
-    80008c3c:	00b70023          	sb	a1,0(a4)
-    80008c40:	0077871b          	addiw	a4,a5,7
-    80008c44:	06c77663          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c48:	00e50733          	add	a4,a0,a4
-    80008c4c:	00b70023          	sb	a1,0(a4)
-    80008c50:	0087871b          	addiw	a4,a5,8
-    80008c54:	04c77e63          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c58:	00e50733          	add	a4,a0,a4
-    80008c5c:	00b70023          	sb	a1,0(a4)
-    80008c60:	0097871b          	addiw	a4,a5,9
-    80008c64:	04c77663          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c68:	00e50733          	add	a4,a0,a4
-    80008c6c:	00b70023          	sb	a1,0(a4)
-    80008c70:	00a7871b          	addiw	a4,a5,10
-    80008c74:	02c77e63          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c78:	00e50733          	add	a4,a0,a4
-    80008c7c:	00b70023          	sb	a1,0(a4)
-    80008c80:	00b7871b          	addiw	a4,a5,11
-    80008c84:	02c77663          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c88:	00e50733          	add	a4,a0,a4
-    80008c8c:	00b70023          	sb	a1,0(a4)
-    80008c90:	00c7871b          	addiw	a4,a5,12
-    80008c94:	00c77e63          	bgeu	a4,a2,80008cb0 <__memset+0x1c8>
-    80008c98:	00e50733          	add	a4,a0,a4
-    80008c9c:	00b70023          	sb	a1,0(a4)
-    80008ca0:	00d7879b          	addiw	a5,a5,13
-    80008ca4:	00c7f663          	bgeu	a5,a2,80008cb0 <__memset+0x1c8>
-    80008ca8:	00f507b3          	add	a5,a0,a5
-    80008cac:	00b78023          	sb	a1,0(a5)
-    80008cb0:	00813403          	ld	s0,8(sp)
-    80008cb4:	01010113          	addi	sp,sp,16
-    80008cb8:	00008067          	ret
-    80008cbc:	00b00693          	li	a3,11
-    80008cc0:	e55ff06f          	j	80008b14 <__memset+0x2c>
-    80008cc4:	00300e93          	li	t4,3
-    80008cc8:	ea5ff06f          	j	80008b6c <__memset+0x84>
-    80008ccc:	00100e93          	li	t4,1
-    80008cd0:	e9dff06f          	j	80008b6c <__memset+0x84>
-    80008cd4:	00000e93          	li	t4,0
-    80008cd8:	e95ff06f          	j	80008b6c <__memset+0x84>
-    80008cdc:	00000793          	li	a5,0
-    80008ce0:	ef9ff06f          	j	80008bd8 <__memset+0xf0>
-    80008ce4:	00200e93          	li	t4,2
-    80008ce8:	e85ff06f          	j	80008b6c <__memset+0x84>
-    80008cec:	00400e93          	li	t4,4
-    80008cf0:	e7dff06f          	j	80008b6c <__memset+0x84>
-    80008cf4:	00500e93          	li	t4,5
-    80008cf8:	e75ff06f          	j	80008b6c <__memset+0x84>
-    80008cfc:	00600e93          	li	t4,6
-    80008d00:	e6dff06f          	j	80008b6c <__memset+0x84>
-
-0000000080008d04 <__memmove>:
-    80008d04:	ff010113          	addi	sp,sp,-16
-    80008d08:	00813423          	sd	s0,8(sp)
-    80008d0c:	01010413          	addi	s0,sp,16
-    80008d10:	0e060863          	beqz	a2,80008e00 <__memmove+0xfc>
-    80008d14:	fff6069b          	addiw	a3,a2,-1
-    80008d18:	0006881b          	sext.w	a6,a3
-    80008d1c:	0ea5e863          	bltu	a1,a0,80008e0c <__memmove+0x108>
-    80008d20:	00758713          	addi	a4,a1,7
-    80008d24:	00a5e7b3          	or	a5,a1,a0
-    80008d28:	40a70733          	sub	a4,a4,a0
-    80008d2c:	0077f793          	andi	a5,a5,7
-    80008d30:	00f73713          	sltiu	a4,a4,15
-    80008d34:	00174713          	xori	a4,a4,1
-    80008d38:	0017b793          	seqz	a5,a5
-    80008d3c:	00e7f7b3          	and	a5,a5,a4
-    80008d40:	10078863          	beqz	a5,80008e50 <__memmove+0x14c>
-    80008d44:	00900793          	li	a5,9
-    80008d48:	1107f463          	bgeu	a5,a6,80008e50 <__memmove+0x14c>
-    80008d4c:	0036581b          	srliw	a6,a2,0x3
-    80008d50:	fff8081b          	addiw	a6,a6,-1
-    80008d54:	02081813          	slli	a6,a6,0x20
-    80008d58:	01d85893          	srli	a7,a6,0x1d
-    80008d5c:	00858813          	addi	a6,a1,8
-    80008d60:	00058793          	mv	a5,a1
-    80008d64:	00050713          	mv	a4,a0
-    80008d68:	01088833          	add	a6,a7,a6
-    80008d6c:	0007b883          	ld	a7,0(a5)
-    80008d70:	00878793          	addi	a5,a5,8
-    80008d74:	00870713          	addi	a4,a4,8
-    80008d78:	ff173c23          	sd	a7,-8(a4)
-    80008d7c:	ff0798e3          	bne	a5,a6,80008d6c <__memmove+0x68>
-    80008d80:	ff867713          	andi	a4,a2,-8
-    80008d84:	02071793          	slli	a5,a4,0x20
-    80008d88:	0207d793          	srli	a5,a5,0x20
-    80008d8c:	00f585b3          	add	a1,a1,a5
-    80008d90:	40e686bb          	subw	a3,a3,a4
-    80008d94:	00f507b3          	add	a5,a0,a5
-    80008d98:	06e60463          	beq	a2,a4,80008e00 <__memmove+0xfc>
-    80008d9c:	0005c703          	lbu	a4,0(a1)
-    80008da0:	00e78023          	sb	a4,0(a5)
-    80008da4:	04068e63          	beqz	a3,80008e00 <__memmove+0xfc>
-    80008da8:	0015c603          	lbu	a2,1(a1)
-    80008dac:	00100713          	li	a4,1
-    80008db0:	00c780a3          	sb	a2,1(a5)
-    80008db4:	04e68663          	beq	a3,a4,80008e00 <__memmove+0xfc>
-    80008db8:	0025c603          	lbu	a2,2(a1)
-    80008dbc:	00200713          	li	a4,2
-    80008dc0:	00c78123          	sb	a2,2(a5)
-    80008dc4:	02e68e63          	beq	a3,a4,80008e00 <__memmove+0xfc>
-    80008dc8:	0035c603          	lbu	a2,3(a1)
-    80008dcc:	00300713          	li	a4,3
-    80008dd0:	00c781a3          	sb	a2,3(a5)
-    80008dd4:	02e68663          	beq	a3,a4,80008e00 <__memmove+0xfc>
-    80008dd8:	0045c603          	lbu	a2,4(a1)
-    80008ddc:	00400713          	li	a4,4
-    80008de0:	00c78223          	sb	a2,4(a5)
-    80008de4:	00e68e63          	beq	a3,a4,80008e00 <__memmove+0xfc>
-    80008de8:	0055c603          	lbu	a2,5(a1)
-    80008dec:	00500713          	li	a4,5
-    80008df0:	00c782a3          	sb	a2,5(a5)
-    80008df4:	00e68663          	beq	a3,a4,80008e00 <__memmove+0xfc>
-    80008df8:	0065c703          	lbu	a4,6(a1)
-    80008dfc:	00e78323          	sb	a4,6(a5)
-    80008e00:	00813403          	ld	s0,8(sp)
-    80008e04:	01010113          	addi	sp,sp,16
-    80008e08:	00008067          	ret
-    80008e0c:	02061713          	slli	a4,a2,0x20
-    80008e10:	02075713          	srli	a4,a4,0x20
-    80008e14:	00e587b3          	add	a5,a1,a4
-    80008e18:	f0f574e3          	bgeu	a0,a5,80008d20 <__memmove+0x1c>
-    80008e1c:	02069613          	slli	a2,a3,0x20
-    80008e20:	02065613          	srli	a2,a2,0x20
-    80008e24:	fff64613          	not	a2,a2
-    80008e28:	00e50733          	add	a4,a0,a4
-    80008e2c:	00c78633          	add	a2,a5,a2
-    80008e30:	fff7c683          	lbu	a3,-1(a5)
-    80008e34:	fff78793          	addi	a5,a5,-1
-    80008e38:	fff70713          	addi	a4,a4,-1
-    80008e3c:	00d70023          	sb	a3,0(a4)
-    80008e40:	fec798e3          	bne	a5,a2,80008e30 <__memmove+0x12c>
-    80008e44:	00813403          	ld	s0,8(sp)
-    80008e48:	01010113          	addi	sp,sp,16
-    80008e4c:	00008067          	ret
-    80008e50:	02069713          	slli	a4,a3,0x20
-    80008e54:	02075713          	srli	a4,a4,0x20
-    80008e58:	00170713          	addi	a4,a4,1
-    80008e5c:	00e50733          	add	a4,a0,a4
-    80008e60:	00050793          	mv	a5,a0
-    80008e64:	0005c683          	lbu	a3,0(a1)
-    80008e68:	00178793          	addi	a5,a5,1
-    80008e6c:	00158593          	addi	a1,a1,1
-    80008e70:	fed78fa3          	sb	a3,-1(a5)
-    80008e74:	fee798e3          	bne	a5,a4,80008e64 <__memmove+0x160>
-    80008e78:	f89ff06f          	j	80008e00 <__memmove+0xfc>
+0000000080008bd4 <__memmove>:
+    80008bd4:	ff010113          	addi	sp,sp,-16
+    80008bd8:	00813423          	sd	s0,8(sp)
+    80008bdc:	01010413          	addi	s0,sp,16
+    80008be0:	0e060863          	beqz	a2,80008cd0 <__memmove+0xfc>
+    80008be4:	fff6069b          	addiw	a3,a2,-1
+    80008be8:	0006881b          	sext.w	a6,a3
+    80008bec:	0ea5e863          	bltu	a1,a0,80008cdc <__memmove+0x108>
+    80008bf0:	00758713          	addi	a4,a1,7
+    80008bf4:	00a5e7b3          	or	a5,a1,a0
+    80008bf8:	40a70733          	sub	a4,a4,a0
+    80008bfc:	0077f793          	andi	a5,a5,7
+    80008c00:	00f73713          	sltiu	a4,a4,15
+    80008c04:	00174713          	xori	a4,a4,1
+    80008c08:	0017b793          	seqz	a5,a5
+    80008c0c:	00e7f7b3          	and	a5,a5,a4
+    80008c10:	10078863          	beqz	a5,80008d20 <__memmove+0x14c>
+    80008c14:	00900793          	li	a5,9
+    80008c18:	1107f463          	bgeu	a5,a6,80008d20 <__memmove+0x14c>
+    80008c1c:	0036581b          	srliw	a6,a2,0x3
+    80008c20:	fff8081b          	addiw	a6,a6,-1
+    80008c24:	02081813          	slli	a6,a6,0x20
+    80008c28:	01d85893          	srli	a7,a6,0x1d
+    80008c2c:	00858813          	addi	a6,a1,8
+    80008c30:	00058793          	mv	a5,a1
+    80008c34:	00050713          	mv	a4,a0
+    80008c38:	01088833          	add	a6,a7,a6
+    80008c3c:	0007b883          	ld	a7,0(a5)
+    80008c40:	00878793          	addi	a5,a5,8
+    80008c44:	00870713          	addi	a4,a4,8
+    80008c48:	ff173c23          	sd	a7,-8(a4)
+    80008c4c:	ff0798e3          	bne	a5,a6,80008c3c <__memmove+0x68>
+    80008c50:	ff867713          	andi	a4,a2,-8
+    80008c54:	02071793          	slli	a5,a4,0x20
+    80008c58:	0207d793          	srli	a5,a5,0x20
+    80008c5c:	00f585b3          	add	a1,a1,a5
+    80008c60:	40e686bb          	subw	a3,a3,a4
+    80008c64:	00f507b3          	add	a5,a0,a5
+    80008c68:	06e60463          	beq	a2,a4,80008cd0 <__memmove+0xfc>
+    80008c6c:	0005c703          	lbu	a4,0(a1)
+    80008c70:	00e78023          	sb	a4,0(a5)
+    80008c74:	04068e63          	beqz	a3,80008cd0 <__memmove+0xfc>
+    80008c78:	0015c603          	lbu	a2,1(a1)
+    80008c7c:	00100713          	li	a4,1
+    80008c80:	00c780a3          	sb	a2,1(a5)
+    80008c84:	04e68663          	beq	a3,a4,80008cd0 <__memmove+0xfc>
+    80008c88:	0025c603          	lbu	a2,2(a1)
+    80008c8c:	00200713          	li	a4,2
+    80008c90:	00c78123          	sb	a2,2(a5)
+    80008c94:	02e68e63          	beq	a3,a4,80008cd0 <__memmove+0xfc>
+    80008c98:	0035c603          	lbu	a2,3(a1)
+    80008c9c:	00300713          	li	a4,3
+    80008ca0:	00c781a3          	sb	a2,3(a5)
+    80008ca4:	02e68663          	beq	a3,a4,80008cd0 <__memmove+0xfc>
+    80008ca8:	0045c603          	lbu	a2,4(a1)
+    80008cac:	00400713          	li	a4,4
+    80008cb0:	00c78223          	sb	a2,4(a5)
+    80008cb4:	00e68e63          	beq	a3,a4,80008cd0 <__memmove+0xfc>
+    80008cb8:	0055c603          	lbu	a2,5(a1)
+    80008cbc:	00500713          	li	a4,5
+    80008cc0:	00c782a3          	sb	a2,5(a5)
+    80008cc4:	00e68663          	beq	a3,a4,80008cd0 <__memmove+0xfc>
+    80008cc8:	0065c703          	lbu	a4,6(a1)
+    80008ccc:	00e78323          	sb	a4,6(a5)
+    80008cd0:	00813403          	ld	s0,8(sp)
+    80008cd4:	01010113          	addi	sp,sp,16
+    80008cd8:	00008067          	ret
+    80008cdc:	02061713          	slli	a4,a2,0x20
+    80008ce0:	02075713          	srli	a4,a4,0x20
+    80008ce4:	00e587b3          	add	a5,a1,a4
+    80008ce8:	f0f574e3          	bgeu	a0,a5,80008bf0 <__memmove+0x1c>
+    80008cec:	02069613          	slli	a2,a3,0x20
+    80008cf0:	02065613          	srli	a2,a2,0x20
+    80008cf4:	fff64613          	not	a2,a2
+    80008cf8:	00e50733          	add	a4,a0,a4
+    80008cfc:	00c78633          	add	a2,a5,a2
+    80008d00:	fff7c683          	lbu	a3,-1(a5)
+    80008d04:	fff78793          	addi	a5,a5,-1
+    80008d08:	fff70713          	addi	a4,a4,-1
+    80008d0c:	00d70023          	sb	a3,0(a4)
+    80008d10:	fec798e3          	bne	a5,a2,80008d00 <__memmove+0x12c>
+    80008d14:	00813403          	ld	s0,8(sp)
+    80008d18:	01010113          	addi	sp,sp,16
+    80008d1c:	00008067          	ret
+    80008d20:	02069713          	slli	a4,a3,0x20
+    80008d24:	02075713          	srli	a4,a4,0x20
+    80008d28:	00170713          	addi	a4,a4,1
+    80008d2c:	00e50733          	add	a4,a0,a4
+    80008d30:	00050793          	mv	a5,a0
+    80008d34:	0005c683          	lbu	a3,0(a1)
+    80008d38:	00178793          	addi	a5,a5,1
+    80008d3c:	00158593          	addi	a1,a1,1
+    80008d40:	fed78fa3          	sb	a3,-1(a5)
+    80008d44:	fee798e3          	bne	a5,a4,80008d34 <__memmove+0x160>
+    80008d48:	f89ff06f          	j	80008cd0 <__memmove+0xfc>
 	...
